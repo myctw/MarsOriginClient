@@ -18,8 +18,11 @@
     inset: 0;
     z-index: 1070;
     /* flex + 卡片 margin:auto 置中:卡片比畫面高時從頂端開始、可以捲動
-       (grid place-items:center 會把超出的上半部裁掉,手機橫放時看不到橫幅) */
+       (grid place-items:center 會把超出的上半部裁掉,手機橫放時看不到橫幅)。
+       align-items:flex-start:卡片高度跟著內容。預設的 stretch 會把卡片拉成剛好一個畫面高,
+       手機版 (卡片 margin:0) 超出的部分被卡片的 overflow:hidden 裁掉,選職業時捲不到下面的職業與「下一步」 */
     display: flex;
+    align-items: flex-start;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 16px;

@@ -1,0 +1,186 @@
+/* 網頁版面 (寬度 >= 769px):由 index.html 以 media="(min-width: 769px)" 載入,手機不會套用。
+   斷點定義在 tools/build_web.js (BREAKPOINTS),與 game.js 的 MOBILE_QUERY 一致。
+   載入順序在 game.css 之後、主題檔之前,覆寫順序與原本寫在 game.css 時相同 */
+
+/* ===== 設定面板:角色資料放在右側 ===== */
+#settingsPanel:has(#accountSection:not([hidden])) {
+    width: min(920px, calc(100vw - 24px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    align-content: start;
+}
+#settingsPanel:has(#accountSection:not([hidden])) > * { grid-column: 1; }
+#settingsPanel:has(#accountSection:not([hidden])) > .settings-header { grid-column: 1 / -1; }
+#settingsPanel:has(#accountSection:not([hidden])) > #accountSection {
+    grid-column: 2;
+    grid-row: 2 / span 8;
+    margin-top: 0;
+}
+
+/* ===== 右側面板 (地圖 / 物品 / 裝備) ===== */
+.right-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: var(--right-panel-width);
+    box-sizing: border-box;
+    height: 100vh;
+    background-color: #1a1a1a;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.equipment-panel, .inventory-panel {
+    background-color: #2a2a2a;
+    padding: 3px;
+    border-radius: 5px;
+    display: none;
+}
+.equipment-panel.active, .inventory-panel.active { display: block; }
+.equipment-list, .inventory-list {
+    font-family: monospace;
+    white-space: pre-wrap;
+    line-height: 1.2;
+    height: calc(100vh - 520px);
+    min-height: 120px;
+    overflow-y: auto;
+}
+.tab-buttons { display: flex; gap: 10px; margin-bottom: 10px; }
+.tab-btn {
+    flex: 1;
+    padding: 1px;
+    background-color: #3a3a3a;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.8s;
+}
+.tab-btn:hover { background-color: #4a4a4a; }
+.tab-btn.active { background-color: #5a5a5a; border-bottom: 4px solid #87ceeb; }
+
+/* right-panel 左側寬度拖移控制 */
+.right-panel-resizer {
+    position: fixed;
+    top: 0;
+    right: var(--right-panel-width);
+    width: 10px;
+    height: 100vh;
+    transform: translateX(50%);
+    cursor: col-resize;
+    z-index: 1002;
+    touch-action: none;
+}
+.right-panel-resizer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: transparent;
+    transition: background-color 0.15s;
+}
+.right-panel-resizer:hover::before,
+body.is-resizing-right-panel .right-panel-resizer::before { background: #87ceeb; }
+.right-panel-resizer::after {
+    content: "⇔ 按住左鍵拖移調整寬度";
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 6px);
+    transform: translateY(-50%);
+    padding: 4px 8px;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #fff;
+    background: #000c;
+    border: 1px solid #87ceeb;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.right-panel-resizer:hover::after { opacity: 1; }
+body.is-resizing-right-panel .right-panel-resizer::after { opacity: 0; }
+body.is-resizing-right-panel { cursor: col-resize; user-select: none; }
+
+/* ===== 地圖 ===== */
+.map-window {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 420px;
+    overflow: hidden;
+    color: #eadbb8;
+    border: 1px solid #806b43;
+    border-radius: 12px;
+    background: #17191e;
+    box-shadow: 0 16px 60px #000;
+}
+.map-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid #443a29;
+    font-size: 1rem;
+}
+.map-toolbar { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+#mapTitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.map-toolbar button, #mapCollapse {
+    color: #eadbb8;
+    border: 1px solid #645438;
+    border-radius: 6px;
+    background: #24262b;
+    padding: 5px 8px;
+    white-space: nowrap;
+}
+.map-toolbar button.active { color: #17191e; background: #d3b36a; }
+#mapCollapse { flex: 0 0 auto; }
+.map-content { min-height: 0; padding: 8px; overflow: auto; }
+.map-window.collapsed .map-content { display: none; }
+#mapSvg {
+    display: block;
+    width: 100%;
+    height: 320px;
+    min-width: 0;
+    flex: 0 0 320px;
+    border: 1px solid #39352c;
+    border-radius: 8px;
+    background-color: #111318;
+    background-image: radial-gradient(#4b4230 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+.map-link { stroke: #8d7951; stroke-width: 3; }
+.map-link.vertical { stroke: #7196aa; stroke-dasharray: 8 6; }
+.map-direction-label {
+    fill: #d7c18d;
+    font: 14px sans-serif;
+    paint-order: stroke;
+    stroke: #111318;
+    stroke-width: 4px;
+}
+.map-room-node { cursor: pointer; }
+.map-room-node rect { fill: #292b30; stroke: #766442; stroke-width: 2; }
+.map-room-node.current rect { fill: #514326; stroke: #e4c36e; stroke-width: 3; }
+.map-room-node.neighbor:hover rect { fill: #3e4a4b; stroke: #a7d1d6; }
+.map-room-node text { fill: #f0e6cf; font: 28px sans-serif; pointer-events: none; }
+.map-room-node .map-vertical-indicators { fill: #8db9c9; font-size: 16px; }
+
+/* ===== 螢幕不夠寬時隱藏右側面板 (手機的對應規則在 layout-mobile.css) ===== */
+@media (max-width: 1400px) {
+    #output-container { margin-right: 0; }
+    .right-panel { display: none; }
+    .left-panel, #chatArea { flex: 1 1 50%; width: 50%; }
+}

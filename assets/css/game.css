@@ -399,190 +399,12 @@ body.theme-dark-fantasy .status-combat[hidden] {
 body.theme-diablo #settingsPanel .password-change-status.is-error { color: #ff8a80; }
 body.theme-diablo #settingsPanel .password-change-status.is-ok { color: #8fe3a0; }
 #settingsError { margin-top: 8px; color: #8b1d1d; font-size: 13px; }
-/* web view:角色資料放在設定面板右側 */
-@media (min-width: 769px) {
-    #settingsPanel:has(#accountSection:not([hidden])) {
-        width: min(920px, calc(100vw - 24px));
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        column-gap: 20px;
-        align-content: start;
-    }
-    #settingsPanel:has(#accountSection:not([hidden])) > * { grid-column: 1; }
-    #settingsPanel:has(#accountSection:not([hidden])) > .settings-header { grid-column: 1 / -1; }
-    #settingsPanel:has(#accountSection:not([hidden])) > #accountSection {
-        grid-column: 2;
-        grid-row: 2 / span 8;
-        margin-top: 0;
-    }
-}
-@media (max-width: 480px) {
-    #settingsPanel { width: calc(100vw - 16px); padding-right: 14px; padding-left: 14px; }
-    .status-options { gap: 8px 6px; }
-    .status-options label { gap: 4px; font-size: 12px; }
-}
 
-/* ===== 右側面板 (地圖 / 物品 / 裝備) ===== */
-.right-panel {
-    position: fixed;
-    right: 0;
-    top: 0;
-    width: var(--right-panel-width);
-    box-sizing: border-box;
-    height: 100vh;
-    background-color: #1a1a1a;
-    padding: 10px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-.equipment-panel, .inventory-panel {
-    background-color: #2a2a2a;
-    padding: 3px;
-    border-radius: 5px;
-    display: none;
-}
-.equipment-panel.active, .inventory-panel.active { display: block; }
-.equipment-list, .inventory-list {
-    font-family: monospace;
-    white-space: pre-wrap;
-    line-height: 1.2;
-    height: calc(100vh - 520px);
-    min-height: 120px;
-    overflow-y: auto;
-}
-.tab-buttons { display: flex; gap: 10px; margin-bottom: 10px; }
-.tab-btn {
-    flex: 1;
-    padding: 1px;
-    background-color: #3a3a3a;
-    border: none;
-    border-radius: 5px;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.8s;
-}
-.tab-btn:hover { background-color: #4a4a4a; }
-.tab-btn.active { background-color: #5a5a5a; border-bottom: 4px solid #87ceeb; }
+/* 右側面板、地圖與寬度拖移的樣式在 layout-web.css;設定面板的雙欄 / 窄螢幕調整在 layout-web.css、layout-mobile.css */
+
+/* 可點擊的指令連結 (輸出區、快捷列、選單共用) */
 .item-link { cursor: pointer; }
 .item-link:hover { text-decoration: underline; }
-
-/* right-panel 左側寬度拖移控制 */
-.right-panel-resizer {
-    position: fixed;
-    top: 0;
-    right: var(--right-panel-width);
-    width: 10px;
-    height: 100vh;
-    transform: translateX(50%);
-    cursor: col-resize;
-    z-index: 1002;
-    touch-action: none;
-}
-.right-panel-resizer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    transform: translateX(-50%);
-    background: transparent;
-    transition: background-color 0.15s;
-}
-.right-panel-resizer:hover::before,
-body.is-resizing-right-panel .right-panel-resizer::before { background: #87ceeb; }
-.right-panel-resizer::after {
-    content: "⇔ 按住左鍵拖移調整寬度";
-    position: absolute;
-    top: 50%;
-    right: calc(100% + 6px);
-    transform: translateY(-50%);
-    padding: 4px 8px;
-    white-space: nowrap;
-    font-size: 12px;
-    color: #fff;
-    background: #000c;
-    border: 1px solid #87ceeb;
-    border-radius: 4px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s;
-}
-.right-panel-resizer:hover::after { opacity: 1; }
-body.is-resizing-right-panel .right-panel-resizer::after { opacity: 0; }
-body.is-resizing-right-panel { cursor: col-resize; user-select: none; }
-
-/* ===== 地圖 ===== */
-.map-window {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 auto;
-    width: 100%;
-    max-height: 420px;
-    overflow: hidden;
-    color: #eadbb8;
-    border: 1px solid #806b43;
-    border-radius: 12px;
-    background: #17191e;
-    box-shadow: 0 16px 60px #000;
-}
-.map-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px;
-    border-bottom: 1px solid #443a29;
-    font-size: 1rem;
-}
-.map-toolbar { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-#mapTitle {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.map-toolbar button, #mapCollapse {
-    color: #eadbb8;
-    border: 1px solid #645438;
-    border-radius: 6px;
-    background: #24262b;
-    padding: 5px 8px;
-    white-space: nowrap;
-}
-.map-toolbar button.active { color: #17191e; background: #d3b36a; }
-#mapCollapse { flex: 0 0 auto; }
-.map-content { min-height: 0; padding: 8px; overflow: auto; }
-.map-window.collapsed .map-content { display: none; }
-#mapSvg {
-    display: block;
-    width: 100%;
-    height: 320px;
-    min-width: 0;
-    flex: 0 0 320px;
-    border: 1px solid #39352c;
-    border-radius: 8px;
-    background-color: #111318;
-    background-image: radial-gradient(#4b4230 1px, transparent 1px);
-    background-size: 24px 24px;
-}
-.map-link { stroke: #8d7951; stroke-width: 3; }
-.map-link.vertical { stroke: #7196aa; stroke-dasharray: 8 6; }
-.map-direction-label {
-    fill: #d7c18d;
-    font: 14px sans-serif;
-    paint-order: stroke;
-    stroke: #111318;
-    stroke-width: 4px;
-}
-.map-room-node { cursor: pointer; }
-.map-room-node rect { fill: #292b30; stroke: #766442; stroke-width: 2; }
-.map-room-node.current rect { fill: #514326; stroke: #e4c36e; stroke-width: 3; }
-.map-room-node.neighbor:hover rect { fill: #3e4a4b; stroke: #a7d1d6; }
-.map-room-node text { fill: #f0e6cf; font: 28px sans-serif; pointer-events: none; }
-.map-room-node .map-vertical-indicators { fill: #8db9c9; font-size: 16px; }
 
 /* ===== DOT 浮動傷害 ===== */
 #dotFloatLayer {
@@ -620,38 +442,8 @@ body.is-resizing-right-panel { cursor: col-resize; user-select: none; }
     100% { opacity: 0; transform: translateY(-45px); }
 }
 
-/* ===== 九宮格方向按鈕 (只在 mobile 顯示) ===== */
-.mobile-numpad {
-    display: none;
-    position: fixed;
-    top: 8px;
-    right: 8px;
-    opacity: 0.7;
-    z-index: 1001;
-}
-.numpad-row { display: flex; justify-content: flex-end; }
-.numpad-btn {
-    width: 48px;
-    height: 48px;
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: #ffffff3f;
-    background: #7660f51f;
-    border: none;
-    border-radius: 12px;
-    outline: none;
-    transition: background 0.2s;
-}
-.numpad-btn:active { background: rgba(0,0,0,0.2); }
-/* 方向鍵整組可拖曳 (game.js makeDraggable):禁止瀏覽器把拖曳當成捲動頁面 */
-.mobile-numpad {
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-}
-.mobile-numpad .numpad-btn { touch-action: none; }
-.mobile-numpad.is-dragging { opacity: 1; cursor: grabbing; filter: drop-shadow(0 6px 12px #000c); }
+/* ===== 九宮格方向按鈕:只在手機顯示,樣式在 layout-mobile.css ===== */
+.mobile-numpad { display: none; }
 
 /* ===== 快捷指令列 =====
    最下面一列 (.quick-row) 由左至右:[參加活動]、[互動]、攻擊;攻擊正上方是開關,展開的指令 (狀態 / 物品 / 裝備 / 任務) 從開關上方往上長出來。
@@ -688,7 +480,15 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .quick-bar.is-dragging { cursor: grabbing; pointer-events: auto; }
 .quick-bar.is-dragging .quick-btn { box-shadow: 0 8px 18px #000d; }
 .quick-row { display: flex; flex-direction: row; align-items: center; gap: 8px; }
-.quick-items { display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; }
+/* 展開的指令排成兩欄、每欄 3 個,由下往上:右欄 (開關正上方) 狀態 / 物品 / 任務,左欄 技能 / 稱號 / 名單
+   (排成一欄有 6 個,手機上會往上蓋到方向鍵);新增按鈕時要在這裡補位置 */
+.quick-items { display: grid; grid-template-rows: repeat(3, auto); justify-items: center; gap: 8px; }
+.quick-items > :nth-child(1) { grid-area: 3 / 2; }
+.quick-items > :nth-child(2) { grid-area: 2 / 2; }
+.quick-items > :nth-child(3) { grid-area: 1 / 2; }
+.quick-items > :nth-child(4) { grid-area: 3 / 1; }
+.quick-items > :nth-child(5) { grid-area: 2 / 1; }
+.quick-items > :nth-child(6) { grid-area: 1 / 1; }
 .quick-items[hidden] { display: none; }
 .quick-btn {
     position: static;
@@ -733,35 +533,4 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
     .quick-btn { transition: none; }
     .quick-btn:active { transform: none; }
     .quick-items:not([hidden]) .quick-btn { animation: none; }
-}
-
-/* ===== 響應式 ===== */
-@media (max-width: 1400px) {
-    #output-container { margin-right: 0; }
-    .right-panel { display: none; }
-    .left-panel, #chatArea { flex: 1 1 50%; width: 50%; }
-}
-@media (max-width: 768px) {
-    .split-view #output-top { max-height: 0; opacity: 0; border-bottom: 1px solid transparent; }
-    body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-width: 0; }
-    .mobile-numpad { display: block; }
-    .quick-bar { display: flex; }
-    .bottom-container { flex-direction: column; }
-    .left-panel { order: 1; flex: 0 0 auto; width: 100%; }
-    #chatArea {
-        order: 2;
-        flex: 0 0 auto;
-        width: 100%;
-        border-left: none;
-        border-top: 1px solid #333;
-    }
-    #targetInfoBar { display: none !important; }
-}
-@media (max-width: 576px) {
-    #statusBar { flex-wrap: nowrap !important; overflow-x: auto; }
-    .status-hp, .status-mana, .status-move { min-width: 0; flex: 1 1 0; }
-    .status-label { display: none !important; }
-    .map-header { gap: 5px; padding: 6px; font-size: .9rem; }
-    .map-toolbar { gap: 4px; }
-    .map-toolbar button, #mapCollapse { padding: 4px 5px; font-size: .8rem; }
 }

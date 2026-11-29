@@ -1,0 +1,254 @@
+/* 遊戲面板:行囊 (背包 / 裝備)、商店 / 維修、任務日誌 (inventory.js、shop.js、questlog.js)
+   風格:深色皮革底、羊皮紙列表、黃銅按鈕。寬螢幕 (>= 769px) 兩欄並排,手機以分頁切換 (面板上的 data-tab) */
+.gp-panel {
+    --gp-bg: #1a130d;
+    --gp-surface: #261c13;
+    --gp-row: #efe3c6;
+    --gp-row-hi: #f8efd8;
+    --gp-ink: #3a2a18;
+    --gp-ink-muted: #7a6446;
+    --gp-brass: #c8a25a;
+    --gp-brass-hi: #f0d79b;
+    --gp-brass-lo: #6a5226;
+    --gp-text: #f1e7d3;
+    --gp-muted: #c2b296;
+    --gp-ok: #2f6b36;
+    --gp-danger: #a1261b;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    width: min(880px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    padding: 14px 16px 16px;
+    color: var(--gp-text);
+    background:
+        radial-gradient(ellipse at 50% -20%, #f0d79b1f, transparent 60%),
+        repeating-linear-gradient(90deg, #ffffff04 0 2px, transparent 2px 38px),
+        var(--gp-bg);
+    border: 2px solid var(--gp-brass);
+    border-radius: 12px;
+    box-shadow: 0 0 0 4px var(--gp-bg), 0 0 0 5px var(--gp-brass-lo), 0 16px 40px #000c;
+    transform: translate(-50%, -50%);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+.gp-panel[hidden] { display: none; }
+
+.gp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gp-header h2 {
+    margin: 0;
+    color: var(--gp-brass-hi);
+    font-family: Cinzel, Georgia, "Noto Serif CJK TC", serif;
+    font-size: 22px;
+    letter-spacing: .08em;
+}
+.gp-sub { margin: 2px 0 0; color: var(--gp-muted); font-size: 13px; }
+.gp-close {
+    flex: none;
+    min-width: 40px;
+    min-height: 40px;
+    color: var(--gp-text);
+    font-size: 22px;
+    line-height: 1;
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-brass-lo);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.gp-close:hover { border-color: var(--gp-brass); }
+
+.gp-banner {
+    margin: 10px 0 0;
+    padding: 6px 12px;
+    font-size: 14px;
+    background: #2a2017;
+    border: 1px solid var(--gp-brass-lo);
+    border-radius: 8px;
+}
+.gp-banner[hidden] { display: none; }
+.gp-banner.is-ok { color: #c9f0b0; border-color: #6a9a4a; }
+.gp-banner.is-error { color: #ffb4a6; border-color: #b0473a; }
+
+/* 分頁:手機才顯示 (寬螢幕兩欄並排);任務日誌的分頁一律顯示 (.is-always) */
+.gp-tabs { display: flex; gap: 6px; margin: 12px 0 8px; }
+.gp-tab {
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 0 10px;
+    color: var(--gp-muted);
+    font-size: 15px;
+    font-weight: 700;
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-brass-lo);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.gp-tab[aria-selected="true"] { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #fff1c4; }
+.gp-count { font-size: 12px; font-weight: 400; opacity: .85; }
+
+.gp-columns { display: grid; grid-template-columns: 1fr; gap: 14px; min-height: 0; flex: 1 1 auto; }
+.gp-column { display: flex; flex-direction: column; min-height: 0; }
+.gp-column-title { display: none; margin: 0 0 8px; color: var(--gp-brass-hi); font-size: 15px; font-weight: 700; }
+.gp-trade { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.gp-trade[hidden], .gp-repair[hidden] { display: none; }
+/* 手機:只顯示目前分頁的那一欄 */
+.gp-panel[data-tab="bag"] #inventoryEquip,
+.gp-panel[data-tab="equip"] #inventoryBag,
+.gp-panel[data-tab="buy"] #shopSellColumn,
+.gp-panel[data-tab="sell"] #shopBuyColumn { display: none; }
+@media (min-width: 769px) {
+    .gp-tabs:not(.is-always) { display: none; }
+    .gp-columns { grid-template-columns: 1fr 1fr; margin-top: 12px; }
+    .gp-column-title { display: block; }
+    .gp-panel[data-tab] .gp-column { display: flex !important; }
+}
+
+/* ---------- 列表 ---------- */
+.gp-list {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-height: 0;
+    max-height: min(62dvh, 560px);
+    margin: 0;
+    padding: 2px 4px 2px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+.gp-empty { margin: 16px 0; color: var(--gp-muted); text-align: center; }
+.gp-empty[hidden] { display: none; }
+.gp-item {
+    color: var(--gp-ink);
+    background: linear-gradient(180deg, var(--gp-row-hi), var(--gp-row));
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px #0006;
+}
+.gp-item.is-empty { color: #b9a98a; background: #2a2017; border-style: dashed; border-color: var(--gp-brass-lo); box-shadow: none; }
+.gp-item-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 8px 6px 10px; }
+.gp-item-main {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+.gp-item.is-empty .gp-item-main { cursor: default; }
+.gp-item-name { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.gp-item-name .gp-rare { color: #b3261e; letter-spacing: -.05em; }
+.gp-item-meta { color: var(--gp-ink-muted); font-size: 12px; }
+.gp-item.is-empty .gp-item-meta { color: #8f805f; }
+.gp-slot { display: inline-block; min-width: 3.2em; margin-right: 6px; color: #8a5a1e; font-weight: 700; }
+.gp-item.is-empty .gp-slot { color: var(--gp-muted); }
+.gp-price { flex: none; color: #8a5a1e; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-dur { display: inline-block; width: 46px; height: 6px; margin-left: 6px; vertical-align: middle; background: #0002; border-radius: 3px; overflow: hidden; }
+.gp-dur > i { display: block; height: 100%; background: #3f8f4a; }
+.gp-dur.is-mid > i { background: #c99a1e; }
+.gp-dur.is-low > i { background: #b3261e; }
+.gp-item-detail { padding: 0 10px 10px; font-size: 13px; line-height: 1.6; border-top: 1px dashed #b4935e; }
+.gp-item-detail[hidden] { display: none; }
+.gp-item-detail p { margin: 6px 0 0; }
+.gp-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.gp-compare { color: var(--gp-ink-muted); }
+
+.gp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.gp-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--gp-ink);
+    font-size: 14px;
+    font-weight: 700;
+    background: #e6d3a8;
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.gp-btn:hover:not(:disabled) { background: #f0e0b8; }
+.gp-btn.is-primary { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #8a6038; }
+.gp-btn.is-danger { color: var(--gp-danger); background: transparent; border-color: #c9837a; }
+.gp-btn.is-armed { color: #fff; background: var(--gp-danger); border-color: var(--gp-danger); }
+.gp-btn:disabled { opacity: .5; cursor: not-allowed; }
+.gp-item-head > .gp-btn { flex: none; }
+.gp-panel button:focus-visible { outline: 3px solid #fff1c4; outline-offset: 2px; }
+
+/* ---------- 維修 ---------- */
+.gp-repair { display: flex; flex-direction: column; min-height: 0; margin-top: 12px; }
+.gp-repair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.gp-note { margin: 0; color: var(--gp-muted); font-size: 13px; }
+
+/* ---------- 任務 ---------- */
+.gp-quest { padding: 10px 12px; }
+.gp-quest-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.gp-quest-title { margin: 0; font-size: 16px; font-weight: 700; }
+.gp-badge { padding: 0 6px; color: #fff; font-size: 11px; line-height: 18px; background: #7a6446; border-radius: 9px; }
+.gp-badge.is-daily { background: #2e6fb0; }
+.gp-badge.is-weekly { background: #7a3fa0; }
+.gp-quest-content { margin: 6px 0 0; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gp-progress { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.gp-progress-bar { flex: 1 1 auto; max-width: 220px; height: 8px; background: #0002; border-radius: 4px; overflow: hidden; }
+.gp-progress-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #6a9a4a, #3f8f4a); }
+.gp-quest .gp-actions { justify-content: flex-end; }
+.gp-quest-hint { margin: 6px 0 0; color: var(--gp-ink-muted); font-size: 12px; }
+
+@media (max-width: 600px) {
+    .gp-panel { width: calc(100vw - 8px); max-height: calc(100dvh - 8px); padding: 10px 10px 12px; }
+    .gp-list { max-height: calc(100dvh - 190px); }
+}
+
+/* ---------- 角色面板:技能學習、技能、稱號、線上名單 (charpanels.js) ---------- */
+.gp-panel-narrow { width: min(620px, calc(100vw - 16px)); }
+.gp-panel-narrow .gp-list { margin-top: 12px; }
+.gp-panel-narrow .gp-tabs + .gp-list { margin-top: 0; }
+.gp-header-actions { display: flex; align-items: flex-start; gap: 8px; }
+.gp-card { padding: 10px 12px; }
+.gp-card .gp-actions { justify-content: flex-end; }
+.gp-card.is-learned { opacity: .78; }
+.gp-card.is-active { border-color: var(--gp-brass); box-shadow: 0 0 0 2px var(--gp-brass), 0 2px 4px #0006; }
+.gp-badge.is-done { background: var(--gp-ok); }
+.gp-badge.is-passive { background: #5a4a8a; }
+.gp-badge.is-hero { background: #a67c1a; }
+.gp-item-name .gp-badge { margin-left: 6px; vertical-align: 2px; }
+.gp-title-chip { padding: 1px 6px; font-weight: 700; background: #2a1d10; border-radius: 4px; }
+.gp-quest-head .gp-title-chip { font-size: 15px; }
+.gp-who-row .gp-who-main { padding: 8px 10px; }
+.gp-who-row .gp-item-name { white-space: normal; }
+.gp-who-row.is-self { background: linear-gradient(180deg, #fbf3dc, #e9dab4); }
+.gp-who-actions { margin: 0; padding: 0 10px 10px; }
+.gp-who-actions[hidden] { display: none; }
+.gp-header > div:first-child { flex: 1 1 auto; min-width: 0; }
+.gp-header-actions { flex: none; }
+.gp-header-actions .gp-btn { white-space: nowrap; }
+
+/* ---------- 行囊的裝備欄:一行顯示 (部位、名稱、等級 / 種類、耐久),一個畫面放得下更多欄位 ---------- */
+#inventoryEquipList { gap: 4px; }
+#inventoryEquipList .gp-item-head { min-height: 0; padding: 3px 6px 3px 10px; }
+#inventoryEquipList .gp-item-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+#inventoryEquipList .gp-item-meta { display: contents; }
+#inventoryEquipList .gp-slot { order: -1; min-width: 2.6em; margin-right: 0; font-size: 12px; }
+#inventoryEquipList .gp-item-name { min-width: 0; font-size: 14px; line-height: 1.5; }
+#inventoryEquipList .gp-item-head > .gp-btn { min-height: 28px; padding: 0 10px; font-size: 13px; }
+#inventoryEquipList .gp-dur { margin-left: 0; }
+
+/* 精簡卡片 (稱號、技能):每項兩行,一個畫面多顯示幾項 */
+.gp-compact { gap: 4px; }
+.gp-compact .gp-card { padding: 5px 10px 6px; }
+.gp-compact .gp-quest-head { align-items: center; gap: 2px 8px; }
+.gp-compact .gp-quest-title { font-size: 14px; }
+.gp-compact .gp-quest-head .gp-title-chip { font-size: 14px; }
+.gp-compact .gp-quest-content { margin-top: 1px; font-size: 13px; line-height: 1.5; }
+.gp-compact .gp-quest-hint { margin-top: 0; }
+.gp-head-right { display: flex; gap: 6px; margin-left: auto; }
+.gp-head-right .gp-btn, .gp-header-actions .gp-btn.is-danger { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.gp-header-actions { align-items: center; }
+#inventoryEquipList .gp-item.is-empty .gp-item-head { padding-top: 1px; padding-bottom: 1px; }
+#inventoryEquipList .gp-item.is-empty .gp-item-meta { font-size: 12px; }
+#inventoryEquipList .gp-item-head > .gp-btn { min-height: 26px; }

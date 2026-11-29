@@ -1,4 +1,4 @@
-// 遊戲主程式:連線、輸出、狀態列、地圖、設定、選單、輸入。由 index.html 載入 (一般 script,與 casino.js 共用全域範圍)
+// 遊戲主程式:連線、輸出、狀態列、設定、選單、輸入 (右側面板與地圖在 layout-web.js、方向鍵在 layout-mobile.js)。由 index.html 載入 (一般 script,與 casino.js 共用全域範圍)
 // connect() 由 index.html 在所有腳本載入後呼叫
 const $ = id => document.getElementById(id);
 
@@ -199,241 +199,6 @@ navigator.connection?.addEventListener?.('change', () => {
     diagEvent('netchange', i ? i.et + '/' + i.dl + '/' + i.nrtt : '');
 });
 
-// ===== 地圖 =====
-const mapState = { data: null, view: 'nearby' };
-const NEARBY_MAP_VIEW_BOX = '50 40 900 520';
-const VERTICAL_DIRECTIONS = ['up', 'down'];
-const mapDirectionNames = { north: '北', east: '東', south: '南', west: '西', up: '上', down: '下' };
-const mapDirectionOffsets = {
-    north: { x: 0, y: -1 }, east: { x: 1, y: 0 }, south: { x: 0, y: 1 },
-    west: { x: -1, y: 0 }, up: { x: 1, y: -1 }, down: { x: -1, y: 1 }
-};
-const mapSvg = $('mapSvg');
-let drawTarget = mapSvg; // 目前繪圖的 SVG(附近地圖或區域全圖視窗)
-let areaWin = null;
-
-function svgElement(name, attributes = {}) {
-    const element = document.createElementNS('http://www.w3.org/2000/svg', name);
-    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-    return element;
-}
-
-function addMapNode(room, { x, y }, isCurrent, direction) {
-    const width = 156;
-    const height = 64;
-    const group = svgElement('g', {
-        class: `map-room-node${isCurrent ? ' current' : ''}${direction ? ' neighbor' : ''}`,
-        transform: `translate(${x - width / 2}, ${y - height / 2})`
-    });
-    const title = svgElement('text', {
-        x: width / 2, y: height / 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle'
-    });
-    title.textContent = Array.from(room.name || `房間 ${room.id}`).slice(0, 5).join('');
-    group.append(svgElement('rect', { x: 0, y: 0, width, height, rx: 12 }), title);
-    VERTICAL_DIRECTIONS.forEach((vertical, index) => {
-        if (!room.connections?.[vertical]) return;
-        const indicator = svgElement('text', {
-            class: 'map-vertical-indicators',
-            x: width / 2 + (index === 0 ? -12 : 12),
-            y: 61,
-            'text-anchor': 'middle'
-        });
-        indicator.textContent = vertical === 'up' ? '↑' : '↓';
-        // 只有目前房間的上下樓可以點擊移動
-        if (isCurrent) makeActivatable(indicator, `${mapDirectionNames[vertical]}：移動`, () => sendMessage(vertical));
-        group.append(indicator);
-    });
-    if (direction) {
-        makeActivatable(group, `${mapDirectionNames[direction]}：${room.name}，按下移動`, () => sendMessage(direction));
-    }
-    drawTarget.append(group);
-}
-
-function addMapLink(from, to, direction, vertical) {
-    const line = svgElement('line', {
-        class: `map-link${vertical ? ' vertical' : ''}`,
-        x1: from.x, y1: from.y, x2: to.x, y2: to.y
-    });
-    const label = svgElement('text', {
-        class: 'map-direction-label',
-        x: (from.x + to.x) / 2,
-        y: (from.y + to.y) / 2 - 8,
-        'text-anchor': 'middle'
-    });
-    label.textContent = mapDirectionNames[direction] || direction;
-    drawTarget.append(line, label);
-}
-
-// 畫出房間與連線;pointFor(room) 回傳房間座標;markVertical 時上下樓連線用虛線
-function drawMapRooms(rooms, currentRoom, pointFor, markVertical) {
-    const roomById = new Map(rooms.map(room => [String(room.id), room]));
-    const drawnLinks = new Set();
-    for (const room of rooms) {
-        for (const [direction, target] of Object.entries(room.connections || {})) {
-            const targetRoom = roomById.get(String(target.id));
-            if (!targetRoom) continue;
-            const key = [String(room.id), String(target.id)].sort().join(':');
-            if (drawnLinks.has(key)) continue;
-            drawnLinks.add(key);
-            addMapLink(pointFor(room), pointFor(targetRoom), direction,
-                markVertical && VERTICAL_DIRECTIONS.includes(direction));
-        }
-    }
-    const exitByRoomId = new Map(
-        Object.entries(currentRoom.connections || {}).reverse().map(([direction, target]) => [String(target.id), direction])
-    );
-    for (const room of rooms) {
-        addMapNode(room, pointFor(room), String(room.id) === String(currentRoom.id), exitByRoomId.get(String(room.id)));
-    }
-}
-
-// 區域全圖:從目前房間開始依出口方向 BFS 排版,位置衝突時往外找空位
-function getAreaMapPositions(rooms, currentRoomId) {
-    const roomById = new Map(rooms.map(room => [String(room.id), room]));
-    const positions = new Map();
-    const occupied = new Set();
-    const pending = [];
-
-    function place(id, desired) {
-        let { x, y } = desired;
-        for (let radius = 1; occupied.has(`${x},${y}`); radius++) {
-            for (let dx = -radius; dx <= radius; dx++) {
-                const dy = radius - Math.abs(dx);
-                const free = (dy === 0 ? [[dx, 0]] : [[dx, dy], [dx, -dy]])
-                    .find(([ox, oy]) => !occupied.has(`${desired.x + ox},${desired.y + oy}`));
-                if (free) {
-                    [x, y] = [desired.x + free[0], desired.y + free[1]];
-                    break;
-                }
-            }
-        }
-        occupied.add(`${x},${y}`);
-        positions.set(String(id), { x, y });
-        pending.push(String(id));
-    }
-
-    function visitReachableRooms() {
-        while (pending.length > 0) {
-            const id = pending.shift();
-            const position = positions.get(id);
-            for (const [direction, target] of Object.entries(roomById.get(id).connections || {})) {
-                const targetId = String(target.id);
-                const offset = mapDirectionOffsets[direction];
-                if (!offset || !roomById.has(targetId) || positions.has(targetId)) continue;
-                place(targetId, { x: position.x + offset.x, y: position.y + offset.y });
-            }
-        }
-    }
-
-    if (roomById.has(String(currentRoomId))) place(currentRoomId, { x: 0, y: 0 });
-    visitReachableRooms();
-    rooms.forEach((room, index) => {
-        if (positions.has(String(room.id))) return;
-        place(room.id, { x: index * 2, y: 0 });
-        visitReachableRooms();
-    });
-    return positions;
-}
-
-const areaWinOpen = () => Boolean(areaWin && !areaWin.closed);
-
-function renderMap() {
-    const data = mapState.data;
-    const currentRoom = data?.currentRoom;
-    $('mapTitle').textContent = data ? data.areaName : '地圖';
-    mapSvg.replaceChildren();
-    mapSvg.hidden = !currentRoom;
-    if (!currentRoom) {
-        if (areaWinOpen()) areaWin.close();
-        return;
-    }
-
-    // 區域全圖資料只有 wizard 會收到(伺服器端判斷),沒有 areaRooms 就不提供
-    const hasArea = Boolean(data.canViewAreaMap && data.areaRooms);
-    const areaButton = document.querySelector('[data-map-view="area"]');
-    areaButton.hidden = !hasArea;
-    if (!hasArea && areaWinOpen()) areaWin.close();
-    areaButton.classList.toggle('active', areaWinOpen());
-
-    drawTarget = mapSvg;
-    drawMapRooms(data.rooms, currentRoom, room => ({ x: 500 + room.x * 175, y: 300 + room.y * 100 }), false);
-    mapSvg.setAttribute('viewBox', NEARBY_MAP_VIEW_BOX);
-
-    if (hasArea && areaWinOpen()) renderAreaMap(data);
-}
-
-const AREA_WIN_HTML = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>區域全圖</title><style>
-    html, body { margin: 0; height: 100%; background: #17191e; color: #eadbb8; font: 16px sans-serif; }
-    body { display: flex; flex-direction: column; }
-    header { padding: 8px 12px; border-bottom: 1px solid #443a29; }
-    main { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px; }
-    svg { display: block; min-width: 100%; min-height: 100%; border: 1px solid #39352c; border-radius: 8px;
-        background-color: #111318; background-image: radial-gradient(#4b4230 1px, transparent 1px); background-size: 24px 24px; }
-    .map-link { stroke: #8d7951; stroke-width: 3; }
-    .map-link.vertical { stroke: #7196aa; stroke-dasharray: 8 6; }
-    .map-direction-label { fill: #d7c18d; font: 14px sans-serif; paint-order: stroke; stroke: #111318; stroke-width: 4px; }
-    .map-room-node { cursor: pointer; }
-    .map-room-node rect { fill: #292b30; stroke: #766442; stroke-width: 2; }
-    .map-room-node.current rect { fill: #514326; stroke: #e4c36e; stroke-width: 3; }
-    .map-room-node.neighbor:hover rect { fill: #3e4a4b; stroke: #a7d1d6; }
-    .map-room-node text { fill: #f0e6cf; font: 28px sans-serif; pointer-events: none; }
-    .map-room-node .map-vertical-indicators { fill: #8db9c9; font-size: 16px; }
-</style></head><body><header><strong id="t">區域全圖</strong></header>
-<main><svg id="s" xmlns="http://www.w3.org/2000/svg"></svg></main></body></html>`;
-
-// 區域全圖:真正獨立的瀏覽器視窗(可拖到其他螢幕),以原始尺寸繪製,超出時捲動
-function renderAreaMap(data) {
-    const doc = areaWin.document;
-    const svg = doc.getElementById('s');
-    if (!svg) return;
-    const rooms = data.areaRooms || [];
-    doc.getElementById('t').textContent = `${data.areaName} 區域全圖(${rooms.length} 間)`;
-    svg.replaceChildren();
-    if (!rooms.length) return;
-    const positions = getAreaMapPositions(rooms, data.currentRoom.id);
-    const all = [...positions.values()];
-    const minX = Math.min(...all.map(p => p.x));
-    const minY = Math.min(...all.map(p => p.y));
-    drawTarget = svg;
-    drawMapRooms(rooms, data.currentRoom, room => {
-        const p = positions.get(String(room.id));
-        return { x: 130 + (p.x - minX) * 190, y: 130 + (p.y - minY) * 120 };
-    }, true);
-    drawTarget = mapSvg;
-    const bounds = svg.getBBox();
-    if (!bounds.width || !bounds.height) return;
-    const padding = 12;
-    const w = Math.ceil(bounds.width + padding * 2);
-    const h = Math.ceil(bounds.height + padding * 2);
-    svg.setAttribute('viewBox', `${bounds.x - padding} ${bounds.y - padding} ${w} ${h}`);
-    svg.setAttribute('width', w);
-    svg.setAttribute('height', h);
-}
-
-function updateMap(data) {
-    mapState.data = data.available ? data : null;
-    renderMap();
-}
-
-function openAreaMapWindow() {
-    if (!mapState.data?.areaRooms) return;
-    if (areaWinOpen()) { areaWin.focus(); return; }
-    areaWin = window.open('', 'marsAreaMap', 'popup=yes,width=1200,height=800');
-    if (!areaWin) { alert('瀏覽器擋住了彈出視窗，請允許此網站開啟彈出視窗'); return; }
-    areaWin.document.open();
-    areaWin.document.write(AREA_WIN_HTML);
-    areaWin.document.close();
-    areaWin.addEventListener('pagehide', () => setTimeout(renderMap, 0));
-    renderMap();
-}
-document.querySelector('[data-map-view="area"]').addEventListener('click', openAreaMapWindow);
-window.addEventListener('beforeunload', () => { if (areaWinOpen()) areaWin.close(); });
-$('mapCollapse').addEventListener('click', event => {
-    const collapsed = document.querySelector('.map-window').classList.toggle('collapsed');
-    event.currentTarget.textContent = collapsed ? '顯示地圖' : '隱藏地圖';
-    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
-});
-
 // ===== 輸出區捲動:使用者往上捲時分割成上下兩個視窗 =====
 let isSplitting = false;
 let isUserScrolling = false;
@@ -526,7 +291,8 @@ function setChatAreaHeight() {
     // right-panel 隱藏時一併隱藏拖移控制
     rightPanelResizer.hidden = getComputedStyle(rightPanel).display === 'none';
 
-    layoutNumpad();
+    // 方向鍵在 layout-mobile.js:第一次排版時那個檔案可能還沒載入
+    if (typeof layoutNumpad === 'function') layoutNumpad();
     layoutQuickBar();
     positionActionMenu();
 }
@@ -649,13 +415,6 @@ function resetDraggablePositions() {
     positionActionMenu();
 }
 
-// ===== 手機方向鍵 (九宮格):預設在右上角,可拖曳 =====
-const NUMPAD_MARGIN = 8;
-const numpad = document.querySelector('.mobile-numpad');
-const numpadDrag = makeDraggable(numpad, 'marsII.numpadPos', () => ({ top: NUMPAD_MARGIN, right: NUMPAD_MARGIN }));
-function layoutNumpad() {
-    numpadDrag.layout();
-}
 
 // ===== 快捷指令列 =====
 // 最下面一列由左至右:[參加活動]、[互動]、攻擊;攻擊上方是開關,展開時狀態 / 物品 / 裝備 / 任務從開關上方往上長出來,再點開關收回。
@@ -711,66 +470,6 @@ function setQuickBarVisible(visible) {
     if (!visible && isQuickBarMenuOwner(actionMenuOwner)) hideActionMenu();
     if (visible) layoutQuickBar();
 }
-
-// ===== right-panel 寬度拖移 =====
-(function initRightPanelResizer() {
-    const RIGHT_PANEL_WIDTH_KEY = 'marsII.rightPanelWidth';
-    const MIN_WIDTH = 280;
-    const MIN_OUTPUT_WIDTH = 360;
-    const root = document.documentElement;
-    let pendingFrame = 0;
-    const currentWidth = () => parseInt(getComputedStyle(root).getPropertyValue('--right-panel-width'), 10);
-    const clampWidth = width => Math.round(Math.min(Math.max(width, MIN_WIDTH),
-        Math.max(MIN_WIDTH, window.innerWidth - MIN_OUTPUT_WIDTH)));
-
-    function applyWidth(width) {
-        root.style.setProperty('--right-panel-width', `${clampWidth(width)}px`);
-        if (!pendingFrame) {
-            pendingFrame = window.requestAnimationFrame(() => {
-                pendingFrame = 0;
-                // 觸發 resize,讓地圖與底部區塊重新計算
-                window.dispatchEvent(new Event('resize'));
-            });
-        }
-    }
-
-    const saved = parseInt(storageGet(RIGHT_PANEL_WIDTH_KEY), 10);
-    if (Number.isFinite(saved)) applyWidth(saved);
-
-    rightPanelResizer.addEventListener('pointerdown', event => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        rightPanelResizer.setPointerCapture(event.pointerId);
-        document.body.classList.add('is-resizing-right-panel');
-    });
-    rightPanelResizer.addEventListener('pointermove', event => {
-        if (rightPanelResizer.hasPointerCapture(event.pointerId)) applyWidth(window.innerWidth - event.clientX);
-    });
-    rightPanelResizer.addEventListener('pointerup', event => {
-        if (rightPanelResizer.hasPointerCapture(event.pointerId)) rightPanelResizer.releasePointerCapture(event.pointerId);
-    });
-    // pointerup / pointercancel 後都會觸發
-    rightPanelResizer.addEventListener('lostpointercapture', () => {
-        document.body.classList.remove('is-resizing-right-panel');
-        storageSet(RIGHT_PANEL_WIDTH_KEY, currentWidth());
-    });
-    // 視窗縮小時確保寬度仍在範圍內
-    window.addEventListener('resize', () => {
-        const clamped = clampWidth(currentWidth());
-        if (clamped !== currentWidth()) root.style.setProperty('--right-panel-width', `${clamped}px`);
-    });
-})();
-
-// ===== 物品 / 裝備分頁 =====
-document.querySelectorAll('.tab-btn').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(t => {
-            const active = t === tab;
-            t.classList.toggle('active', active);
-            document.querySelector(`.${t.dataset.panel}-panel`).classList.toggle('active', active);
-        });
-    });
-});
 
 // ===== 設定 =====
 const SETTINGS_STORAGE_KEY = 'marsII.clientSettings';
@@ -1591,7 +1290,9 @@ const CONFIG_TOGGLES = [
     [10, 'displayLoginOut', '顯示所有玩家登入與登出資訊'],
     [11, 'eventSound', '活動提醒音效'],
     [12, 'displayDayNight', '顯示晝夜變化訊息'],
-    [13, 'displayWeather', '顯示天氣變化訊息']
+    [13, 'displayWeather', '顯示天氣變化訊息'],
+    [14, 'boardUi', '留言板使用看板畫面'],
+    [15, 'textMode', '純文字模式 (不顯示看板、商店、任務等畫面)']
 ];
 CONFIG_TOGGLES.forEach(([id, key, label]) => {
     const row = document.createElement('label');
@@ -1602,10 +1303,36 @@ CONFIG_TOGGLES.forEach(([id, key, label]) => {
     configToggles.append(row);
 });
 
+// 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
+let isTextMode = false;
+const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
+    'train', 'spell', 'title', 'who']);
+// 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
+function dispatchServerMessage(data) {
+    if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
+    MESSAGE_HANDLERS[data?.type]?.(data);
+}
+function closeAllUiPanels() {
+    closeBulletinPanel();
+    Object.keys(GP_PANELS).forEach(name => gpClosePanel(name));
+    closeAdventurerGuildPanel();
+    closeHeroAttrPanel();
+    closeAreaMap();
+    closeSlotPanel();
+    closeCasinoPanel();
+}
+function setTextMode(enabled) {
+    if (enabled && !isTextMode) closeAllUiPanels();
+    isTextMode = enabled;
+}
+
 function updateProfile(p) {
     accountSection.hidden = !p.loggedIn;
     setQuickBarVisible(p.loggedIn === true);
-    if (!p.loggedIn) return;
+    if (!p.loggedIn) {
+        isTextMode = false; // 登出:下一個角色的設定由它的 profile 決定
+        return;
+    }
     if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
     $('mailText').textContent = p.mail || '(未設定)';
     $('mailStatus').textContent = p.mailVerified ? '已驗證' : '未驗證';
@@ -1615,6 +1342,7 @@ function updateProfile(p) {
     // 修改密碼:信箱驗證後才能用 (驗證碼寄到信箱)
     $('passwordChangeSection').hidden = !p.mailVerified;
     profileName = p.name || '';
+    setTextMode(p.config?.textMode === 1);
     configToggles.querySelectorAll('input[data-config-key]').forEach(box => {
         box.checked = !!p.config?.[box.dataset.configKey];
     });
@@ -1729,10 +1457,12 @@ function setPasswordInputMode(enabled) {
 
 const MESSAGE_HANDLERS = {
     status: updateStatus,
-    eqinv: updateEqInv,
+    // 右側面板的物品 / 裝備清單,以及行囊面板 (gamepanels.js)
+    eqinv: data => { updateEqInv(data); updateInventoryPanel(data); },
     chat: updateChat,
     mode: data => { inputMode = data.mode || null; },
-    map: updateMap,
+    // 地圖在 layout-web.js:呼叫時才查找,game.js 本身不依賴載入順序
+    map: data => updateMap(data),
     profile: updateProfile,
     dot: showDotFloat,
     hot: showHotFloat,
@@ -1747,6 +1477,16 @@ const MESSAGE_HANDLERS = {
     heroAttr: data => updateHeroAttrPanel(data),
     // 冒險者商會 (帳號角色、寄物櫃) 在 adventurerguild.js
     adventurerGuild: data => updateAdventurerGuildPanel(data),
+    // 留言板看板在 bulletin.js
+    bulletin: data => updateBulletinPanel(data),
+    // 商店 / 維修與任務日誌在 gamepanels.js
+    shop: data => updateShopPanel(data),
+    quest: data => updateQuestPanel(data),
+    // 技能學習、技能、稱號、線上名單在 charpanels.js
+    train: data => updateTrainPanel(data),
+    spell: data => updateSpellPanel(data),
+    title: data => updateTitlePanel(data),
+    who: data => updateWhoPanel(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)
     auth: data => updateAuth(data),
     // 城鎮地圖 (查看 / 使用地圖物品) 在 areamap.js
@@ -1790,7 +1530,7 @@ function connect() {
         if (data === undefined) {
             await handleTextMessage(text);
         } else {
-            MESSAGE_HANDLERS[data?.type]?.(data);
+            dispatchServerMessage(data);
         }
         scrollOutputToBottom();
         resetInactivityTimer();
@@ -1893,6 +1633,8 @@ function resetUI() {
     updateRoomInteract({ items: [] });
     closeSlotPanel();
     closeCasinoPanel();
+    // 行囊、商店、任務日誌:斷線時關閉 (資料重新連線後再要)
+    Object.keys(GP_PANELS).forEach(name => gpClosePanel(name));
 }
 
 // ===== 輸入 =====
@@ -1929,7 +1671,7 @@ document.addEventListener('click', event => {
         if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
         if (target.closest('#settingsPanel') && !target.closest('#settingsClose, #settingsReset')) return;
         // 轉輪機 / 賭桌 / 英雄屬性 / 登入畫面:焦點留在面板內,鍵盤可以直接操作
-        if (target.closest('#slotPanel, #casinoPanel, #heroAttrPanel, #adventurerGuildPanel, #authPanel, #areaMapPanel')) return;
+        if (target.closest('#slotPanel, #casinoPanel, #heroAttrPanel, #adventurerGuildPanel, #authPanel, #areaMapPanel, #bulletinPanel, .gp-panel')) return;
         if (!isCommandLink && target.closest('#output-container, #chatArea')) return;
         const selection = window.getSelection();
         if (selection && !selection.isCollapsed && !isCommandLink) return;
@@ -1969,6 +1711,8 @@ const DIGIT_MODES = ['blacksmith', 'shop-buy', 'shop-sell'];
 document.addEventListener('keydown', event => {
     // 登入畫面輸入帳密時,數字鍵盤要能正常打字,不送出方向指令
     if (!$('authPanel').hidden) return;
+    // 面板裡的輸入欄 (留言板內容、設定、存款金額…) 也一樣;遊戲輸入框照舊用數字鍵盤移動
+    if (event.target !== inputBox && event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     let command = null;
     if (event.key === 'Escape' && !settingsPanel.hidden) {
         setSettingsPanelOpen(false);

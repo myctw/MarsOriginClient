@@ -1,0 +1,340 @@
+/* 留言板看板 (bulletin.js)。結構見 web/partials/bulletin.html
+   風格:木框軟木板 — 上方掛著刻字木牌,留言是用圖釘釘在板上的紙條,閱讀 / 寫留言時板上釘一張大羊皮紙 */
+#bulletinPanel {
+    --bb-wood-dark: #3b2414;
+    --bb-wood: #6b4425;
+    --bb-wood-hi: #9a6a3c;
+    --bb-cork: #b9875a;
+    --bb-cork-dark: #a0703f;
+    --bb-paper: #f3e7c9;
+    --bb-paper-edge: #dcc79a;
+    --bb-ink: #3a2a1a;
+    --bb-ink-muted: #7a6446;
+    --bb-pin: #c0392b;
+    --bb-pin-hi: #ff8a7a;
+    --bb-gold: #f0d79b;
+    --bb-ok: #2f6b36;
+    --bb-danger: #a1261b;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1050;
+    width: min(780px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    display: flex;
+    transform: translate(-50%, -50%);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    filter: drop-shadow(0 18px 40px #000d);
+}
+#bulletinPanel[hidden] { display: none; }
+
+/* 木框:木紋 + 內外兩道邊 */
+.bb-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    padding: 12px 14px 16px;
+    background:
+        repeating-linear-gradient(92deg, #ffffff08 0 3px, transparent 3px 11px, #00000014 11px 13px, transparent 13px 29px),
+        linear-gradient(180deg, var(--bb-wood-hi), var(--bb-wood) 18%, var(--bb-wood-dark));
+    border: 3px solid #241509;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px #c08a5555, inset 0 0 24px #000a;
+}
+
+/* 標題木牌:兩條掛繩吊著一塊刻字的木板 */
+.bb-header { position: relative; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; }
+.bb-sign {
+    position: relative;
+    padding: 6px 28px 8px;
+    text-align: center;
+    background:
+        repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 17px),
+        linear-gradient(180deg, #8a5a30, #5a3519);
+    border: 2px solid #2a170a;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px #0009, inset 0 1px 0 #d9a46a66;
+}
+.bb-sign::before,
+.bb-sign::after {
+    /* 木牌兩角的釘子 */
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e8d3a0, #6d5a33 70%);
+    box-shadow: 0 1px 1px #000a;
+}
+.bb-sign::before { left: 9px; }
+.bb-sign::after { right: 9px; }
+.bb-sign h2 {
+    margin: 0;
+    color: var(--bb-gold);
+    font-family: Cinzel, Georgia, "Noto Serif CJK TC", serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .3em;
+    text-shadow: 0 -1px 0 #000, 0 1px 0 #c99a5a88;
+}
+.bb-sign-sub { margin: 0; color: #e7cfa0cc; font-size: 12px; letter-spacing: .12em; }
+.bb-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 40px;
+    min-height: 40px;
+    color: var(--bb-gold);
+    font-size: 24px;
+    line-height: 1;
+    background: #2a170acc;
+    border: 1px solid #c08a55;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.bb-close:hover { background: #4a2c14; }
+
+.bb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.bb-tab,
+.bb-btn,
+.bb-back,
+.bb-link {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.bb-tab {
+    color: #f3e0b8;
+    background: #2a170acc;
+    border: 1px solid #8a6038;
+}
+.bb-tab[aria-pressed="true"] { color: #2a170a; background: linear-gradient(180deg, #f3dc9b, #c9a55a); border-color: #fff1c4; }
+.bb-link {
+    margin-left: auto;
+    color: #e7cfa0;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+}
+.bb-link:hover { color: #fff1c4; }
+
+.bb-banner {
+    margin: 0 0 8px;
+    padding: 6px 12px;
+    color: #f3e7c9;
+    font-size: 14px;
+    background: #2a170ad9;
+    border: 1px solid #8a6038;
+    border-radius: 8px;
+}
+.bb-banner[hidden] { display: none; }
+.bb-banner.is-ok { color: #c9f0b0; border-color: #6a9a4a; }
+.bb-banner.is-error { color: #ffb4a6; border-color: #b0473a; }
+
+/* 軟木板:斑點紋理,內凹陰影 */
+.bb-cork {
+    flex: 1 1 auto;
+    min-height: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 16px 22px;
+    background:
+        radial-gradient(circle at 20% 30%, #00000018 0 1px, transparent 2px) 0 0 / 13px 11px,
+        radial-gradient(circle at 70% 60%, #ffffff14 0 1px, transparent 2px) 0 0 / 17px 15px,
+        radial-gradient(circle at 40% 80%, #5a361622 0 2px, transparent 3px) 0 0 / 23px 19px,
+        linear-gradient(135deg, var(--bb-cork), var(--bb-cork-dark));
+    border: 2px solid #2a170a;
+    border-radius: 4px;
+    box-shadow: inset 0 0 18px #3b2414aa, inset 0 0 2px #000;
+}
+.bb-view[hidden] { display: none !important; }
+
+/* ---------- 留言紙條 ---------- */
+.bb-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 22px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bb-note {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    width: 100%;
+    min-height: 132px;
+    padding: 20px 14px 12px;
+    color: var(--bb-ink);
+    text-align: left;
+    background: linear-gradient(180deg, #fbf3dc, var(--bb-paper) 40%, var(--bb-paper-edge));
+    border: 0;
+    border-radius: 2px 2px 6px 3px;
+    box-shadow: 0 6px 10px #3b241466, 0 1px 2px #0006;
+    transform: rotate(var(--tilt, -1deg));
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+    cursor: pointer;
+}
+/* 紙條輪流用不同底色與角度,看起來像隨手釘上去的 */
+.bb-notes li:nth-child(4n + 2) .bb-note { --tilt: 1.4deg; background: linear-gradient(180deg, #fffbe0, #f6eaa8 45%, #e5d58a); }
+.bb-notes li:nth-child(4n + 3) .bb-note { --tilt: -1.8deg; background: linear-gradient(180deg, #f6f1e6, #e9e1cf 45%, #d6cbb2); }
+.bb-notes li:nth-child(4n + 4) .bb-note { --tilt: .8deg; }
+.bb-note:hover,
+.bb-note:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.02); box-shadow: 0 12px 18px #3b241477, 0 2px 3px #0006; }
+.bb-note:focus-visible { outline: 3px solid #fff1c4; outline-offset: 3px; }
+/* 圖釘 */
+.bb-note::before,
+.bb-reading::before,
+.bb-compose::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--bb-pin-hi), var(--bb-pin) 55%, #6e1a12);
+    box-shadow: 1px 3px 3px #0008;
+}
+.bb-note-id { color: var(--bb-ink-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bb-note-title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: Georgia, "Noto Serif CJK TC", serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+.bb-note-meta { margin-top: auto; color: var(--bb-ink-muted); font-size: 12px; line-height: 1.5; }
+/* 自己的草稿:藍色圖釘 + 「草稿」戳記 */
+.bb-note.is-draft::before { background: radial-gradient(circle at 35% 30%, #9fd0ff, #2e6fb0 55%, #163a5e); }
+.bb-note.is-draft::after {
+    content: "草稿";
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    padding: 0 6px;
+    color: #2e6fb0;
+    font-size: 12px;
+    font-weight: 700;
+    border: 2px solid #2e6fb0;
+    border-radius: 4px;
+    transform: rotate(8deg);
+    opacity: .85;
+}
+.bb-empty {
+    margin: 30px auto;
+    max-width: 22em;
+    padding: 18px 16px;
+    color: var(--bb-ink-muted);
+    text-align: center;
+    background: #f3e7c9cc;
+    border-radius: 4px;
+    transform: rotate(-1deg);
+}
+
+/* ---------- 大張羊皮紙 (閱讀 / 寫留言) ---------- */
+.bb-paper {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 30px 26px 22px;
+    color: var(--bb-ink);
+    background:
+        radial-gradient(ellipse at 50% 0%, #fffaf0aa, transparent 70%),
+        linear-gradient(180deg, #faf1d8, var(--bb-paper) 30%, var(--bb-paper-edge));
+    border-radius: 3px;
+    box-shadow: 0 10px 22px #3b241488, inset 0 0 30px #b08a5a44;
+}
+.bb-reading::before,
+.bb-compose::before { top: 9px; }
+.bb-back {
+    margin-bottom: 8px;
+    padding: 0 10px;
+    color: var(--bb-ink);
+    background: #e6d3a8;
+    border: 1px solid #b4935e;
+}
+.bb-paper-title {
+    margin: 4px 0 2px;
+    font-family: Georgia, "Noto Serif CJK TC", serif;
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.bb-paper-meta { margin: 0 0 14px; padding-bottom: 10px; color: var(--bb-ink-muted); font-size: 13px; border-bottom: 1px dashed #b4935e; }
+.bb-paper-body { font-size: 16px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bb-replies { margin-top: 18px; padding-top: 10px; border-top: 1px dashed #b4935e; }
+.bb-replies h4 { margin: 0 0 8px; font-size: 15px; }
+.bb-reply { margin: 0 0 10px; padding: 8px 12px; background: #ffffff55; border-left: 3px solid #b4935e; }
+.bb-reply-meta { margin: 0 0 2px; color: var(--bb-ink-muted); font-size: 12px; }
+.bb-reply-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.bb-compose { display: grid; gap: 12px; }
+.bb-compose-info { margin: 0; color: var(--bb-ink-muted); font-size: 13px; line-height: 1.6; }
+.bb-field { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+.bb-field input,
+.bb-field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    color: var(--bb-ink);
+    font-family: inherit;
+    font-size: 16px; /* iOS 不自動放大 */
+    font-weight: 400;
+    background: #fffaf0b3;
+    border: 1px solid #b4935e;
+    border-radius: 4px;
+}
+/* 內容欄:橫線信紙,每一行對齊一條線 */
+.bb-field textarea {
+    resize: vertical;
+    line-height: 28px;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 27px, #b4935e66 27px 28px) 0 8px / 100% 28px local,
+        #fffaf0b3;
+}
+.bb-field input:focus,
+.bb-field textarea:focus { outline: none; border-color: #6b4425; box-shadow: 0 0 0 3px #c9a55a66; }
+.bb-field [aria-invalid="true"] { border-color: var(--bb-danger); }
+.bb-count { justify-self: end; color: var(--bb-ink-muted); font-size: 12px; font-weight: 400; }
+.bb-count.is-error { color: var(--bb-danger); font-weight: 700; }
+
+.bb-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.bb-actions[hidden] { display: none; }
+.bb-btn { color: var(--bb-ink); background: #e6d3a8; border: 1px solid #b4935e; }
+.bb-btn:hover:not(:disabled) { background: #f0e0b8; }
+.bb-btn.is-primary { color: #2a170a; background: linear-gradient(180deg, #f3dc9b, #c9a55a); border-color: #8a6038; }
+.bb-btn.is-danger { margin-right: auto; color: var(--bb-danger); background: transparent; border-color: #c9837a; }
+.bb-btn.is-armed { color: #fff; background: var(--bb-danger); border-color: var(--bb-danger); }
+#bulletinPanel button:disabled { opacity: .5; cursor: progress; }
+#bulletinPanel button:focus-visible { outline: 3px solid #fff1c4; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+    #bulletinPanel { width: calc(100vw - 8px); max-height: calc(100dvh - 8px); }
+    .bb-frame { padding: 8px 8px 10px; }
+    .bb-sign { padding: 4px 22px 6px; }
+    .bb-sign h2 { font-size: 20px; }
+    .bb-header { justify-content: flex-start; }
+    .bb-cork { padding: 14px 10px 16px; }
+    .bb-notes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; }
+    .bb-note { min-height: 112px; padding: 18px 10px 10px; }
+    .bb-paper { padding: 26px 14px 16px; }
+    .bb-link { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bb-note { transition: none; }
+    .bb-note:hover, .bb-note:focus-visible { transform: rotate(var(--tilt, -1deg)); }
+}

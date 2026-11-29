@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 此檔由 tools/build_web.js 產生,請修改 web/ 下的原始檔後執行 npm run build:web,不要直接改這個檔案 -->
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
@@ -13,7 +14,7 @@
     <meta name="theme-color" content="#0b0807">
     <!-- 安全:meta CSP (GitHub Pages 不能自訂 header;若改由 Cloudflare 回應 header,建議同時加 frame-ancestors 'none'、X-Content-Type-Options: nosniff)。
          script 只允許同源檔案與最後那一行 connect(); (以 hash 放行);style 需要 'unsafe-inline' (JS 動態樣式與 style 屬性);
-         連線只允許同源、正式機 wss 與本機開發 ws。改動內嵌 script 時要更新 hash -->
+         連線只允許同源、正式機 wss 與本機開發 ws。內嵌 script 的 hash 由 tools/build_web.js 自動計算 -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GBdA7icR9Bz2V4s2cqQAlHyyAl8VegVhAOTp1plrDUw='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; media-src 'self'; connect-src 'self' wss://wssmo.myctw.cc ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="application-name" content="Mars: Origin">
@@ -42,7 +43,7 @@
     <meta name="twitter:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
     <meta name="twitter:image:alt" content="瑪爾斯群英傳：起源 Mars: Origin 主視覺">
 
-    <!-- ===== AI SEO: 結構化資料 (搜尋引擎與 AI 助理用來理解這個網站是什麼) ===== -->
+    <!-- ===== AI SEO: 結構化資料 (搜尋引擎與 AI 助理用來理解這個網站是什麼);內容來自 web/content/about.json ===== -->
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -56,11 +57,7 @@
                 "inLanguage": "zh-Hant",
                 "publisher": { "@id": "https://marsorigin.myctw.cc/#author" }
             },
-            {
-                "@type": "Person",
-                "@id": "https://marsorigin.myctw.cc/#author",
-                "name": "Eplis"
-            },
+            { "@type": "Person", "@id": "https://marsorigin.myctw.cc/#author", "name": "Eplis" },
             {
                 "@type": ["VideoGame", "WebApplication"],
                 "@id": "https://marsorigin.myctw.cc/#game",
@@ -68,7 +65,7 @@
                 "alternateName": "Mars: Origin",
                 "url": "https://marsorigin.myctw.cc/",
                 "image": "https://marsorigin.myctw.cc/assets/images/og-image.jpg",
-                "description": "免費、免下載的西方奇幻網頁文字 MUD (Multi-User Dungeon)。玩家在瀏覽器中以文字指令探索世界、戰鬥與組隊，從七座王國出發，選擇法師、戰士、吟遊詩人、盜賊、格鬥家、聖騎士或魔法劍士，最終挑戰龍族之王飛龍王夏佐。",
+                "description": "免費、免下載的西方奇幻網頁文字 MUD (Multi-User Dungeon)。用電腦或手機瀏覽器打開就能玩，以文字指令探索世界、戰鬥、組隊與培養角色。從七座王國出發，選擇法師、戰士、吟遊詩人、盜賊、格鬥家、聖騎士或魔法劍士，最終挑戰龍族之王飛龍王夏佐。",
                 "genre": ["MUD", "文字角色扮演遊戲", "多人線上角色扮演遊戲", "西方奇幻", "劍與魔法"],
                 "gamePlatform": ["Web browser", "Desktop", "Mobile"],
                 "applicationCategory": "GameApplication",
@@ -84,7 +81,15 @@
                     "priceCurrency": "TWD",
                     "availability": "https://schema.org/InStock"
                 },
-                "characterAttribute": ["法師 Mage", "戰士 Warrior", "吟遊詩人 Bard", "盜賊 Thief", "格鬥家 Bare Fighter", "聖騎士 Paladin", "魔法劍士 Magic Swordman"],
+                "characterAttribute": [
+                    "法師 Mage",
+                    "戰士 Warrior",
+                    "吟遊詩人 Bard",
+                    "盜賊 Thief",
+                    "格鬥家 Bare Fighter",
+                    "聖騎士 Paladin",
+                    "魔法劍士 Magic Swordman"
+                ],
                 "keywords": "MUD，文字MUD，網頁MUD，文字RPG，免費網頁遊戲，西方奇幻，屠龍，組隊"
             },
             {
@@ -95,27 +100,46 @@
                     {
                         "@type": "Question",
                         "name": "瑪爾斯群英傳：起源是什麼遊戲？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "瑪爾斯群英傳：起源 (Mars: Origin) 是一款西方奇幻 (劍與魔法) 題材的網頁文字 MUD，玩家用文字指令探索地圖、戰鬥、組隊與培養角色，目標是挑戰龍族之王飛龍王夏佐。" }
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "瑪爾斯群英傳：起源 (Mars: Origin) 是一款西方奇幻 (劍與魔法) 題材的網頁文字 MUD，玩家用文字指令探索地圖、戰鬥、組隊與培養角色，目標是挑戰龍族之王飛龍王夏佐。"
+                        }
                     },
                     {
                         "@type": "Question",
                         "name": "需要付費或下載嗎？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "不需要。遊戲免費，也不用安裝任何程式，用電腦或手機瀏覽器開啟 https://marsorigin.myctw.cc/ 即可遊玩。" }
+                        "acceptedAnswer": { "@type": "Answer", "text": "不需要。遊戲完全免費，用電腦或手機瀏覽器開啟 https://marsorigin.myctw.cc/ 即可遊玩，不用安裝任何程式。" }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "忘記密碼怎麼辦？",
+                        "acceptedAnswer": { "@type": "Answer", "text": "只要角色的信箱已經完成驗證，就能在登入畫面選擇「忘記密碼」，系統會把臨時密碼寄到該信箱。建議建立角色後儘早到設定中完成信箱驗證。" }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "一定要會打指令嗎？",
+                        "acceptedAnswer": { "@type": "Answer", "text": "不一定。畫面上的 [互動] 選單、快捷指令列與各種面板都可以用點選操作；想更快上手，也可以輸入 command 查看所有指令。" }
                     },
                     {
                         "@type": "Question",
                         "name": "有哪些職業？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "共七個職業：法師 (法杖、魔杖，治療與輸出)、戰士 (斧與盾，輸出與坦克)、吟遊詩人 (樂器，輸出與治療)、盜賊 (匕首，輸出)、格鬥家 (拳爪、徒手，輸出)、聖騎士 (長槍，輸出與坦克)、魔法劍士 (劍與魔法，輸出)。" }
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "共七個職業：法師 (法杖與魔杖，擅長治療與輸出)、戰士 (斧與盾，輸出與坦克兼備)、吟遊詩人 (樂器，輸出與治療)、盜賊 (匕首，專精單體輸出)、格鬥家 (拳爪與徒手，專精輸出)、聖騎士 (長槍與矛，輸出與坦克)、魔法劍士 (劍與魔法，專精輸出)。"
+                        }
                     },
                     {
                         "@type": "Question",
                         "name": "遊戲世界有哪些地方？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "世界由七座王國組成，各自是一個職業的故鄉：島嶼上的菲尼克斯城 (法師)、平原上的哈里亞城 (戰士)、冰原上的音樂之都 (吟遊詩人)、賊村 (盜賊)、高山上的雅典娜城 (格鬥家)、沙漠中的亞伯特城 (聖騎士)，以及法蘭克王國 (魔法劍士)。" }
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "世界由七座王國組成，每一座都是一個職業的故鄉：島嶼上的菲尼克斯城 (法師)、平原上的哈里亞城 (戰士)、冰原上的音樂之都 (吟遊詩人)、平原上的賊村 (盜賊)、高山上的雅典娜城 (格鬥家)、沙漠中的亞伯特城 (聖騎士)，以及平原上的法蘭克王國 (魔法劍士)。"
+                        }
                     },
                     {
                         "@type": "Question",
                         "name": "遊戲中最強的敵人是誰？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "龍是這個世界的頂點生物，由弱到強依序為綠龍、邪龍、暗黑龍、火龍，以及龍族之王飛龍王夏佐。部分龍的巢穴需要組成團隊挑戰。" }
+                        "acceptedAnswer": { "@type": "Answer", "text": "龍是這個世界的頂點生物，由弱到強依序為綠龍、邪龍、暗黑龍、火龍，以及龍族之王飛龍王夏佐。部分龍的巢穴需要組成團隊才能挑戰。" }
                     }
                 ]
             }
@@ -134,15 +158,20 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
-         修改這些檔案後請更新 ?v= 版本號,避免 Cloudflare / 瀏覽器快取到舊檔 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=20261123b">
-    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=20261121">
-    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=20261122">
-    <link rel="stylesheet" href="./assets/css/casino.css?v=20261122a">
-    <link rel="stylesheet" href="./assets/css/hero.css?v=20261121">
-    <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=20261123c">
-    <link rel="stylesheet" href="./assets/css/areamap.css?v=20261122">
-    <link rel="stylesheet" href="./assets/css/auth.css?v=20261123a">
+         ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
+    <link rel="stylesheet" href="./assets/css/game.css?v=bef0b61d68">
+    <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=77d6910422" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-web.css?v=524e823976" media="(min-width: 769px)">
+    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=95210932d7">
+    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
+    <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
+    <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
+    <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=91e86040a6">
+    <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=121e6b2aaa">
+    <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
+    <link rel="stylesheet" href="./assets/css/auth.css?v=afce113cc6">
 </head>
 <body class="container-fluid p-0">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -154,18 +183,18 @@
             <p>免費、免下載的西方奇幻網頁文字 MUD (Multi-User Dungeon)。用電腦或手機瀏覽器打開就能玩，以文字指令探索世界、戰鬥、組隊與培養角色。本遊戲需要啟用 JavaScript。</p>
             <h2>七大職業</h2>
             <ul>
-                <li>法師 (Mage)：法杖、魔杖；治療與輸出</li>
-                <li>戰士 (Warrior)：斧與盾；輸出與坦克</li>
-                <li>吟遊詩人 (Bard)：樂器；輸出與治療</li>
-                <li>盜賊 (Thief)：匕首；輸出</li>
-                <li>格鬥家 (Bare Fighter)：拳爪、徒手；輸出</li>
-                <li>聖騎士 (Paladin)：長槍；輸出與坦克</li>
-                <li>魔法劍士 (Magic Swordman)：劍與魔法；輸出</li>
+                <li>法師 (Mage)：使用法杖與魔杖，擅長治療與輸出。</li>
+                <li>戰士 (Warrior)：使用斧與盾，輸出與坦克兼備。</li>
+                <li>吟遊詩人 (Bard)：使用樂器，輸出與治療。</li>
+                <li>盜賊 (Thief)：使用匕首，專精單體輸出。</li>
+                <li>格鬥家 (Bare Fighter)：使用拳爪與徒手，專精輸出。</li>
+                <li>聖騎士 (Paladin)：使用長槍與矛，輸出與坦克。</li>
+                <li>魔法劍士 (Magic Swordman)：使用劍與魔法，專精輸出。</li>
             </ul>
             <h2>七座王國</h2>
-            <p>菲尼克斯城 (島嶼，法師之鄉)、哈里亞城 (平原，戰士之鄉)、音樂之都 (冰原，吟遊詩人之鄉)、賊村 (平原，盜賊之鄉)、雅典娜城 (高山，格鬥家之鄉)、亞伯特城 (沙漠，聖騎士之鄉)、法蘭克王國 (平原，魔法劍士之鄉)。</p>
+            <p>世界由七座王國組成，每一座都是一個職業的故鄉：島嶼上的菲尼克斯城 (法師)、平原上的哈里亞城 (戰士)、冰原上的音樂之都 (吟遊詩人)、平原上的賊村 (盜賊)、高山上的雅典娜城 (格鬥家)、沙漠中的亞伯特城 (聖騎士)，以及平原上的法蘭克王國 (魔法劍士)。</p>
             <h2>龍族</h2>
-            <p>龍是世界的頂點生物，由弱到強為綠龍、邪龍、暗黑龍、火龍，以及龍族之王飛龍王夏佐。</p>
+            <p>龍是這個世界的頂點生物，由弱到強依序為綠龍、邪龍、暗黑龍、火龍，以及龍族之王飛龍王夏佐。部分龍的巢穴需要組成團隊才能挑戰。</p>
             <p>作者：Eplis。自 2025 年起營運的獨立網頁 MUD。</p>
         </main>
     </noscript>
@@ -383,8 +412,9 @@
     <!-- 以下浮動面板放在 body 第一層:放在 .bottom-container 裡會被手機方向鍵盤蓋住 -->
     <!-- 快捷指令列:常用指令一鍵送出,減少打字。預設在輸出區右下角,整組可拖曳 (game.js 快捷指令列)
          最下面一列由左至右:[參加活動]、[互動]、攻擊 (前兩個沒有對象時保留空位,攻擊與開關的位置不會跳動);
-         攻擊上方是開關與展開的指令 (狀態 / 物品 / 裝備 / 任務)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
-         「攻擊」開啟房內可攻擊對象的選單;其他按鈕直接送出 data-cmd (會回顯指令,玩家順便學會指令怎麼打) -->
+         攻擊上方是開關與展開的指令 (狀態 / 物品 / 任務 / 技能 / 稱號 / 名單;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
+         「攻擊」開啟房內可攻擊對象的選單;「狀態」直接送出 data-cmd (會回顯指令,玩家順便學會指令怎麼打);
+         其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令 -->
     <div id="quickBar" class="quick-bar" role="toolbar" aria-label="快捷指令" hidden>
         <div class="quick-row">
             <button id="bossEventButton" class="item-link quick-btn boss-event-button" type="button" data-cmd="" data-silent="true" hidden title="參加活動">
@@ -400,9 +430,11 @@
         </button>
         <div id="quickBarItems" class="quick-items" hidden>
             <button class="quick-btn item-link" type="button" data-cmd="score" title="角色狀態 (score)" style="--i: 0">狀態</button>
-            <button class="quick-btn item-link" type="button" data-cmd="inventory" title="背包物品 (inventory)" style="--i: 1">物品</button>
-            <button class="quick-btn item-link" type="button" data-cmd="equipment" title="身上裝備 (equipment)" style="--i: 2">裝備</button>
-            <button class="quick-btn item-link" type="button" data-cmd="quest" title="任務進度 (quest)" style="--i: 3">任務</button>
+            <button class="quick-btn" type="button" data-panel="inventory" title="背包與裝備 (inventory / equipment)" style="--i: 1">物品</button>
+            <button class="quick-btn" type="button" data-panel="quest" title="任務日誌 (quest)" style="--i: 2">任務</button>
+            <button class="quick-btn" type="button" data-panel="spell" title="技能 (spell)" style="--i: 3">技能</button>
+            <button class="quick-btn" type="button" data-panel="title" title="稱號 (title)" style="--i: 4">稱號</button>
+            <button class="quick-btn" type="button" data-panel="who" title="線上名單 (who)" style="--i: 5">名單</button>
         </div>
     </div>
     <!-- 符文轉輪機 (slot):伺服器送 { type: 'slot', action: 'open' } 時顯示;不擋住遊戲畫面 (非強制對話框)。data-tier (1~3 樓) 決定機台主題 -->
@@ -561,6 +593,197 @@
             </div>
         </div>
     </section>
+    <!-- 留言板看板:board 指令 / 留言板 [互動] 時伺服器送 { type: 'bulletin' } 後顯示 (bulletin.js)。
+         木框軟木板上釘著一張張留言;點留言閱讀,「寫留言」在板上釘一張空白紙編輯。文字指令 (board help) 照舊可用 -->
+    <section id="bulletinPanel" role="dialog" aria-labelledby="bulletinTitle" hidden>
+        <div class="bb-frame">
+            <header class="bb-header">
+                <div class="bb-sign">
+                    <h2 id="bulletinTitle">留言板</h2>
+                    <p class="bb-sign-sub">冒險者們的消息與委託</p>
+                </div>
+                <button id="bulletinClose" class="bb-close" type="button" aria-label="關閉留言板">×</button>
+            </header>
+            <nav class="bb-toolbar" aria-label="留言板操作">
+                <button id="bulletinShowList" class="bb-tab" type="button" aria-pressed="true">所有留言</button>
+                <button id="bulletinShowCompose" class="bb-tab" type="button" aria-pressed="false">寫留言</button>
+                <button id="bulletinTextMode" class="bb-link" type="button" title="之後 board 改成列出文字清單 (可在設定改回)">改用指令模式</button>
+            </nav>
+            <div id="bulletinBanner" class="bb-banner" role="status" aria-live="polite" hidden></div>
+
+            <div class="bb-cork">
+                <!-- 留言列表:每則是一張釘在板上的紙條 -->
+                <div id="bulletinListView" class="bb-view">
+                    <ul id="bulletinList" class="bb-notes"></ul>
+                    <p id="bulletinEmpty" class="bb-empty" hidden>板上空空的，還沒有人留言。</p>
+                </div>
+
+                <!-- 閱讀一則留言 -->
+                <article id="bulletinArticleView" class="bb-view bb-paper bb-reading" hidden aria-labelledby="bulletinArticleTitle">
+                    <button id="bulletinBack" class="bb-back" type="button">← 回到看板</button>
+                    <h3 id="bulletinArticleTitle" class="bb-paper-title"></h3>
+                    <p id="bulletinArticleMeta" class="bb-paper-meta"></p>
+                    <div id="bulletinArticleBody" class="bb-paper-body"></div>
+                    <section id="bulletinReplies" class="bb-replies" hidden aria-label="回覆"></section>
+                    <div id="bulletinDraftActions" class="bb-actions" hidden>
+                        <button id="bulletinEditDraft" class="bb-btn" type="button">繼續編輯</button>
+                    </div>
+                </article>
+
+                <!-- 寫留言:沒有草稿時第一次儲存 / 發佈要付發文費 -->
+                <form id="bulletinComposeView" class="bb-view bb-paper bb-compose" hidden novalidate>
+                    <p id="bulletinComposeInfo" class="bb-compose-info"></p>
+                    <label class="bb-field" for="bulletinTitleInput">標題
+                        <input id="bulletinTitleInput" type="text" autocomplete="off" spellcheck="false" aria-describedby="bulletinTitleCount">
+                        <span id="bulletinTitleCount" class="bb-count"></span>
+                    </label>
+                    <label class="bb-field" for="bulletinContentInput">內容
+                        <textarea id="bulletinContentInput" rows="8" spellcheck="false" aria-describedby="bulletinContentCount"></textarea>
+                        <span id="bulletinContentCount" class="bb-count"></span>
+                    </label>
+                    <div class="bb-actions">
+                        <button id="bulletinDeleteDraft" class="bb-btn is-danger" type="button" hidden>刪除草稿</button>
+                        <button id="bulletinSaveDraft" class="bb-btn" type="button">儲存草稿</button>
+                        <button id="bulletinPost" class="bb-btn is-primary" type="submit">釘上看板</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- 背包 / 裝備:快捷列的「物品」打開 (gamepanels.js),手機用分頁切換背包與裝備,寬螢幕兩欄並排。資料來自伺服器隨時推送的 eqinv;
+         點物品展開說明與操作按鈕 (使用、穿戴、左右手、丟棄、卸下),按鈕送出的就是對應的文字指令 -->
+    <section id="inventoryPanel" class="gp-panel" role="dialog" aria-labelledby="inventoryPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="inventoryPanelTitle">行囊</h2>
+            <button id="inventoryPanelClose" class="gp-close" type="button" aria-label="關閉行囊">×</button>
+        </header>
+        <nav class="gp-tabs" role="tablist" aria-label="背包與裝備">
+            <button id="inventoryTabBag" class="gp-tab" type="button" role="tab" aria-controls="inventoryBag" data-tab="bag">背包 <span id="inventoryBagCount" class="gp-count"></span></button>
+            <button id="inventoryTabEquip" class="gp-tab" type="button" role="tab" aria-controls="inventoryEquip" data-tab="equip">裝備</button>
+        </nav>
+        <div class="gp-columns">
+            <section id="inventoryBag" class="gp-column" role="tabpanel" aria-labelledby="inventoryTabBag">
+                <h3 class="gp-column-title">背包 <span id="inventoryBagCountWide" class="gp-count"></span></h3>
+                <ul id="inventoryBagList" class="gp-list"></ul>
+                <p id="inventoryBagEmpty" class="gp-empty" hidden>背包是空的</p>
+            </section>
+            <section id="inventoryEquip" class="gp-column" role="tabpanel" aria-labelledby="inventoryTabEquip">
+                <h3 class="gp-column-title">身上的裝備</h3>
+                <ul id="inventoryEquipList" class="gp-list"></ul>
+            </section>
+        </div>
+    </section>
+    <!-- 商店 / 鐵匠維修:buy、sell、repair 指令或商人 / 鐵匠的 [互動] 打開 (shop.js)。
+         商店:寬螢幕左右兩欄同時顯示「購買」「販售」,手機用分頁切換;點「買」「賣」就成交。
+         維修:每件待修裝備可以單獨維修,也可以一次全部維修。文字的編號模式照舊可用 -->
+    <section id="shopPanel" class="gp-panel" role="dialog" aria-labelledby="shopPanelTitle" hidden>
+        <header class="gp-header">
+            <div>
+                <h2 id="shopPanelTitle">商店</h2>
+                <p id="shopPanelSub" class="gp-sub"></p>
+            </div>
+            <button id="shopPanelClose" class="gp-close" type="button" aria-label="關閉商店">×</button>
+        </header>
+        <div id="shopPanelBanner" class="gp-banner" role="status" aria-live="polite" hidden></div>
+
+        <div id="shopTrade" class="gp-trade">
+            <nav class="gp-tabs" role="tablist" aria-label="購買與販售">
+                <button id="shopTabBuy" class="gp-tab" type="button" role="tab" aria-controls="shopBuyColumn" data-tab="buy">購買</button>
+                <button id="shopTabSell" class="gp-tab" type="button" role="tab" aria-controls="shopSellColumn" data-tab="sell">販售</button>
+            </nav>
+            <div class="gp-columns">
+                <section id="shopBuyColumn" class="gp-column" role="tabpanel" aria-labelledby="shopTabBuy">
+                    <h3 class="gp-column-title">商人販售</h3>
+                    <ul id="shopBuyList" class="gp-list"></ul>
+                    <p id="shopBuyEmpty" class="gp-empty" hidden>商人沒有商品可以販售</p>
+                </section>
+                <section id="shopSellColumn" class="gp-column" role="tabpanel" aria-labelledby="shopTabSell">
+                    <h3 class="gp-column-title">賣給商人 <span id="shopSellCount" class="gp-count"></span></h3>
+                    <ul id="shopSellList" class="gp-list"></ul>
+                    <p id="shopSellEmpty" class="gp-empty" hidden>身上沒有可以賣的物品</p>
+                </section>
+            </div>
+        </div>
+
+        <div id="shopRepair" class="gp-repair" hidden>
+            <div class="gp-repair-head">
+                <p id="shopRepairNote" class="gp-note"></p>
+                <button id="shopRepairAll" class="gp-btn is-primary" type="button">全部維修</button>
+            </div>
+            <ul id="shopRepairList" class="gp-list"></ul>
+            <p id="shopRepairEmpty" class="gp-empty" hidden>你的裝備都完好如初</p>
+        </div>
+    </section>
+    <!-- 任務日誌:快捷列的「任務」打開 (questlog.js)。可接 / 進行中 / 已完成三個分頁;
+         每個任務一個「下一步」按鈕 (接受任務、密語、交出物品、攻擊),送出的就是對應的文字指令 -->
+    <section id="questPanel" class="gp-panel" role="dialog" aria-labelledby="questPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="questPanelTitle">任務日誌</h2>
+            <button id="questPanelClose" class="gp-close" type="button" aria-label="關閉任務日誌">×</button>
+        </header>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="任務分類">
+            <button class="gp-tab" type="button" role="tab" data-tab="available" aria-controls="questList">這裡可接 <span id="questCountAvailable" class="gp-count"></span></button>
+            <button class="gp-tab" type="button" role="tab" data-tab="active" aria-controls="questList">進行中 <span id="questCountActive" class="gp-count"></span></button>
+            <button class="gp-tab" type="button" role="tab" data-tab="done" aria-controls="questList">已完成 <span id="questCountDone" class="gp-count"></span></button>
+        </nav>
+        <ul id="questList" class="gp-list gp-quests" role="tabpanel"></ul>
+        <p id="questEmpty" class="gp-empty" hidden></p>
+    </section>
+    <!-- 技能學習:走進有導師的房間、而且有現在就能學的技能時自動打開;在導師面前輸入 train 也會打開 (charpanels.js)。
+         「學習」按鈕送出 train <技能名稱>;已學會的技能顯示熟練度 -->
+    <section id="trainPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="trainPanelTitle" hidden>
+        <header class="gp-header">
+            <div>
+                <h2 id="trainPanelTitle">技能學習</h2>
+                <p id="trainPanelSub" class="gp-sub"></p>
+            </div>
+            <button id="trainPanelClose" class="gp-close" type="button" aria-label="關閉技能學習">×</button>
+        </header>
+        <ul id="trainList" class="gp-list gp-spells"></ul>
+        <p id="trainEmpty" class="gp-empty" hidden>這位導師沒有你能學的技能</p>
+    </section>
+    <!-- 技能:快捷列的「技能」打開 (charpanels.js)。內容等於 spell (消耗、冷卻、目標、熟練度) 加上 spell help (說明) -->
+    <section id="spellPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="spellPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="spellPanelTitle">技能</h2>
+            <button id="spellPanelClose" class="gp-close" type="button" aria-label="關閉技能">×</button>
+        </header>
+        <ul id="spellList" class="gp-list gp-spells gp-compact"></ul>
+        <p id="spellEmpty" class="gp-empty" hidden>你還沒有學會任何技能，去找導師輸入 train 學習吧</p>
+    </section>
+    <!-- 稱號:快捷列的「稱號」打開 (charpanels.js)。「我的稱號」可佩戴 (title <編號>);
+         佩戴中時標題列有「不使用稱號」(title off);「所有稱號」列出取得方式 (等於 title all) -->
+    <section id="titlePanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="titlePanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="titlePanelTitle">稱號</h2>
+            <div class="gp-header-actions">
+                <span id="titleOffSlot"></span>
+                <button id="titlePanelClose" class="gp-close" type="button" aria-label="關閉稱號">×</button>
+            </div>
+        </header>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="稱號分類">
+            <button class="gp-tab" type="button" role="tab" data-tab="owned" aria-controls="titleList">我的稱號 <span id="titleCountOwned" class="gp-count"></span></button>
+            <button class="gp-tab" type="button" role="tab" data-tab="all" aria-controls="titleList">所有稱號</button>
+        </nav>
+        <ul id="titleList" class="gp-list gp-compact" role="tabpanel"></ul>
+        <p id="titleEmpty" class="gp-empty" hidden></p>
+    </section>
+    <!-- 線上名單:快捷列的「名單」打開 (charpanels.js)。點名字展開操作:
+         密語 (把 whisper <名字> 放進輸入框)、查看 (look <名字>,同一個房間才能用)、邀請組隊 (group invite <名字>) -->
+    <section id="whoPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="whoPanelTitle" hidden>
+        <header class="gp-header">
+            <div>
+                <h2 id="whoPanelTitle">線上名單</h2>
+                <p id="whoPanelSub" class="gp-sub"></p>
+            </div>
+            <div class="gp-header-actions">
+                <button id="whoRefresh" class="gp-btn" type="button">重新整理</button>
+                <button id="whoPanelClose" class="gp-close" type="button" aria-label="關閉線上名單">×</button>
+            </div>
+        </header>
+        <ul id="whoList" class="gp-list gp-who"></ul>
+        <p id="whoEmpty" class="gp-empty" hidden>讀取中…</p>
+    </section>
     <!-- 城鎮地圖:查看 / 使用地圖物品時伺服器送 { type: 'areaMap' } 後顯示 (areamap.js);可縮放、拖曳,玩家在該區域時標出目前位置 -->
     <section id="areaMapPanel" role="dialog" aria-labelledby="areaMapTitle" hidden>
         <header class="am-header">
@@ -712,8 +935,8 @@
         </div>
     </section>
 
-    <!-- 給搜尋引擎與螢幕閱讀器的遊戲介紹:與 <noscript>、JSON-LD (FAQPage) 的內容一致,遊戲畫面載入後以 visually-hidden 呈現,不影響版面。
-         修改遊戲內容 (職業、王國、功能) 時請一併更新 -->
+    <!-- 給搜尋引擎與螢幕閱讀器的遊戲介紹:遊戲畫面載入後以 visually-hidden 呈現,不影響版面。
+         與 <noscript>、JSON-LD 都由 web/content/about.json 產生;修改遊戲內容 (職業、王國、功能) 時改那個檔案 -->
     <article id="about" class="visually-hidden" aria-label="遊戲介紹">
         <h2>瑪爾斯群英傳：起源是什麼？</h2>
         <p>瑪爾斯群英傳：起源 (Mars: Origin) 是一款免費、免下載的西方奇幻 (劍與魔法) 網頁文字 MUD。打開電腦或手機的瀏覽器，輸入簡單的文字指令，或點選畫面上的按鈕，就能探索世界、與怪物戰鬥、組隊挑戰副本，並一步步培養自己的角色。遊戲介面為繁體中文，從 2025 年起由獨立開發者 Eplis 持續營運與更新。</p>
@@ -733,7 +956,7 @@
         </ul>
 
         <h2>七座王國與世界</h2>
-        <p>世界由七座王國組成，每一座都是一個職業的故鄉：島嶼上的菲尼克斯城 (法師)、平原上的哈里亞城 (戰士)、冰原上的音樂之都 (吟遊詩人)、賊村 (盜賊)、高山上的雅典娜城 (格鬥家)、沙漠中的亞伯特城 (聖騎士)，以及法蘭克王國 (魔法劍士)。城外有平原、森林、沙漠、雨林、冰原、礦坑與海邊漁村等數十個區域，依照等級由 1 級一路延伸到 50 級，也有地圖可以查看與探索。</p>
+        <p>世界由七座王國組成，每一座都是一個職業的故鄉：島嶼上的菲尼克斯城 (法師)、平原上的哈里亞城 (戰士)、冰原上的音樂之都 (吟遊詩人)、平原上的賊村 (盜賊)、高山上的雅典娜城 (格鬥家)、沙漠中的亞伯特城 (聖騎士)，以及平原上的法蘭克王國 (魔法劍士)。城外有平原、森林、沙漠、雨林、冰原、礦坑與海邊漁村等數十個區域，依照等級由 1 級一路延伸到 50 級，也有地圖可以查看與探索。</p>
 
         <h2>龍族與終極挑戰</h2>
         <p>龍是這個世界的頂點生物，由弱到強依序為綠龍、邪龍、暗黑龍、火龍，以及龍族之王飛龍王夏佐。部分龍的巢穴需要組成團隊才能挑戰。達到 50 級的玩家成為英雄，可以繼續成長、挑戰世界首領活動與團隊副本。</p>
@@ -751,7 +974,7 @@
 
         <h2>常見問題</h2>
         <h3>需要付費或下載嗎？</h3>
-        <p>不需要。遊戲完全免費，用電腦或手機瀏覽器開啟即可遊玩，不用安裝任何程式。</p>
+        <p>不需要。遊戲完全免費，用電腦或手機瀏覽器開啟 https://marsorigin.myctw.cc/ 即可遊玩，不用安裝任何程式。</p>
         <h3>忘記密碼怎麼辦？</h3>
         <p>只要角色的信箱已經完成驗證，就能在登入畫面選擇「忘記密碼」，系統會把臨時密碼寄到該信箱。建議建立角色後儘早到設定中完成信箱驗證。</p>
         <h3>一定要會打指令嗎？</h3>
@@ -759,12 +982,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=20261123h"></script>
-    <script src="./assets/js/casino.js?v=20261123f"></script>
-    <script src="./assets/js/hero.js?v=20261123f"></script>
-    <script src="./assets/js/adventurerguild.js?v=20261123g"></script>
-    <script src="./assets/js/auth.js?v=20261123f"></script>
-    <script src="./assets/js/areamap.js?v=20261123f"></script>
+    <script src="./assets/js/game.js?v=65513d3b20"></script>
+    <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
+    <script src="./assets/js/layout-mobile.js?v=8afb793dbc"></script>
+    <script src="./assets/js/casino.js?v=ed3acbd505"></script>
+    <script src="./assets/js/hero.js?v=c76e3ce3db"></script>
+    <script src="./assets/js/adventurerguild.js?v=0c2e85a07c"></script>
+    <script src="./assets/js/bulletin.js?v=633bace513"></script>
+    <script src="./assets/js/gamepanels.js?v=db29a72e84"></script>
+    <script src="./assets/js/charpanels.js?v=a605236d78"></script>
+    <script src="./assets/js/auth.js?v=de8cdb37e7"></script>
+    <script src="./assets/js/areamap.js?v=47ec5cc167"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>
 </body>

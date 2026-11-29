@@ -1,0 +1,66 @@
+/* 手機版面 (寬度 <= 768px):由 index.html 以 media="(max-width: 768px)" 載入,網頁版不會套用。
+   斷點定義在 tools/build_web.js (BREAKPOINTS),與 game.js 的 MOBILE_QUERY 一致。
+   載入順序在 game.css 之後、主題檔之前,覆寫順序與原本寫在 game.css 時相同 */
+
+/* 右側面板 (地圖 / 物品 / 裝備) 的樣式只在 layout-web.css,手機一律隱藏 */
+#output-container { margin-right: 0; }
+.right-panel, .right-panel-resizer { display: none; }
+
+/* ===== 九宮格方向按鈕 (game.css 預設 display: none,只在手機顯示) ===== */
+.mobile-numpad {
+    display: block;
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    opacity: 0.7;
+    z-index: 1001;
+}
+.numpad-row { display: flex; justify-content: flex-end; }
+.numpad-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #ffffff3f;
+    background: #7660f51f;
+    border: none;
+    border-radius: 12px;
+    outline: none;
+    transition: background 0.2s;
+}
+.numpad-btn:active { background: rgba(0,0,0,0.2); }
+/* 方向鍵整組可拖曳 (game.js makeDraggable):禁止瀏覽器把拖曳當成捲動頁面 */
+.mobile-numpad {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.mobile-numpad .numpad-btn { touch-action: none; }
+.mobile-numpad.is-dragging { opacity: 1; cursor: grabbing; filter: drop-shadow(0 6px 12px #000c); }
+
+/* ===== 版面 ===== */
+.split-view #output-top { max-height: 0; opacity: 0; border-bottom: 1px solid transparent; }
+body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-width: 0; }
+.quick-bar { display: flex; }
+.bottom-container { flex-direction: column; }
+.left-panel { order: 1; flex: 0 0 auto; width: 100%; }
+#chatArea {
+    order: 2;
+    flex: 0 0 auto;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #333;
+}
+#targetInfoBar { display: none !important; }
+
+@media (max-width: 576px) {
+    #statusBar { flex-wrap: nowrap !important; overflow-x: auto; }
+    .status-hp, .status-mana, .status-move { min-width: 0; flex: 1 1 0; }
+    .status-label { display: none !important; }
+}
+@media (max-width: 480px) {
+    #settingsPanel { width: calc(100vw - 16px); padding-right: 14px; padding-left: 14px; }
+    .status-options { gap: 8px 6px; }
+    .status-options label { gap: 4px; font-size: 12px; }
+}
