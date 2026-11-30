@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 560" role="img" aria-labelledby="t">
+  <title id="t">示意圖：在分享選單往下滑，點「加入主畫面」</title>
+  <rect width="320" height="560" rx="40" fill="#1c1c1e"/>
+  <rect x="10" y="10" width="300" height="540" rx="32" fill="#0b0e18"/>
+  <rect x="10" y="10" width="300" height="540" rx="32" fill="#000" fill-opacity=".35"/>
+  <!-- 分享選單 (底部彈出) -->
+  <path d="M10 120a22 22 0 0 1 22-22h256a22 22 0 0 1 22 22v398a32 32 0 0 1-32 32H42a32 32 0 0 1-32-32Z" fill="#f2f2f7"/>
+  <rect x="140" y="108" width="40" height="5" rx="2.5" fill="#c7c7cc"/>
+  <g font-family="system-ui,sans-serif">
+    <rect x="26" y="126" width="38" height="38" rx="9" fill="#0b0e18"/>
+    <text x="45" y="150" fill="#f3dc9b" font-size="11" font-weight="700" text-anchor="middle">MO</text>
+    <text x="76" y="142" fill="#1c1c1e" font-size="14" font-weight="700">瑪爾斯群英傳：起源</text>
+    <text x="76" y="160" fill="#8e8e93" font-size="12">marsorigin.myctw.cc</text>
+    <!-- 分享對象 (App 圖示列) -->
+    <g fill="#d1d1d6">
+      <rect x="26" y="184" width="50" height="50" rx="12"/><rect x="96" y="184" width="50" height="50" rx="12"/>
+      <rect x="166" y="184" width="50" height="50" rx="12"/><rect x="236" y="184" width="50" height="50" rx="12"/>
+    </g>
+    <!-- 動作清單 -->
+    <rect x="22" y="252" width="276" height="250" rx="12" fill="#fff"/>
+    <g font-size="15" fill="#1c1c1e">
+      <text x="38" y="282">拷貝</text>
+      <line x1="38" y1="296" x2="298" y2="296" stroke="#e5e5ea"/>
+      <text x="38" y="324">加入閱讀列表</text>
+      <line x1="38" y1="338" x2="298" y2="338" stroke="#e5e5ea"/>
+      <text x="38" y="366">加入書籤</text>
+      <line x1="38" y1="380" x2="298" y2="380" stroke="#e5e5ea"/>
+      <rect x="22" y="381" width="276" height="42" fill="#ffe0b2"/>
+      <text x="38" y="408" font-weight="700">加入主畫面</text>
+      <!-- 加號方框圖示 -->
+      <rect x="264" y="391" width="20" height="20" rx="5" fill="none" stroke="#1c1c1e" stroke-width="1.8"/>
+      <path d="M274 396v10M269 401h10" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="38" y1="423" x2="298" y2="423" stroke="#e5e5ea"/>
+      <text x="38" y="450">標示</text>
+      <line x1="38" y1="464" x2="298" y2="464" stroke="#e5e5ea"/>
+      <text x="38" y="490">列印</text>
+    </g>
+  </g>
+  <!-- 往下滑的提示 -->
+  <path d="M302 300v70" stroke="#8e8e93" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>
+  <!-- 標示 -->
+  <rect x="20" y="379" width="280" height="46" rx="8" fill="none" stroke="#ff9f0a" stroke-width="4"/>
+  <rect x="112" y="430" width="176" height="34" rx="10" fill="#ff9f0a"/>
+  <path d="M190 430 200 418 210 430Z" fill="#ff9f0a"/>
+  <text x="200" y="452" fill="#1c1c1e" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle">③ 點「加入主畫面」</text>
+</svg>

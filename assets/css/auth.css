@@ -360,3 +360,4 @@
 #authLoginForm .auth-field { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
 #authLoginForm .auth-field .auth-hint { grid-column: 1 / -1; }
 .auth-footer p { max-width: none; }
+.auth-footer a { padding: 0 6px; }

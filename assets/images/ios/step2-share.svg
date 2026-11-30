@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 560" role="img" aria-labelledby="t">
+  <title id="t">示意圖：在跳出的選單中點「分享」</title>
+  <rect width="320" height="560" rx="40" fill="#1c1c1e"/>
+  <rect x="10" y="10" width="300" height="540" rx="32" fill="#0b0e18"/>
+  <rect x="10" y="56" width="300" height="150" fill="#2a1d3a"/>
+  <text x="160" y="125" fill="#f3dc9b" font-family="serif" font-size="22" font-weight="700" text-anchor="middle">瑪爾斯群英傳：起源</text>
+  <!-- 半透明遮罩 -->
+  <rect x="10" y="10" width="300" height="540" rx="32" fill="#000" fill-opacity=".35"/>
+  <!-- 頁面選單 -->
+  <rect x="86" y="236" width="214" height="232" rx="22" fill="#f2f2f7"/>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#1c1c1e">
+    <rect x="94" y="246" width="198" height="44" rx="12" fill="#ffe0b2"/>
+    <text x="110" y="274" font-weight="700">分享</text>
+    <!-- 分享圖示 -->
+    <path d="M272 262v16M266 267l6-6 6 6" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M266 271h-3v14h18v-14h-3" fill="none" stroke="#007aff" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="102" y1="298" x2="292" y2="298" stroke="#d1d1d6"/>
+    <text x="110" y="324">加入書籤</text>
+    <line x1="102" y1="342" x2="292" y2="342" stroke="#d1d1d6"/>
+    <text x="110" y="368">在頁面中尋找</text>
+    <line x1="102" y1="386" x2="292" y2="386" stroke="#d1d1d6"/>
+    <text x="110" y="412">網站設定</text>
+    <line x1="102" y1="430" x2="292" y2="430" stroke="#d1d1d6"/>
+    <text x="110" y="454" fill="#8e8e93">⋯</text>
+  </g>
+  <!-- 底部網址列 -->
+  <circle cx="44" cy="500" r="20" fill="#f2f2f7" fill-opacity=".92"/>
+  <rect x="72" y="480" width="176" height="40" rx="20" fill="#f2f2f7" fill-opacity=".92"/>
+  <text x="160" y="505" fill="#1c1c1e" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">marsorigin.myctw.cc</text>
+  <circle cx="276" cy="500" r="20" fill="#f2f2f7"/>
+  <circle cx="267" cy="500" r="2.4" fill="#1c1c1e"/><circle cx="276" cy="500" r="2.4" fill="#1c1c1e"/><circle cx="285" cy="500" r="2.4" fill="#1c1c1e"/>
+  <!-- 標示 -->
+  <rect x="92" y="244" width="202" height="48" rx="13" fill="none" stroke="#ff9f0a" stroke-width="4"/>
+  <rect x="20" y="186" width="124" height="34" rx="10" fill="#ff9f0a"/>
+  <path d="M96 220 108 240 116 220Z" fill="#ff9f0a"/>
+  <text x="82" y="208" fill="#1c1c1e" font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle">② 點「分享」</text>
+</svg>

@@ -1,4 +1,4 @@
-/* 靜態說明頁 (about.html、privacy.html) 共用樣式:深色奇幻風,與遊戲主題一致;不依賴 JS */
+/* 靜態說明頁 (about.html、privacy.html、ios.html) 共用樣式:深色奇幻風,與遊戲主題一致;不依賴 JS */
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -37,6 +37,19 @@ code { padding: 1px 5px; color: #f6e2b0; background: #2a1f14; border-radius: 4px
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #3a2c1f; }
 th { color: #e8d3a0; white-space: nowrap; }
+/* 圖文步驟 (ios.html):左圖右文,手機上下排列;編號用 CSS counter */
+.steps { counter-reset: step; margin: 16px 0 0; padding: 0; list-style: none; }
+.steps > li { counter-increment: step; max-width: none; margin: 0 0 28px; }
+.steps figure { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 20px; align-items: center; margin: 0; }
+.steps img, figure.wide img { display: block; width: 100%; height: auto; }
+.steps figcaption h3 { margin-top: 0; font-size: 19px; }
+.steps figcaption h3::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 8px; color: #1a0f05; font-size: 15px; background: #f0c87a; border-radius: 50%; vertical-align: 2px; }
+.hint { color: #b9a98a; font-size: 14px; }
+figure.wide { max-width: 360px; margin: 12px 0; }
+@media (max-width: 600px) {
+    .steps figure { grid-template-columns: 1fr; gap: 10px; }
+    .steps img { max-width: 260px; margin-inline: auto; }
+}
 .site-footer { padding: 18px 0 40px; color: #b9a98a; font-size: 14px; border-top: 1px solid #5c4a26; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
 @media (max-width: 600px) { h1 { font-size: 25px; } .lead { font-size: 16px; } th { white-space: normal; } }
