@@ -67,6 +67,8 @@ body #output-container:not(.split-view) #output-top {
 .status-effect.burn.active { color: #ff4500; }
 .status-effect.bleed.active { color: #ff0000; }
 .status-hp { color: #ff0000; }
+/* 生命 / 法力 / 體力條即時反映數值:取消 Bootstrap .progress-bar 預設的 0.6 秒寬度動畫 (數字已更新、長條還在滑動) */
+.status-hp .progress-bar, .status-mana .progress-bar, .status-move .progress-bar { transition: none; }
 .status-mana { color: #4169e1; }
 .status-move, .status-gold { color: #ffd700; }
 .status-level { color: #9370db; }
@@ -359,7 +361,17 @@ body.theme-dark-fantasy .status-combat[hidden] {
     font-size: 14px;
 }
 .settings-credential-row button { flex: none; }
+/* 自動登入:只有一行字,框高壓低;「已記住帳號」字大一點 */
+#settingsPanel fieldset.settings-autologin { margin: 10px 0; padding: 2px 12px 6px; }
+#settingsPanel .settings-autologin .settings-credential-row { min-height: 0; }
+#savedAccountLabel { font-size: 16px; }
+#settingsPanel .settings-autologin #forgetAccount { padding-top: 0; padding-bottom: 0; }
 #settingsPanel .settings-theme-row { margin-top: 12px; }
+#settingsPanel .settings-theme-row label { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+#settingsPanel .settings-font-row { margin-top: 12px; }
+#settingsPanel .settings-font-row label { flex: 0 0 auto; margin: 0; white-space: nowrap; }
+#settingsPanel .settings-font-row input { flex: 1 1 auto; min-width: 0; }
+#settingsPanel .settings-font-row output { flex: 0 0 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 .redeem-code-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .redeem-code-row label, .redeem-code-row button { flex: 0 0 auto; margin: 0; }
 .redeem-code-row input { min-width: 0; }
@@ -496,9 +508,11 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    /* 設定的字體大小 (--font-delta,game.js applyFontDelta) 加大時按鈕一起變大,兩個字才不會折行 */
+    width: calc(44px + 2 * var(--font-delta, 0px));
+    height: calc(44px + 2 * var(--font-delta, 0px));
     padding: 0;
+    white-space: nowrap;
     border: 1px solid var(--quick-btn-border);
     border-radius: 50%;
     background: var(--quick-btn-bg);
@@ -534,3 +548,5 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
     .quick-btn:active { transform: none; }
     .quick-items:not([hidden]) .quick-btn { animation: none; }
 }
+/* 字體放大時按鈕文字不折行 */
+#sendButton { white-space: nowrap; }

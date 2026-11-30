@@ -159,21 +159,22 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=bef0b61d68">
+    <link rel="stylesheet" href="./assets/css/game.css?v=40b9c53119">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=77d6910422" media="(max-width: 768px)">
-    <link rel="stylesheet" href="./assets/css/layout-web.css?v=524e823976" media="(min-width: 769px)">
+    <link rel="stylesheet" href="./assets/css/layout-web.css?v=748016bd12" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=95210932d7">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
+    <link rel="stylesheet" href="./assets/css/theme-classic.css?v=31d67c486c">
     <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
-    <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=91e86040a6">
+    <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
     <link rel="stylesheet" href="./assets/css/gamepanels.css?v=121e6b2aaa">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
-    <link rel="stylesheet" href="./assets/css/auth.css?v=afce113cc6">
+    <link rel="stylesheet" href="./assets/css/auth.css?v=37e034bb29">
 </head>
-<body class="container-fluid p-0">
+<body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
     <h1 class="visually-hidden">瑪爾斯群英傳：起源 Mars: Origin</h1>
     <!-- SEO / AI SEO: 不執行 JavaScript 的爬蟲 (多數 AI 爬蟲) 會讀到這段遊戲介紹;一般玩家不會看到 -->
@@ -290,7 +291,7 @@
                             <button id="settingsReset" class="settings-reset-button" type="button">預設</button>
                             <button id="settingsClose" class="settings-window-control" type="button" aria-label="關閉設定">×</button>
                         </div>
-                        <fieldset>
+                        <fieldset class="settings-autologin">
                             <legend>自動登入</legend>
                             <!-- 在登入畫面勾選「記住我」後自動登入;這裡只顯示與清除 -->
                             <div class="settings-credential-row">
@@ -322,9 +323,14 @@
                             <select id="themeColor" class="form-select">
                                 <option value="dark-fantasy">奇幻1</option>
                                 <option value="diablo">奇幻2</option>
-                                <option value="green">綠</option>
-                                <option value="white">白</option>
+                                <option value="classic">古典</option>
                             </select>
+                        </div>
+                        <!-- 字體大小:所有文字在原本的 px 上逐級加大 (game.js applyFontDelta) -->
+                        <div class="settings-credential-row settings-font-row">
+                            <label class="form-label" for="fontSizeRange">字體大小</label>
+                            <input id="fontSizeRange" class="form-range" type="range" min="0" max="8" step="1" value="0" aria-describedby="fontSizeValue">
+                            <output id="fontSizeValue" for="fontSizeRange">+0px</output>
                         </div>
                         <div id="settingsError" role="status" aria-live="polite"></div>
                         <div class="redeem-code-row">
@@ -339,7 +345,8 @@
                                 <input id="cnNameInput" name="cnName" class="form-control" type="text" maxlength="8" autocomplete="off">
                                 <button id="cnNameButton" class="settings-reset-button" type="button">發送</button>
                             </div>
-                            <div class="account-row">
+                            <!-- 信箱驗證完成後不再顯示 (game.js updateProfile) -->
+                            <div id="mailRow" class="account-row">
                                 <label for="mailText">信箱</label>
                                 <output id="mailText" class="account-mail"></output>
                                 <span id="mailStatus" class="account-mail-status"></span>
@@ -351,16 +358,19 @@
                             </div>
                             <!-- 修改密碼 (信箱驗證後才顯示):輸入新密碼 → 寄 6 位數驗證碼 → 輸入驗證碼完成。走結構化訊息,密碼不會回顯在畫面上 -->
                             <div id="passwordChangeSection" class="password-change" hidden>
-                                <div class="account-row">
-                                    <label for="newPasswordInput">新密碼</label>
-                                    <input id="newPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                <!-- 網頁版兩組並排在同一列 (layout-web.css),手機上下排列 -->
+                                <div class="password-pair">
+                                    <div class="account-row">
+                                        <label for="newPasswordInput">新密碼</label>
+                                        <input id="newPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                    </div>
+                                    <div class="account-row">
+                                        <label for="confirmPasswordInput">再輸入一次</label>
+                                        <input id="confirmPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                    </div>
                                 </div>
                                 <div class="account-row">
-                                    <label for="confirmPasswordInput">再輸入一次</label>
-                                    <input id="confirmPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
                                     <button id="requestPasswordChangeButton" class="settings-reset-button" type="button">寄送驗證碼</button>
-                                </div>
-                                <div class="account-row">
                                     <input id="passwordChangeCodeInput" name="passwordChangeCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="修改密碼驗證碼" aria-describedby="passwordChangeStatus">
                                     <button id="confirmPasswordChangeButton" class="settings-reset-button" type="button">確認修改</button>
                                 </div>
@@ -564,6 +574,14 @@
                 <ul id="adventurerGuildRightList" class="adventurerguild-list"></ul>
             </section>
         </div>
+        <!-- 背包擴充 (adventurerguild bag):依序購買,每階按兩次確認 -->
+        <div id="adventurerGuildBagBox" class="adventurerguild-bagbox" hidden>
+            <p class="adventurerguild-bag-state">目前背包上限 <strong id="adventurerGuildBagMax">0</strong> 格 (已擴充 +<span id="adventurerGuildBagBonus">0</span>)・持有 <span id="adventurerGuildBagGold">0</span> 金幣</p>
+            <table class="adventurerguild-sub-table">
+                <thead><tr><th>階段</th><th>效果</th><th>費用</th><th></th></tr></thead>
+                <tbody id="adventurerGuildBagTable"></tbody>
+            </table>
+        </div>
         <p id="adventurerGuildNote" class="adventurerguild-note"></p>
         <!-- 寄物櫃存款 (只在寄物櫃畫面):存入 / 提領立即生效 -->
         <div id="adventurerGuildGoldBox" class="adventurerguild-goldbox" hidden>
@@ -607,7 +625,7 @@
             <nav class="bb-toolbar" aria-label="留言板操作">
                 <button id="bulletinShowList" class="bb-tab" type="button" aria-pressed="true">所有留言</button>
                 <button id="bulletinShowCompose" class="bb-tab" type="button" aria-pressed="false">寫留言</button>
-                <button id="bulletinTextMode" class="bb-link" type="button" title="之後 board 改成列出文字清單 (可在設定改回)">改用指令模式</button>
+                <button id="bulletinTextMode" class="bb-link" type="button" title="開啟純文字模式:board 與其他畫面都改用文字指令 (可在設定改回)">改用指令模式</button>
             </nav>
             <div id="bulletinBanner" class="bb-banner" role="status" aria-live="polite" hidden></div>
 
@@ -825,8 +843,11 @@
                 <p id="authLoginError" class="auth-error" role="alert" hidden></p>
                 <button id="authLoginSubmit" class="auth-primary" type="submit">登入</button>
                 <button id="authToCreate" class="auth-secondary" type="button">建立新角色</button>
-                <button id="authToForgot" class="auth-link" type="button">忘記密碼？</button>
-                <button class="auth-link" type="button" data-auth-text>改用文字模式</button>
+                <!-- 兩個文字連結並排一列,節省高度 -->
+                <div class="auth-links">
+                    <button id="authToForgot" class="auth-link" type="button">忘記密碼？</button>
+                    <button class="auth-link" type="button" data-auth-text>改用文字模式</button>
+                </div>
             </form>
 
             <!-- 忘記密碼:輸入角色 ID 與信箱,伺服器寄臨時密碼到「已驗證」的信箱。回覆不透露帳號是否存在 -->
@@ -982,17 +1003,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=65513d3b20"></script>
+    <script src="./assets/js/game.js?v=2e9646ef66"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=8afb793dbc"></script>
-    <script src="./assets/js/casino.js?v=ed3acbd505"></script>
-    <script src="./assets/js/hero.js?v=c76e3ce3db"></script>
-    <script src="./assets/js/adventurerguild.js?v=0c2e85a07c"></script>
-    <script src="./assets/js/bulletin.js?v=633bace513"></script>
-    <script src="./assets/js/gamepanels.js?v=db29a72e84"></script>
+    <script src="./assets/js/casino.js?v=149ec14d3e"></script>
+    <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
+    <script src="./assets/js/adventurerguild.js?v=fa6eeed0a0"></script>
+    <script src="./assets/js/bulletin.js?v=bffd9f8258"></script>
+    <script src="./assets/js/gamepanels.js?v=5a21d34a5b"></script>
     <script src="./assets/js/charpanels.js?v=a605236d78"></script>
-    <script src="./assets/js/auth.js?v=de8cdb37e7"></script>
-    <script src="./assets/js/areamap.js?v=47ec5cc167"></script>
+    <script src="./assets/js/auth.js?v=18f543d400"></script>
+    <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>
 </body>

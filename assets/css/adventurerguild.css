@@ -183,6 +183,15 @@
 #adventurerGuildSubCancel { margin-top: 8px; }
 #adventurerGuildSubCancel[hidden] { display: none; }
 
+/* 背包擴充:只有階段表,不用兩欄清單與底部的費用 / 儲存列 */
+.adventurerguild-bagbox { margin-top: 14px; padding: 8px 10px; background: var(--gd-surface); border: 1px solid var(--gd-brass-lo); border-radius: 8px; }
+.adventurerguild-bagbox[hidden] { display: none; }
+.adventurerguild-bag-state { margin: 2px 0 8px; font-size: 14px; }
+.adventurerguild-bag-state strong { color: var(--gd-brass-hi); }
+.adventurerguild-sub-table tr.is-bought td { color: var(--gd-muted); }
+#adventurerGuildPanel[data-mode="bag"] .adventurerguild-columns,
+#adventurerGuildPanel[data-mode="bag"] .adventurerguild-footer { display: none; }
+
 @media (max-width: 600px) {
     #adventurerGuildPanel { padding: 12px; }
     .adventurerguild-goldbox-form { width: 100%; }

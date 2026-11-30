@@ -258,7 +258,7 @@ function updateBulletinPanel(data) {
         renderBulletinButtons();
     } else if (data.action === 'close') {
         closeBulletinPanel();
-        inputBox.focus({ preventScroll: true });
+        restoreInputFocus();
     }
 }
 
@@ -302,12 +302,12 @@ $('bulletinDeleteDraft').addEventListener('click', event => {
 $('bulletinTextMode').addEventListener('click', () => sendBulletin({ action: 'textMode' }));
 $('bulletinClose').addEventListener('click', () => {
     closeBulletinPanel();
-    inputBox.focus({ preventScroll: true });
+    restoreInputFocus();
 });
 bulletinPanel.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.stopPropagation();
         closeBulletinPanel();
-        inputBox.focus();
+        restoreInputFocus();
     }
 });

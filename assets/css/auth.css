@@ -1,4 +1,4 @@
-/* 登入 / 創角畫面 (auth.js)。全螢幕遮罩;手機整頁、桌機置中卡片 */
+﻿/* 登入 / 創角畫面 (auth.js)。全螢幕遮罩;手機整頁、桌機置中卡片 */
 #authPanel {
     --au-bg: #0b0e18;
     --au-card: #121726;
@@ -343,3 +343,20 @@
 .auth-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--au-muted); text-underline-offset: 3px; }
 .auth-footer a:hover { color: var(--au-text); }
 .auth-footer a:focus-visible { outline: 2px solid var(--au-gold); outline-offset: 1px; }
+/* 登入卡片壓縮高度 (不動橫幅圖片):桌機與手機盡量一頁顯示 */
+.auth-header { margin-bottom: 6px; }
+.auth-header h2 { margin-top: 8px; }
+.auth-view { gap: 8px; }
+.auth-field { gap: 4px; }
+.auth-field input { min-height: 42px; padding-top: 6px; padding-bottom: 6px; }
+.auth-check { min-height: 36px; }
+.auth-primary,
+.auth-secondary { min-height: 44px; }
+.auth-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+.auth-links .auth-link { min-height: 40px; }
+.auth-footer { margin-top: 8px; padding-top: 8px; }
+.auth-footer a { min-height: 36px; }
+/* 登入表單:標籤放在輸入框左邊 (提示訊息在下一列) */
+#authLoginForm .auth-field { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+#authLoginForm .auth-field .auth-hint { grid-column: 1 / -1; }
+.auth-footer p { max-width: none; }

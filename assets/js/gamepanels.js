@@ -42,7 +42,7 @@ function gpClosePanel(name, { refocus = false } = {}) {
     if (panel.hidden) return;
     panel.hidden = true;
     gpOnClose[name]?.();
-    if (refocus) inputBox.focus({ preventScroll: true });
+    if (refocus) restoreInputFocus();
 }
 
 function gpSetBanner(el, message, state = '') {

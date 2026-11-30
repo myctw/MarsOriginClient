@@ -465,7 +465,7 @@ function onAuthSuccess() {
     $('authLoginPassword').value = '';
     resetAuthCreateForm();
     closeAuthPanel();
-    inputBox.focus();
+    restoreInputFocus();
 }
 
 function updateAuth(data) {

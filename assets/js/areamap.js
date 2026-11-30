@@ -122,7 +122,7 @@ function closeAreaMap() {
     areaMap.requestId++;
     areaMapPanel.hidden = true;
     areaMapCanvas.replaceChildren();
-    inputBox.focus();
+    restoreInputFocus();
 }
 
 function updateAreaMap(data) {

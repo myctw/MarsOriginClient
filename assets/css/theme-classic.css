@@ -1,0 +1,331 @@
+/* 古典主題:body.theme-classic,疊加在奇幻主題 (theme-dark-fantasy) 之上。由 index.html 載入,需在 theme-dark-fantasy.css 之後
+   版面沿用 dark-fantasy;輸出區是黑底綠字 (舊「綠」主題的文字顏色,game.js 的 THEMES 設定),
+   其他元件改成 Windows 95 風格:銀灰色立體按鈕、凹陷的輸入框、深藍標題列、藍綠色桌面底色 */
+body.theme-classic {
+    --w95-face: #c0c0c0;
+    --w95-light: #dfdfdf;
+    --w95-highlight: #ffffff;
+    --w95-shadow: #808080;
+    --w95-dark: #000000;
+    --w95-desktop: #008080;
+    --w95-title: #000080;
+    --w95-title-end: #1084d0;
+    --w95-console: #000000;
+    /* 凸起 (按鈕、視窗) 與凹陷 (輸入框、清單) 的立體邊框 */
+    --w95-raised: inset -1px -1px var(--w95-dark), inset 1px 1px var(--w95-highlight), inset -2px -2px var(--w95-shadow), inset 2px 2px var(--w95-light);
+    --w95-pressed: inset -1px -1px var(--w95-highlight), inset 1px 1px var(--w95-dark), inset -2px -2px var(--w95-light), inset 2px 2px var(--w95-shadow);
+    --w95-sunken: inset -1px -1px var(--w95-highlight), inset 1px 1px var(--w95-shadow), inset -2px -2px var(--w95-light), inset 2px 2px var(--w95-dark);
+    --df-bg: var(--w95-desktop);
+    --df-surface: var(--w95-console);
+    --df-panel: var(--w95-face);
+    --df-elevated: var(--w95-face);
+    --df-border: var(--w95-shadow);
+    --df-border-soft: var(--w95-shadow);
+    --df-text: #000000;
+    --df-secondary: #000000;
+    --df-muted: var(--w95-shadow);
+    --df-gold: var(--w95-title);
+    --df-gold-highlight: var(--w95-title);
+    --df-hp: #a00000;
+    --df-mana: #000080;
+    --df-move: #806000;
+    --df-success: #006000;
+    --df-danger: #a00000;
+    --df-font-ui: "Microsoft Sans Serif", "MS Sans Serif", Tahoma, "PMingLiU", "新細明體", sans-serif;
+    --df-font-title: "Microsoft Sans Serif", "MS Sans Serif", Tahoma, "PMingLiU", "新細明體", sans-serif;
+    --df-font-game: "Lucida Console", "Courier New", "MingLiU", "細明體", monospace;
+    background: var(--w95-desktop);
+}
+
+/* ===== 輸出區:黑底綠字的終端機,凹陷邊框 ===== */
+body.theme-classic #output-container { border-right: 0; }
+body.theme-classic #output,
+body.theme-classic #output-top {
+    background: var(--w95-console);
+    border: 0;
+    box-shadow: var(--w95-sunken);
+    scrollbar-color: var(--w95-face) var(--w95-light);
+}
+body.theme-classic #output-top { color: green; }
+body.theme-classic .split-view #output-top { box-shadow: var(--w95-sunken); }
+body.theme-classic .bottom-container { background: var(--w95-desktop); }
+
+/* ===== 狀態列、目標列、輸入列:銀灰色視窗 ===== */
+body.theme-classic .left-panel,
+body.theme-classic #statusBar,
+body.theme-classic #targetInfoBar,
+body.theme-classic #inputArea {
+    color: #000;
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-raised);
+}
+body.theme-classic #chatArea {
+    color: #c0c0c0;
+    background: var(--w95-console) !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-sunken);
+    scrollbar-color: var(--w95-face) var(--w95-light);
+}
+body.theme-classic #chatArea p { border-left-color: var(--w95-shadow); }
+body.theme-classic .progress {
+    height: 8px;
+    background: var(--w95-highlight);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-sunken);
+}
+body.theme-classic .status-effect {
+    background: var(--w95-face);
+    border: 0;
+    box-shadow: var(--w95-sunken);
+}
+body.theme-classic .status-effect.poison.active,
+body.theme-classic .status-effect.burn.active,
+body.theme-classic .status-effect.bleed.active { background: var(--w95-highlight); }
+
+/* ===== 輸入框:白底黑字凹陷 ===== */
+body.theme-classic #inputBox,
+body.theme-classic #themeColor {
+    color: #000;
+    background-color: var(--w95-highlight);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-sunken);
+}
+body.theme-classic #inputBox::placeholder { color: var(--w95-shadow); }
+body.theme-classic #inputBox:focus,
+body.theme-classic #themeColor:focus { box-shadow: var(--w95-sunken); }
+
+/* ===== 按鈕:銀灰色凸起,按下時凹陷;沒有滑過效果 ===== */
+body.theme-classic .btn,
+body.theme-classic .tab-btn,
+body.theme-classic .numpad-btn,
+body.theme-classic #themeSelector,
+body.theme-classic #sendButton,
+body.theme-classic .map-toolbar button,
+body.theme-classic #mapCollapse,
+body.theme-classic .settings-reset-button,
+body.theme-classic .quick-btn:not(.boss-event-button) {
+    color: #000;
+    background: var(--w95-face);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-raised);
+    font-family: var(--df-font-ui);
+    font-weight: 400;
+    text-shadow: none;
+    transition: none;
+}
+body.theme-classic .btn:hover,
+body.theme-classic .tab-btn:hover,
+body.theme-classic .numpad-btn:hover,
+body.theme-classic #themeSelector:hover,
+body.theme-classic #sendButton:hover,
+body.theme-classic #sendButton:focus-visible,
+body.theme-classic .map-toolbar button:hover,
+body.theme-classic .settings-reset-button:hover {
+    color: #000;
+    background: var(--w95-face);
+}
+body.theme-classic .btn:active,
+body.theme-classic .tab-btn:active,
+body.theme-classic .numpad-btn:active,
+body.theme-classic #sendButton:active,
+body.theme-classic .settings-reset-button:active,
+body.theme-classic .quick-btn:not(.boss-event-button):active,
+body.theme-classic .map-toolbar button.active {
+    background: var(--w95-face);
+    box-shadow: var(--w95-pressed);
+}
+body.theme-classic .quick-btn:not(.boss-event-button):active { transform: none; }
+/* 預設按鈕 (送出):多一圈黑框 */
+body.theme-classic #sendButton { box-shadow: inset 0 0 0 1px var(--w95-dark), inset -2px -2px var(--w95-dark), inset 2px 2px var(--w95-highlight), inset -3px -3px var(--w95-shadow); }
+body.theme-classic .btn:disabled,
+body.theme-classic .tab-btn:disabled,
+body.theme-classic .numpad-btn:disabled,
+body.theme-classic #settingsPanel button:disabled {
+    color: var(--w95-shadow);
+    background: var(--w95-face);
+    text-shadow: 1px 1px var(--w95-highlight);
+    opacity: 1;
+}
+body.theme-classic :focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+body.theme-classic #fleeBtn,
+body.theme-classic .quick-btn.is-danger { color: #a00000; }
+body.theme-classic .numpad-btn { color: #000; }
+body.theme-classic #invbtn { color: var(--w95-title); }
+body.theme-classic .quick-toggle .quick-icon-expand { color: #000; }
+body.theme-classic .quick-bar:not(.is-collapsed) .quick-toggle { box-shadow: var(--w95-pressed); }
+body.theme-classic .mobile-numpad {
+    background: var(--w95-face);
+    border: 0;
+    box-shadow: var(--w95-raised);
+}
+
+/* ===== 右側面板 (物品 / 裝備):銀灰色視窗,清單是黑底 (物品名稱有顏色,白底看不清楚) ===== */
+body.theme-classic .right-panel {
+    background: var(--w95-face);
+    border-left: 0;
+    box-shadow: var(--w95-raised);
+}
+body.theme-classic .tab-buttons { border-bottom: 0; }
+body.theme-classic .tab-btn.active {
+    color: #000;
+    background: var(--w95-face);
+    border: 0;
+    font-weight: 700;
+    box-shadow: inset 1px 1px var(--w95-highlight), inset -1px 0 var(--w95-dark), inset -2px 0 var(--w95-shadow), inset 2px 2px var(--w95-light);
+}
+body.theme-classic .equipment-panel,
+body.theme-classic .inventory-panel {
+    background: var(--w95-face);
+    border: 0;
+}
+body.theme-classic .equipment-list,
+body.theme-classic .inventory-list {
+    color: #c0c0c0;
+    background: var(--w95-console);
+    box-shadow: var(--w95-sunken);
+    scrollbar-color: var(--w95-face) var(--w95-light);
+}
+body.theme-classic .right-panel-resizer:hover::before,
+body.theme-classic.is-resizing-right-panel .right-panel-resizer::before { background: var(--w95-title); }
+body.theme-classic .right-panel-resizer::after { border-color: var(--w95-title); }
+
+/* 附近地圖:Win95 視窗框 + 標題列;地圖本身維持深色底 (房間與路線的顏色是配深色底設計的) */
+body.theme-classic .map-window {
+    color: #000;
+    background: var(--w95-face);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-raised);
+    padding: 3px;
+}
+body.theme-classic .map-header {
+    padding: 3px 4px 3px 6px;
+    color: #fff;
+    background: linear-gradient(90deg, var(--w95-title), var(--w95-title-end));
+    border-bottom: 0;
+}
+body.theme-classic #mapTitle { font-weight: 700; }
+body.theme-classic .map-toolbar button,
+body.theme-classic #mapCollapse { padding: 0 6px; font-size: 14px; }
+body.theme-classic #mapSvg { border: 0; border-radius: 0; box-shadow: var(--w95-sunken); }
+
+/* ===== 捲軸:銀灰色凸起滑塊 + 棋盤格軌道 ===== */
+body.theme-classic ::selection { color: #fff; background: var(--w95-title); }
+body.theme-classic ::-webkit-scrollbar { width: 16px; height: 16px; }
+body.theme-classic ::-webkit-scrollbar-track { background: repeating-conic-gradient(var(--w95-face) 0 25%, var(--w95-highlight) 0 50%) 0 0 / 2px 2px; }
+body.theme-classic ::-webkit-scrollbar-thumb {
+    background: var(--w95-face);
+    border: 0;
+    box-shadow: var(--w95-raised);
+}
+
+/* ===== 點擊選單 (NPC / [互動] / 快捷攻擊):Win95 的右鍵選單,不用羊皮卷軸 ===== */
+body.theme-classic .scroll-menu {
+    --parchment-ink: #000;
+    --parchment-title: #fff;
+    --parchment-edge: #000;
+    --parchment-danger: #a00000;
+    --parchment-hover: var(--w95-title);
+    --parchment-press: var(--w95-title);
+    padding: 3px;
+    color: #000;
+    background: var(--w95-face);
+    border: 0;
+    box-shadow: var(--w95-raised), 2px 2px 0 #0006;
+    font-family: var(--df-font-ui);
+    animation: none;
+}
+body.theme-classic .scroll-menu::before,
+body.theme-classic .scroll-menu::after { display: none; }
+body.theme-classic .scroll-menu-title {
+    padding: 3px 6px;
+    color: #fff;
+    background: linear-gradient(90deg, var(--w95-title), var(--w95-title-end));
+    font-size: 14px;
+    text-align: left;
+    letter-spacing: 0;
+}
+body.theme-classic .scroll-menu-divider {
+    height: 0;
+    margin: 3px 1px;
+    background: none;
+    border-top: 1px solid var(--w95-shadow);
+    border-bottom: 1px solid var(--w95-highlight);
+}
+body.theme-classic .scroll-menu-divider::after { display: none; }
+body.theme-classic .scroll-menu-item { border-radius: 0; transition: none; }
+body.theme-classic .scroll-menu .scroll-menu-item:hover,
+body.theme-classic .scroll-menu-item:active { color: #fff; background: var(--w95-title); }
+body.theme-classic .scroll-menu-item.is-back,
+body.theme-classic .scroll-menu-note { color: #404040; }
+
+/* ===== 設定面板:Win95 視窗 (深藍漸層標題列 + 銀灰色內容) ===== */
+body.theme-classic #settingsPanel {
+    padding: 3px 14px 14px;
+    color: #000;
+    background: var(--w95-face);
+    box-shadow: var(--w95-raised), 2px 2px 0 #0006;
+    font-family: var(--df-font-ui);
+}
+body.theme-classic #settingsPanel::before,
+body.theme-classic #settingsPanel::after { display: none; }
+body.theme-classic #settingsPanel .settings-header {
+    gap: 12px;
+    margin: 0 -11px 12px;
+    padding: 3px 32px 3px 6px;
+    background: linear-gradient(90deg, var(--w95-title), var(--w95-title-end));
+}
+body.theme-classic #settingsPanel.is-macos .settings-header { padding: 3px 6px 3px 32px; }
+body.theme-classic #settingsPanel h2 { color: #fff; font-size: 15px; font-weight: 700; }
+body.theme-classic #settingsPanel .settings-reset-button { color: #000; border-radius: 0; }
+body.theme-classic #settingsPanel .settings-window-control {
+    top: 6px;
+    right: 6px;
+    left: auto;
+    width: 20px;
+    height: 18px;
+    color: #000;
+    background: var(--w95-face);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-raised);
+    font-weight: 700;
+}
+body.theme-classic #settingsPanel.is-macos .settings-window-control { right: auto; left: 6px; }
+body.theme-classic #settingsPanel .settings-window-control:active { box-shadow: var(--w95-pressed); }
+body.theme-classic #settingsPanel label,
+body.theme-classic #settingsPanel legend { color: #000; font-weight: 400; }
+body.theme-classic #settingsPanel legend { background: var(--w95-face); }
+body.theme-classic #settingsPanel fieldset {
+    background: transparent;
+    border: 1px solid var(--w95-shadow);
+    border-radius: 0;
+    box-shadow: 1px 1px 0 var(--w95-highlight), inset 1px 1px 0 var(--w95-highlight);
+}
+body.theme-classic #settingsPanel .form-control,
+body.theme-classic #settingsPanel .form-select,
+body.theme-classic #settingsPanel #redeemCodeInput {
+    color: #000;
+    background-color: var(--w95-highlight);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-sunken);
+}
+body.theme-classic #settingsPanel .form-check-input {
+    background-color: var(--w95-highlight);
+    border: 0;
+    border-radius: 0;
+    box-shadow: var(--w95-sunken);
+}
+body.theme-classic #settingsPanel .form-check-input:checked {
+    background-color: var(--w95-highlight);
+    /* 黑色勾勾 (Bootstrap 預設是白色勾勾配藍底) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='square' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+body.theme-classic #settingsPanel .account-danger { color: #a00000; }
+body.theme-classic #settingsPanel .password-change { border-top-color: var(--w95-shadow); }

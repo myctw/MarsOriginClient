@@ -123,7 +123,7 @@ function updateHeroAttrPanel(data) {
         openHeroAttrPanel(data);
     } else if (data.action === 'done') {
         closeHeroAttrPanel();
-        inputBox.focus();
+        restoreInputFocus();
     } else if (data.action === 'error') {
         if (data.close) {
             closeHeroAttrPanel();
@@ -156,6 +156,6 @@ heroAttrPanel.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.stopPropagation();
         closeHeroAttrPanel();
-        inputBox.focus();
+        restoreInputFocus();
     }
 });

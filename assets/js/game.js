@@ -482,13 +482,16 @@ const STATUS_OPTIONS = [
 const STATUS_KEYS = STATUS_OPTIONS.map(([key]) => key);
 const EFFECT_KEYS = ['poison', 'burn', 'bleed'];
 const COMBAT_KEYS = ['armor', 'damroll', 'hitroll', 'str', 'int', 'dex', 'wis', 'con'];
-const THEMES = { green: 'green', white: 'rgb(255, 255, 255)', 'dark-fantasy': null, diablo: null };
+// 主題 → 輸出區文字顏色 (null:由主題 CSS 決定)。奇幻2 (diablo)、古典 (classic) 都疊加在奇幻1 (dark-fantasy) 的版面上;
+// 古典的輸出區沿用舊「綠」主題的綠字。舊版存的 green / white 主題已移除,讀到時改用預設的奇幻1
+const DEFAULT_THEME = 'dark-fantasy';
+const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green' };
 // 預設只顯示生命、法力、體力與等級,其餘由玩家在設定中自行勾選
 const DEFAULT_STATUS_KEYS = ['hp', 'mana', 'move', 'level'];
 const defaultStatusVisible = () => Object.fromEntries(STATUS_KEYS.map(key => [key, DEFAULT_STATUS_KEYS.includes(key)]));
 const currentSettings = {
     account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true,
-    status: defaultStatusVisible(), theme: 'green'
+    status: defaultStatusVisible(), theme: DEFAULT_THEME, fontDelta: 0
 };
 // 持續傷害 / 持續治療動畫開關 (預設開啟)
 const ANIM_SETTINGS = { dotAnim: $('dotAnimSetting'), hotAnim: $('hotAnimSetting') };
@@ -523,13 +526,74 @@ function showSettingsError(message) {
 }
 
 function applyTheme(themeKey) {
-    const theme = Object.hasOwn(THEMES, themeKey) ? themeKey : 'green';
-    // diablo 主題疊加在 dark-fantasy 的版面之上,因此兩個 class 同時啟用
-    document.body.classList.toggle('theme-dark-fantasy', theme === 'dark-fantasy' || theme === 'diablo');
+    const theme = Object.hasOwn(THEMES, themeKey) ? themeKey : DEFAULT_THEME;
+    // 所有主題都疊加在 dark-fantasy 的版面之上,因此 theme-dark-fantasy 一律啟用
+    document.body.classList.add('theme-dark-fantasy');
     document.body.classList.toggle('theme-diablo', theme === 'diablo');
+    document.body.classList.toggle('theme-classic', theme === 'classic');
     outputDiv.style.color = THEMES[theme] || '';
     themeSelect.value = theme;
     currentSettings.theme = theme;
+    relayout();
+}
+
+// ===== 字體大小 =====
+// 整個頁面的文字在原本的大小上加 N px (0 ~ FONT_DELTA_MAX)。做法:把所有樣式表裡設定 font-size 的規則
+// 依原本順序複製到最後面的 <style> (選擇器、@media 條件、!important 都保留,所以覆寫關係與原本相同),
+// 絕對大小 (px、rem、vw、var()…) 改成 calc(原值 + var(--font-delta));em、%、inherit 這類相對值照抄 (跟著父層放大,不重複加)。
+// Bootstrap / Font Awesome 由 CDN 載入,有 crossorigin 屬性,規則讀得到,一併處理;讀不到規則的樣式表 (例如 Google 字型) 略過。
+// 拖拉時只改 :root 的 --font-delta,不用重建規則
+const FONT_DELTA_MAX = 8;
+const fontSizeRange = $('fontSizeRange');
+let fontScaleStyle = null;
+
+// 加上 delta 的值:絕對長度 (px、rem、vw、calc、var() 等);跟著父層縮放的 (em、%、ex、ch) 與關鍵字 (inherit、smaller…) 照抄
+function fontScaleValue(value) {
+    const v = value.trim();
+    const relative = /%|\d(?:em|ex|ch)\b/.test(v) || /^[a-z-]+$/i.test(v);
+    return relative ? v : `calc(${v} + var(--font-delta, 0px))`;
+}
+
+function collectFontRules(rules, out) {
+    for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+            const value = rule.style.getPropertyValue('font-size');
+            if (!value) continue;
+            const important = rule.style.getPropertyPriority('font-size') ? ' !important' : '';
+            out.push(`${rule.selectorText} { font-size: ${fontScaleValue(value)}${important}; }`);
+        } else if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule) {
+            const inner = [];
+            collectFontRules(rule.cssRules, inner);
+            if (inner.length) out.push(`@${rule instanceof CSSMediaRule ? 'media' : 'supports'} ${rule.conditionText} {\n${inner.join('\n')}\n}`);
+        }
+    }
+}
+
+function buildFontScaleStyle() {
+    const out = [];
+    for (const sheet of document.styleSheets) {
+        if (sheet.ownerNode === fontScaleStyle) continue;
+        let rules;
+        try { rules = sheet.cssRules; } catch { continue; } // 跨來源樣式表
+        const inner = [];
+        collectFontRules(rules, inner);
+        if (!inner.length) continue;
+        const media = sheet.media?.mediaText;
+        out.push(media && media !== 'all' ? `@media ${media} {\n${inner.join('\n')}\n}` : inner.join('\n'));
+    }
+    fontScaleStyle = document.createElement('style');
+    fontScaleStyle.id = 'fontScaleStyle';
+    fontScaleStyle.textContent = out.join('\n');
+    document.head.appendChild(fontScaleStyle);
+}
+
+function applyFontDelta(delta) {
+    const value = Math.max(0, Math.min(FONT_DELTA_MAX, Math.round(Number(delta) || 0)));
+    if (value > 0 && !fontScaleStyle) buildFontScaleStyle();
+    document.documentElement.style.setProperty('--font-delta', `${value}px`);
+    fontSizeRange.value = String(value);
+    $('fontSizeValue').textContent = `+${value}px`;
+    currentSettings.fontDelta = value;
     relayout();
 }
 
@@ -618,7 +682,8 @@ function queueSettingsSave() {
                 dotAnim: ANIM_SETTINGS.dotAnim.checked,
                 hotAnim: ANIM_SETTINGS.hotAnim.checked,
                 status: { ...currentSettings.status },
-                theme: themeSelect.value
+                theme: themeSelect.value,
+                fontDelta: currentSettings.fontDelta
             };
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
             currentSettings.notifyChat = settings.notifyChat;
@@ -685,6 +750,7 @@ async function initializeSettings() {
         ]));
         notifySetting.checked = currentSettings.notifyChat;
         applyTheme(stored.theme);
+        if (stored.fontDelta) applyFontDelta(stored.fontDelta);
     } else {
         applyTheme(localStorage.getItem(LEGACY_THEME_STORAGE_KEY));
     }
@@ -736,6 +802,8 @@ themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
     queueSettingsSave();
 });
+fontSizeRange.addEventListener('input', () => applyFontDelta(fontSizeRange.value));
+fontSizeRange.addEventListener('change', queueSettingsSave);
 
 const settingsReady = initializeSettings().catch(error => {
     showSettingsError(`設定初始化失敗：${error.message}`);
@@ -794,7 +862,8 @@ $('settingsReset').addEventListener('click', () => {
     updateSavedAccountLabel();
     setStatusCheckboxes(defaultStatusVisible());
     applyStatusSettings();
-    applyTheme('dark-fantasy');
+    applyTheme(DEFAULT_THEME);
+    applyFontDelta(0);
     queueSettingsSave();
     // 方向鍵、快捷列回到預設位置,快捷列回到預設的收合狀態 (拖到不好按的地方時的退路)
     setQuickBarCollapsed(true);
@@ -1130,36 +1199,32 @@ interactButton.addEventListener('click', () => {
     else openInteractListMenu();
 });
 
-// 快捷列的「攻擊」:房內可攻擊的對象 ([互動] 清單中有 kill 指令的 NPC) 列成卷軸選單,點了送出 kill;
-// 沒有對象時顯示說明。房內異動 (refresh) 時依最新清單重畫,NPC 死亡後的 "2.orc" 編號也會跟著更新
-// 同名的怪物 (兩隻野豬) 加上編號「#2」,玩家才分得出來;編號與 kill 指令的 "2.boar" 順序一致
-function getKillTargets() {
-    const targets = roomInteractItems.flatMap(item => {
+// 快捷列的「攻擊」:直接攻擊房內第一個可攻擊的對象 ([互動] 清單中第一個有 kill 指令的 NPC),不跳出選單;
+// 沒有對象時顯示說明 (房內有怪物進來時說明自動收起)
+function getFirstKillCmd() {
+    for (const item of roomInteractItems) {
         const kill = item.actions?.find(action => action.cmd.split(' ')[0] === 'kill');
-        return kill ? [{ label: item.label, cmd: kill.cmd }] : [];
-    });
-    const total = new Map();
-    targets.forEach(t => total.set(t.label, (total.get(t.label) || 0) + 1));
-    const seen = new Map();
-    return targets.map(t => {
-        if (total.get(t.label) < 2) return t;
-        const n = (seen.get(t.label) || 0) + 1;
-        seen.set(t.label, n);
-        return { ...t, label: `${t.label} #${n}` };
-    });
+        if (kill) return kill.cmd;
+    }
+    return null;
 }
 const getQuickKillRect = () => quickKillButton.getBoundingClientRect();
 function openQuickKillMenu({ preferAbove = true, animate = true } = {}) {
-    const targets = getKillTargets();
-    const items = targets.length ? targets : [{ label: '這裡沒有可以攻擊的對象', note: true }];
-    openActionMenu(quickKillButton, getQuickKillRect, '攻擊', items, { preferAbove, animate, view: { type: 'kill' } });
+    if (getFirstKillCmd()) {
+        hideActionMenu();
+        return;
+    }
+    openActionMenu(quickKillButton, getQuickKillRect, '攻擊', [{ label: '這裡沒有可以攻擊的對象', note: true }],
+        { preferAbove, animate, view: { type: 'kill' } });
 }
 quickKillButton.addEventListener('click', () => {
     if (!actionMenu.hidden && actionMenuOwner === quickKillButton) {
         hideActionMenu();
         return;
     }
-    openQuickKillMenu();
+    const cmd = getFirstKillCmd();
+    if (cmd) sendMessage(cmd, { silent: true });
+    else openQuickKillMenu();
 });
 
 // look 房間時 NPC / 其他玩家行尾的 [互動] (.entity-link):點擊跳出卷軸選單 (NPC:查看/攻擊;玩家:查看)
@@ -1278,30 +1343,25 @@ function updateEqInv(data) {
 const accountSection = $('accountSection');
 const cnNameInput = $('cnNameInput');
 const configToggles = $('configToggles');
-const CONFIG_TOGGLES = [
-    [1, 'autoattack', '自動普通攻擊'],
-    [2, 'seeOtherDmg', '檢視其他玩家的普通攻擊'],
-    [3, 'autoloot', '自動拾取戰利品'],
-    [4, 'displayRecover', '顯示每小時的自動恢復量'],
-    [5, 'displayCooldown', '顯示冷卻中技能'],
-    [6, 'displayStats', '顯示生命狀態'],
-    [7, 'displayBody', '顯示身體機能'],
-    [9, 'displayHint', '顯示遊戲訣竅'],
-    [10, 'displayLoginOut', '顯示所有玩家登入與登出資訊'],
-    [11, 'eventSound', '活動提醒音效'],
-    [12, 'displayDayNight', '顯示晝夜變化訊息'],
-    [13, 'displayWeather', '顯示天氣變化訊息'],
-    [14, 'boardUi', '留言板使用看板畫面'],
-    [15, 'textMode', '純文字模式 (不顯示看板、商店、任務等畫面)']
-];
-CONFIG_TOGGLES.forEach(([id, key, label]) => {
-    const row = document.createElement('label');
-    const box = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input m-0' });
-    box.dataset.configKey = key;
-    box.addEventListener('change', () => sendMessage(`config ${box.checked ? '+' : '-'} ${id}`));
-    row.append(box, label);
-    configToggles.append(row);
-});
+// 設定項目由伺服器的 profile.configOptions 提供 (定義在 src/constant/player_config.js),前端不另外維護清單;
+// 清單內容變了才重建勾選框
+let configOptionsSignature = '';
+function renderConfigToggles(options) {
+    if (!Array.isArray(options)) return;
+    const signature = JSON.stringify(options);
+    if (signature === configOptionsSignature) return;
+    configOptionsSignature = signature;
+    configToggles.replaceChildren();
+    for (const { id, key, label } of options) {
+        if (!Number.isInteger(id) || typeof key !== 'string' || typeof label !== 'string') continue;
+        const row = document.createElement('label');
+        const box = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input m-0' });
+        box.dataset.configKey = key;
+        box.addEventListener('change', () => sendMessage(`config ${box.checked ? '+' : '-'} ${id}`));
+        row.append(box, label);
+        configToggles.append(row);
+    }
+}
 
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
@@ -1336,6 +1396,8 @@ function updateProfile(p) {
     if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
     $('mailText').textContent = p.mail || '(未設定)';
     $('mailStatus').textContent = p.mailVerified ? '已驗證' : '未驗證';
+    // 信箱已驗證:信箱列與驗證列都不再顯示
+    $('mailRow').hidden = p.mailVerified === true;
     $('verifyRow').hidden = p.mailVerified || !p.mail;
     // 已經寄過驗證碼:按鈕改成「再次發送」(伺服器的訊息會說明還要等多久)
     $('sendVerifyMailButton').textContent = p.mailCodeSent ? '再次發送' : '發送驗證信';
@@ -1343,6 +1405,7 @@ function updateProfile(p) {
     $('passwordChangeSection').hidden = !p.mailVerified;
     profileName = p.name || '';
     setTextMode(p.config?.textMode === 1);
+    renderConfigToggles(p.configOptions);
     configToggles.querySelectorAll('input[data-config-key]').forEach(box => {
         box.checked = !!p.config?.[box.dataset.configKey];
     });
@@ -1646,6 +1709,14 @@ document.addEventListener('click', event => {
     if (target?.dataset.cmd) sendMessage(target.dataset.cmd, { silent: target.dataset.silent === 'true' });
 });
 
+// 關閉面板後把游標移回輸入框:只在有實體鍵盤的裝置這樣做。手機 / 平板 (主要靠觸控、不能懸停)
+// 聚焦輸入框會彈出虛擬鍵盤蓋住畫面,所以不聚焦。真的要玩家打字的地方 (例如密語) 直接呼叫 inputBox.focus()
+const TOUCH_ONLY_QUERY = window.matchMedia('(hover: none) and (pointer: coarse)');
+function restoreInputFocus() {
+    if (TOUCH_ONLY_QUERY.matches) return;
+    inputBox.focus({ preventScroll: true });
+}
+
 // 點擊畫面後,游標自動回到輸入框,不必再用滑鼠點輸入框就能直接打指令
 // 不處理的情況: 輸出區(方便選取複製文字,但 .item-link 指令連結除外)、有選取文字、
 //              設定面板內部(要打字,但「關閉」「預設」按鈕除外)、其他輸入元件
@@ -1665,9 +1736,11 @@ document.addEventListener('click', event => {
         // 沒有 data-cmd 的 (例如多個物件時的 [互動] 按鈕,只負責開選單) 不算指令連結,避免手機彈出鍵盤蓋住選單
         const isCommandLink = !!target.closest('.item-link:not([data-cmd=""])');
         const isSend = !!target.closest('#sendButton, .mobile-numpad');
-        if (event.pointerType === 'touch' && !isCommandLink && !isSend) return;
+        // 舊版 iOS Safari 的 click 沒有 pointerType:改用裝置特性判斷 (只能觸控的裝置視為觸控點擊)
+        const isTouch = event.pointerType ? event.pointerType === 'touch' : TOUCH_ONLY_QUERY.matches;
+        if (isTouch && !isCommandLink && !isSend) return;
         // 快捷列是為了不用打字:觸控點擊後不聚焦輸入框,避免虛擬鍵盤彈出蓋住畫面
-        if (event.pointerType === 'touch' && target.closest('#quickBar')) return;
+        if (isTouch && target.closest('#quickBar')) return;
         if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
         if (target.closest('#settingsPanel') && !target.closest('#settingsClose, #settingsReset')) return;
         // 轉輪機 / 賭桌 / 英雄屬性 / 登入畫面:焦點留在面板內,鍵盤可以直接操作

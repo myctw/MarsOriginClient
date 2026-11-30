@@ -309,7 +309,7 @@ slotPanel.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.stopPropagation();
         closeSlotPanel();
-        inputBox.focus();
+        restoreInputFocus();
     }
 });
 
@@ -990,6 +990,6 @@ casinoPanel.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.stopPropagation();
         closeCasinoPanel();
-        inputBox.focus();
+        restoreInputFocus();
     }
 });
