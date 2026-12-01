@@ -1,0 +1,81 @@
+/* 封測角色查詢頁 (armory.html):疊在 static-page.css 之上;版面參考英雄榜 (左右兩排裝備、中間徽章) */
+main.armory { width: min(980px, 100% - 32px); }
+.armory-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 18px 0 6px; }
+.armory-search label { color: #e8d3a0; font-weight: 700; }
+.armory-search input {
+    flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 8px 12px;
+    color: #f1e7d3; font-size: 16px; background: #1b140e; border: 1px solid #5c4a26; border-radius: 8px;
+}
+.armory-search input:focus { outline: none; border-color: #f0c87a; box-shadow: 0 0 0 3px #f0c87a33; }
+.armory-search button, .armory-actions button {
+    min-height: 44px; padding: 0 20px; color: #f1e7d3; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: #2a1f14; border: 1px solid #8a6d3b; border-radius: 8px;
+}
+.armory-search button, .armory-actions .is-primary { color: #2a1c0c; background: linear-gradient(180deg, #f0d79b, #c8a25a); border-color: #f0d79b; }
+.armory-search button:hover, .armory-actions button:hover { filter: brightness(1.1); }
+.armory-search button:focus-visible, .armory-actions button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+.armory-status { min-height: 1.5em; margin: 6px 0 0; color: #b9a98a; }
+.armory-status.is-error { color: #ff9a8a; font-size: 20px; font-weight: 700; }
+
+.armory-card { margin-top: 14px; overflow: hidden; background: #120d09; border: 1px solid #8a6d3b; border-radius: 14px; box-shadow: 0 10px 40px #000a; }
+.armory-card[hidden] { display: none; }
+.armory-hero {
+    padding: 28px 24px 22px; text-align: center;
+    background: linear-gradient(180deg, #0b0807cc, #120d09 92%), url("../images/og-image.jpg") center 30% / cover;
+    border-bottom: 1px solid #5c4a26;
+}
+.armory-badge { display: inline-block; margin: 0 0 8px; padding: 2px 12px; color: #f3dc9b; font-size: 13px; letter-spacing: .08em; border: 1px solid #8a6d3b; border-radius: 999px; background: #0b0807aa; }
+.armory-hero h2 { margin: 0; padding: 0; border: 0; color: #fff3d6; font-size: 34px; text-shadow: 0 2px 8px #000; }
+.armory-hero h2 small { margin-left: 8px; color: #d8c8a6; font-size: 18px; font-weight: 400; }
+.armory-sub { margin: 4px 0 0; font-size: 20px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+.armory-sub #armoryLevel { color: #f3dc9b; }
+.armory-created { margin: 2px 0 0; color: #b9a98a; font-size: 14px; }
+.armory-hero p { max-width: none; }
+
+/* 裝備:左右兩排,中間是等級徽章;武器在下方一列 */
+.armory-gear { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); gap: 12px 16px; align-items: start; padding: 20px; }
+.armory-gear .armory-emblem { align-self: center; }
+.armory-column, .armory-weapons { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.armory-weapons { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.armory-slot { max-width: none; margin: 0; padding: 8px 12px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 8px; }
+.armory-slot.is-empty { opacity: .55; }
+.armory-slot-label { display: block; color: #9c8a6a; font-size: 12px; }
+.armory-slot-name { display: block; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.armory-slot-name small { margin-left: 6px; color: #b9a98a; font-size: 12px; font-weight: 400; }
+.armory-slot-stats { display: block; color: #cbbd9f; font-size: 13px; line-height: 1.5; }
+.armory-emblem {
+    display: grid; place-items: center; align-content: center; width: 130px; height: 130px; margin: auto;
+    color: #f3dc9b; border: 2px solid #c8a25a; border-radius: 50%;
+    background: radial-gradient(circle, #3a2412, #120d09 70%); box-shadow: 0 0 24px #c8a25a44, inset 0 0 18px #000;
+}
+.armory-emblem span { font-family: Cinzel, Georgia, serif; font-size: 46px; font-weight: 700; line-height: 1; }
+.armory-emblem small { color: #b9a98a; font-size: 12px; letter-spacing: .2em; }
+
+.armory-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 20px 20px; }
+.armory-panels section { padding: 12px 14px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 10px; }
+.armory-panels h3 { margin: 0 0 8px; color: #f3dc9b; font-size: 16px; }
+.armory-stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.armory-stats dt { color: #b9a98a; }
+.armory-stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.armory-spells { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.armory-spells li { max-width: none; margin: 0; }
+.armory-spells .bar { display: block; height: 5px; margin-top: 2px; background: #2a1f14; border-radius: 3px; overflow: hidden; }
+.armory-spells .bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a6d3b, #f0c87a); }
+.armory-spells .row { display: flex; justify-content: space-between; gap: 8px; }
+.armory-empty-note { margin: 0; color: #9c8a6a; font-size: 14px; }
+
+.armory-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0 20px 22px; }
+.armory-preview { margin: 0; padding: 0 20px 22px; text-align: center; }
+.armory-preview[hidden] { display: none; }
+.armory-preview img { display: block; width: min(100%, 540px); height: auto; margin: 0 auto; border: 1px solid #5c4a26; border-radius: 8px; }
+.armory-preview figcaption { margin-top: 6px; color: #b9a98a; font-size: 14px; }
+
+@media (max-width: 760px) {
+    .armory-gear { grid-template-columns: 1fr; padding: 14px; }
+    .armory-emblem { order: -1; width: 96px; height: 96px; }
+    .armory-emblem span { font-size: 34px; }
+    .armory-weapons { grid-template-columns: 1fr; }
+    .armory-panels { grid-template-columns: 1fr; padding: 0 14px 14px; }
+    .armory-hero h2 { font-size: 27px; }
+    .armory-hero h2 small { display: block; margin: 2px 0 0; font-size: 15px; }
+}

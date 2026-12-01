@@ -175,6 +175,15 @@
 .gp-btn:hover:not(:disabled) { background: #f0e0b8; }
 .gp-btn.is-primary { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #8a6038; }
 .gp-btn.is-danger { color: var(--gp-danger); background: transparent; border-color: #c9837a; }
+/* 背包按鈕依種類上色 (gamepanels.js gpActionKind):使用 綠、穿戴 / 左手 / 右手 藍 */
+.gp-btn.is-use { color: #fff; background: linear-gradient(180deg, #5fae5a, #3d7f39); border-color: #2f6b2c; text-shadow: 0 1px 1px #0006; }
+.gp-btn.is-wear { color: #fff; background: linear-gradient(180deg, #5d8fcf, #35629e); border-color: #284d80; text-shadow: 0 1px 1px #0006; }
+.gp-btn.is-use:hover:not(:disabled) { background: linear-gradient(180deg, #6fc06a, #468e42); }
+.gp-btn.is-wear:hover:not(:disabled) { background: linear-gradient(180deg, #6d9fdf, #3e6fae); }
+/* 列尾的「丟棄」(只在手機版顯示):實心紅色警示 */
+.gp-btn.gp-row-drop { color: #fff; background: linear-gradient(180deg, #d0493b, #a1261b); border-color: #7a1a12; text-shadow: 0 1px 1px #0006; }
+.gp-btn.gp-row-drop:hover:not(:disabled) { background: linear-gradient(180deg, #e0574a, #b02c20); }
+.gp-btn.gp-row-drop.is-armed { background: #6e140d; border-color: #4a0d08; }
 .gp-btn.is-armed { color: #fff; background: var(--gp-danger); border-color: var(--gp-danger); }
 .gp-btn:disabled { opacity: .5; cursor: not-allowed; }
 .gp-item-head > .gp-btn { flex: none; }

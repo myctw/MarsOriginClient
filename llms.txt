@@ -6,6 +6,7 @@
 - 遊戲介紹與聯絡方式: https://marsorigin.myctw.cc/about.html
 - 隱私權政策: https://marsorigin.myctw.cc/privacy.html
 - iPhone / iPad 加入主畫面教學: https://marsorigin.myctw.cc/ios.html
+- 封測角色查詢 (2026/11/26 封閉測試): https://marsorigin.myctw.cc/armory.html
 - 類型: MUD (Multi-User Dungeon)、文字角色扮演、多人線上、組隊合作
 - 平台: 電腦與手機瀏覽器 (需啟用 JavaScript;手機版有方向九宮格按鈕)
 - 費用: 免費,不需安裝

@@ -92,6 +92,15 @@ function gpCommandButton(action, className = '') {
     return button;
 }
 
+// 背包按鈕依指令種類上色:使用 (interact) 綠、穿戴 / 左手 / 右手 (wear) 藍、丟棄 (drop) 紅
+function gpActionKind(action) {
+    const verb = String(action?.cmd || '').split(' ')[0];
+    if (verb === 'drop' || action?.confirm) return 'is-danger';
+    if (verb === 'wear') return 'is-wear';
+    if (verb === 'interact') return 'is-use';
+    return '';
+}
+
 function gpDurability(durability) {
     if (!durability) return null;
     const [current, max] = durability;
@@ -194,14 +203,19 @@ function renderInventoryPanel() {
     const bag = $('inventoryBagList');
     bag.replaceChildren(...items.map(view => {
         const actions = view.actions || [];
-        // 列尾放第一個主要操作 (使用 / 穿戴 / 左手…),其餘在展開的說明裡
+        // 列尾放第一個主要操作 (使用 / 穿戴 / 左手…),其餘在展開的說明裡;
+        // 手機版列尾另外放「丟棄」(網頁版由 layout-web.css 隱藏,丟棄在展開的說明裡)
         const primary = actions.find(action => !action.confirm);
+        const drop = actions.find(action => gpActionKind(action) === 'is-danger');
         const buttons = gpEl('div', 'gp-actions');
-        buttons.append(...actions.map(action => gpCommandButton(action, action.confirm ? 'is-danger' : '')));
+        buttons.append(...actions.map(action => gpCommandButton(action, gpActionKind(action))));
         return gpItemRow(view, {
             key: view.uid,
             expanded: inventoryState.expanded,
-            right: [primary ? gpCommandButton({ ...primary, label: primary.label }, 'is-primary') : null],
+            right: [
+                primary ? gpCommandButton(primary, gpActionKind(primary) || 'is-primary') : null,
+                drop ? gpCommandButton(drop, 'is-danger gp-row-drop') : null
+            ],
             detailExtra: [buttons]
         });
     }));

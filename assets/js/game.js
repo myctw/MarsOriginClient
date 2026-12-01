@@ -295,6 +295,8 @@ function setChatAreaHeight() {
     if (typeof layoutNumpad === 'function') layoutNumpad();
     layoutQuickBar();
     positionActionMenu();
+    // 戰鬥極簡模式的畫面跟著 chatArea 的位置與大小 (relayout 都在 requestAnimationFrame 裡,此時已初始化)
+    layoutCombatMini();
 }
 const relayout = () => window.requestAnimationFrame(setChatAreaHeight);
 
@@ -941,6 +943,126 @@ function showHotFloat(data) {
     if (currentSettings.hotAnim) showFloat('selfHotLane', 'heal', HEAL_ICON, `+${data.value}`);
 }
 
+// ===== 戰鬥極簡模式 (config 16 combatMini,純文字模式不使用) =====
+// 進入戰鬥:chatArea 變透明模糊,上面蓋左 (玩家)、右 (對手) 兩個名牌;
+// 伺服器每一下傷害送 { type: 'combatHit', on, dmg, skill, crit, selfName, targetName }:
+//   on:'target' 自己打出的傷害 → 對手名牌上方,紫色 "(344)";on:'self' 受到的傷害 → 自己名牌上方,紅色 "344"
+//   普通攻擊飄在名牌右上;技能飄在左上並帶技能名稱 ("落燕踢 304"、"火球 (304)")
+//   閃躲 / 招架送 miss:'dodge' | 'parry' ("閃躲"、"火球 招架"),飄在被攻擊那一方的名牌上
+//   名牌兩行:中文名、血量百分比 (status 的 hp / target.targetHp)
+// 離開戰鬥 (status.fighting 變成 false):名牌消失,顯示「戰鬥結束」,chatArea 恢復
+const combatMini = $('combatMini');
+const COMBAT_END_MS = 1600;
+let combatMiniEnabled = false;
+let combatActive = false;
+let combatEndTimer = null;
+
+function layoutCombatMini() {
+    if (combatMini.hidden) return;
+    combatMini.style.left = `${chatArea.offsetLeft}px`;
+    combatMini.style.top = `${chatArea.offsetTop}px`;
+    combatMini.style.width = `${chatArea.offsetWidth}px`;
+    combatMini.style.height = `${chatArea.offsetHeight}px`;
+}
+
+function setCombatNames(selfName, targetName) {
+    if (selfName) $('combatSelfName').textContent = selfName;
+    if (targetName) $('combatTargetName').textContent = targetName;
+}
+
+function enterCombatMini(selfName, targetName) {
+    if (!combatMiniEnabled) return;
+    setCombatNames(selfName, targetName);
+    clearTimeout(combatEndTimer);
+    $('combatEnd').hidden = true;
+    combatMini.querySelectorAll('.combat-unit').forEach(unit => { unit.hidden = false; });
+    combatMini.hidden = false;
+    chatArea.classList.add('is-combat');
+    combatActive = true;
+    layoutCombatMini();
+}
+
+// immediate:直接收起,不顯示「戰鬥結束」(關閉設定、登出、切換純文字模式)
+function exitCombatMini({ immediate = false } = {}) {
+    if (!combatActive && combatMini.hidden) return;
+    combatActive = false;
+    chatArea.classList.remove('is-combat');
+    clearTimeout(combatEndTimer);
+    combatMini.querySelectorAll('.combat-lane').forEach(lane => lane.replaceChildren());
+    $('combatSelfHp').textContent = '';
+    $('combatTargetHp').textContent = '';
+    if (immediate) {
+        combatMini.hidden = true;
+        return;
+    }
+    combatMini.querySelectorAll('.combat-unit').forEach(unit => { unit.hidden = true; });
+    const end = $('combatEnd');
+    // 重新觸發動畫
+    end.hidden = true;
+    void end.offsetWidth;
+    end.hidden = false;
+    layoutCombatMini();
+    combatEndTimer = setTimeout(() => {
+        end.hidden = true;
+        if (!combatActive) combatMini.hidden = true;
+    }, COMBAT_END_MS);
+}
+
+function showCombatHit(data) {
+    if (!combatMiniEnabled) return;
+    const onSelf = data.on === 'self';
+    if (!combatActive) enterCombatMini(data.selfName, data.targetName);
+    else if (!onSelf) setCombatNames('', data.targetName);
+    const skill = typeof data.skill === 'string' ? data.skill.trim() : '';
+    const laneId = `combat${onSelf ? 'Self' : 'Target'}${skill ? 'Skill' : 'Hit'}`;
+    const el = document.createElement('div');
+    let amount;
+    if (data.miss === 'dodge' || data.miss === 'parry') {
+        // 被閃躲 / 招架:飄在被攻擊那一方的名牌上 (on:'target' 對手閃躲了你的攻擊,on:'self' 你閃躲了對手的攻擊)
+        amount = data.miss === 'dodge' ? '閃躲' : '招架';
+        el.className = `dot-float combat-${data.miss}`;
+    } else {
+        const value = Math.max(0, Math.round(Number(data.dmg) || 0));
+        amount = `${onSelf ? value : `(${value})`}${data.crit ? '*' : ''}`;
+        el.className = `dot-float ${onSelf ? 'combat-to-self' : 'combat-to-target'}`;
+    }
+    el.textContent = skill ? `${skill} ${amount}` : amount;
+    $(laneId).append(el);
+    setTimeout(() => el.remove(), 1100);
+}
+
+// 名牌第二行:血量百分比 (max 為 0 時不顯示)
+const hpPercent = hp => (hp?.max > 0 ? `${Math.max(0, Math.round(hp.current / hp.max * 100))}%` : '');
+
+// status 每 200ms 內有變化就會送:依 fighting 切換;戰鬥中目標改變時更新名牌與血量
+function syncCombatMini(data) {
+    if (!combatMiniEnabled) return;
+    if (data.fighting) {
+        if (!combatActive) enterCombatMini(data.selfCn, data.target?.targetCn);
+        else setCombatNames(data.selfCn, data.target?.targetCn);
+        $('combatSelfHp').textContent = hpPercent(data.hp);
+        $('combatTargetHp').textContent = hpPercent(data.target?.targetHp);
+    } else if (combatActive) {
+        exitCombatMini();
+    }
+}
+
+function setCombatMiniEnabled(enabled) {
+    combatMiniEnabled = enabled;
+    if (!enabled) exitCombatMini({ immediate: true });
+}
+
+// 伺服器的規則相同 (util/msg_util.js usesCombatMini):手機版面一律啟用,網頁版依 config 16;純文字模式不使用
+let combatMiniSetting = null; // { config, textMode },登入後由 profile 設定
+function refreshCombatMiniEnabled() {
+    if (!combatMiniSetting) return setCombatMiniEnabled(false);
+    setCombatMiniEnabled(!combatMiniSetting.textMode && (isMobileLayout() || combatMiniSetting.config));
+}
+window.addEventListener('resize', () => {
+    refreshCombatMiniEnabled();
+    layoutCombatMini();
+});
+
 function updateChat(data) {
     // 原本停在底部 (或內容還沒超出) 才自動捲到最新;玩家往上捲動看舊訊息時不打斷
     const stickToBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 40;
@@ -1292,6 +1414,7 @@ const EMPTY_STATUS = {
 };
 
 function updateStatus(data) {
+    syncCombatMini(data);
     EFFECT_KEYS.forEach(key => {
         document.querySelector(`.status-effect.${key}`).classList.toggle('active', !!data.status?.[key]);
     });
@@ -1391,6 +1514,8 @@ function updateProfile(p) {
     setQuickBarVisible(p.loggedIn === true);
     if (!p.loggedIn) {
         isTextMode = false; // 登出:下一個角色的設定由它的 profile 決定
+        combatMiniSetting = null;
+        setCombatMiniEnabled(false);
         return;
     }
     if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
@@ -1405,6 +1530,9 @@ function updateProfile(p) {
     $('passwordChangeSection').hidden = !p.mailVerified;
     profileName = p.name || '';
     setTextMode(p.config?.textMode === 1);
+    // 戰鬥極簡模式:手機版面一律啟用,網頁版依設定 (沒設定過視為啟用);純文字模式不使用
+    combatMiniSetting = { config: (p.config?.combatMini ?? 1) === 1, textMode: p.config?.textMode === 1 };
+    refreshCombatMiniEnabled();
     renderConfigToggles(p.configOptions);
     configToggles.querySelectorAll('input[data-config-key]').forEach(box => {
         box.checked = !!p.config?.[box.dataset.configKey];
@@ -1529,6 +1657,7 @@ const MESSAGE_HANDLERS = {
     profile: updateProfile,
     dot: showDotFloat,
     hot: showHotFloat,
+    combatHit: showCombatHit,
     passwordInput: data => setPasswordInputMode(data.enabled === true),
     bossEvent: updateBossEvent,
     roomInteract: updateRoomInteract,
