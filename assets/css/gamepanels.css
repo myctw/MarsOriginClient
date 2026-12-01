@@ -225,10 +225,15 @@
 .gp-badge.is-done { background: var(--gp-ok); }
 .gp-badge.is-passive { background: #5a4a8a; }
 .gp-badge.is-hero { background: #a67c1a; }
+/* 絕版稱號 (constant/title.js discontinued) */
+.gp-badge.is-discontinued { background: #8a2c22; }
 .gp-item-name .gp-badge { margin-left: 6px; vertical-align: 2px; }
 .gp-title-chip { padding: 1px 6px; font-weight: 700; background: #2a1d10; border-radius: 4px; }
 .gp-quest-head .gp-title-chip { font-size: 15px; }
-.gp-who-row .gp-who-main { padding: 8px 10px; }
+.gp-who-row .gp-who-main { padding: 2px 0; }
+/* 不能展開的列 (自己、不在同一個房間) 名字不是按鈕 */
+div.gp-who-main { cursor: default; }
+.gp-who-line > .gp-btn { flex: 0 0 auto; }
 .gp-who-row .gp-item-name { white-space: normal; }
 .gp-who-row.is-self { background: linear-gradient(180deg, #fbf3dc, #e9dab4); }
 .gp-who-actions { margin: 0; padding: 0 10px 10px; }
@@ -258,6 +263,39 @@
 .gp-head-right { display: flex; gap: 6px; margin-left: auto; }
 .gp-head-right .gp-btn, .gp-header-actions .gp-btn.is-danger { min-height: 30px; padding: 0 10px; font-size: 13px; }
 .gp-header-actions { align-items: center; }
+
+/* 技能畫面上方的快捷鍵設定 (hotbar.js renderHotbarEditor) 與技能卡片右邊的 1~5 */
+.hb-editor { flex: none; margin: 0 0 10px; padding: 8px 10px 10px; background: var(--gp-surface); border: 1px solid var(--gp-brass-lo); border-radius: 8px; }
+.hb-editor-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; color: var(--gp-brass-hi); font-size: 15px; font-weight: 700; }
+.hb-editor-hint { color: var(--gp-muted); font-size: 12px; font-weight: 400; }
+.hb-editor-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 2px 0 5px;
+    color: var(--gp-ink);
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(180deg, var(--gp-row-hi), var(--gp-row));
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+}
+.hb-chip.is-empty { padding-right: 10px; color: var(--gp-muted); font-weight: 400; background: transparent; border-style: dashed; border-color: var(--gp-brass-lo); }
+.hb-chip-key { display: inline-grid; place-items: center; min-width: 18px; height: 18px; color: #2a1a08; font-size: 12px; background: var(--gp-brass); border-radius: 4px; }
+.hb-chip-count { color: var(--gp-ink-muted); font-size: 12px; font-weight: 400; }
+.hb-chip-clear { width: 26px; height: 26px; padding: 0; color: var(--gp-danger); font-size: 17px; line-height: 1; background: none; border: 0; cursor: pointer; }
+.hb-editor-choices { display: grid; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--gp-brass-lo); }
+.hb-choice { display: flex; align-items: center; gap: 6px; color: var(--gp-text); font-size: 13px; }
+.hb-choice-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-choices-empty { margin: 0; color: var(--gp-muted); font-size: 12px; }
+.hb-slot-btns { display: flex; gap: 4px; }
+.gp-btn.hb-slot-btn { flex: none; min-width: 30px; min-height: 30px; padding: 0 6px; font-size: 13px; }
+.gp-btn.hb-slot-btn.is-active { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #8a6038; }
+.hb-choice .gp-btn.hb-slot-btn { color: var(--gp-ink); }
+.hb-choice .gp-btn.hb-slot-btn.is-active { color: #2a1a08; }
+
 #inventoryEquipList .gp-item.is-empty .gp-item-head { padding-top: 1px; padding-bottom: 1px; }
 #inventoryEquipList .gp-item.is-empty .gp-item-meta { font-size: 12px; }
 #inventoryEquipList .gp-item-head > .gp-btn { min-height: 26px; }

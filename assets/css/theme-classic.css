@@ -155,7 +155,7 @@ body.theme-classic :focus-visible { outline: 1px dotted #000; outline-offset: -4
 body.theme-classic #fleeBtn,
 body.theme-classic .quick-btn.is-danger { color: #a00000; }
 body.theme-classic .numpad-btn { color: #000; }
-body.theme-classic #invbtn { color: var(--w95-title); }
+body.theme-classic #scrollLockBtn { color: var(--w95-title); }
 body.theme-classic .quick-toggle .quick-icon-expand { color: #000; }
 body.theme-classic .quick-bar:not(.is-collapsed) .quick-toggle { box-shadow: var(--w95-pressed); }
 body.theme-classic .mobile-numpad {

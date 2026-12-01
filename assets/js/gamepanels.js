@@ -389,13 +389,16 @@ function questCard(quest, kind) {
     } else {
         card.append(gpEl('p', 'gp-quest-content', quest.content));
         const o = quest.objective;
-        if (o && (o.type === 'kill' || o.type === 'give')) {
+        // 一個階段有多個目標 (例如兩種怪,不限順序) 時每個目標一條進度
+        const progressList = Array.isArray(quest.objectives) && quest.objectives.length ? quest.objectives : [o];
+        for (const item of progressList) {
+            if (!item || (item.type !== 'kill' && item.type !== 'give')) continue;
             const progress = gpEl('div', 'gp-progress');
             const bar = gpEl('span', 'gp-progress-bar');
             const fill = gpEl('i');
-            fill.style.width = `${Math.round((o.progress / Math.max(1, o.required)) * 100)}%`;
+            fill.style.width = `${Math.round((item.progress / Math.max(1, item.required)) * 100)}%`;
             bar.append(fill);
-            const label = o.type === 'kill' ? `擊殺 ${o.target} ${o.progress}/${o.required}` : `交出 ${o.item} ${o.progress}/${o.required}（身上 ${o.owned}）`;
+            const label = item.type === 'kill' ? `擊殺 ${item.target} ${item.progress}/${item.required}` : `交出 ${item.item} ${item.progress}/${item.required}（身上 ${item.owned}）`;
             progress.append(gpEl('span', '', label), bar);
             card.append(progress);
         }

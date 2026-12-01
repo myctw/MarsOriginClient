@@ -245,6 +245,8 @@ body.theme-dark-fantasy .status-combat[hidden] {
     animation: boss-event-pulse 1.6s ease-in-out infinite;
 }
 .boss-event-button img { width: 100%; height: 100%; object-fit: contain; }
+/* 沒有活動時按鈕只是保留空位 (visibility: hidden),呼吸動畫也要停:隱藏的元素動畫照樣在跑,iOS Safari 會一直重繪快捷列 */
+.quick-btn.boss-event-button[hidden] { animation: none; }
 @keyframes boss-event-pulse {
     0%, 100% { box-shadow: 0 0 6px #ffd54a99; }
     50% { box-shadow: 0 0 16px #ffd54a; }
@@ -617,5 +619,67 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
     .quick-btn:active { transform: none; }
     .quick-items:not([hidden]) .quick-btn { animation: none; }
 }
+/* ===== 技能 / 藥水快捷鍵 (hotbar.js) =====
+   沿用 .quick-bar 的顏色變數、定位與拖曳 (外層透明不接點擊),按鈕沿用 .quick-btn;預設在輸出區左下角。
+   網頁版技能 (1~5) 與藥水 (6、7) 排成一列;手機版固定在底部區塊 (layout-mobile.css .hotbar.is-docked) */
+/* 與快捷指令列拖到重疊時,快捷指令列在上面 */
+.hotbar { z-index: 1000; flex-direction: row; align-items: flex-end; gap: 14px; }
+.hotbar-group { display: flex; gap: 8px; }
+.hotbar-btn { position: relative; }
+.hotbar-label { display: block; max-width: 100%; overflow: hidden; text-align: center; pointer-events: none; }
+.hotbar-label.is-mid { font-size: 12px; }
+.hotbar-label.is-long { width: 2.2em; font-size: 11px; line-height: 1.15; white-space: normal; word-break: break-all; }
+/* 右下角的按鍵編號、左上角的藥水數量 (蓋在冷卻遮罩上面) */
+.hotbar-key,
+.hotbar-count {
+    position: absolute;
+    z-index: 2;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    color: var(--quick-focus);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+    background: #000d;
+    border: 1px solid var(--quick-btn-border);
+    border-radius: 8px;
+    pointer-events: none;
+}
+.hotbar-key { right: -4px; bottom: -4px; }
+.hotbar-count { left: -4px; top: -4px; color: #fff; }
+.hotbar-count[hidden] { display: none; }
+.hotbar-btn.is-empty { color: #f3e6c880; background: #1d171299; border-style: dashed; box-shadow: none; }
+.hotbar-btn.is-disabled { opacity: .55; }
+/* 冷卻:整顆蓋上灰色,--cd (0~1turn) 是已經過的比例;遮罩從 12 點方向順時鐘挖空,轉過的部分露出原本的彩色 */
+.hotbar-btn::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+}
+.hotbar-btn.is-cooling::after {
+    opacity: 1;
+    background: #5a5a5ab8;
+    -webkit-backdrop-filter: grayscale(1);
+    backdrop-filter: grayscale(1);
+    -webkit-mask-image: conic-gradient(transparent 0turn var(--cd, 0turn), #000 var(--cd, 0turn) 1turn);
+    mask-image: conic-gradient(transparent 0turn var(--cd, 0turn), #000 var(--cd, 0turn) 1turn);
+}
+
+/* 冷卻中按下 (hotbar.js flashHotbarDenied):左右輕晃一下,表示沒有送出 */
+.hotbar-btn.is-denied { animation: hotbar-denied 260ms ease-out; }
+@keyframes hotbar-denied {
+    20%, 60% { transform: translateX(-3px); }
+    40%, 80% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hotbar-btn.is-denied { animation: none; }
+}
+
 /* 字體放大時按鈕文字不折行 */
 #sendButton { white-space: nowrap; }

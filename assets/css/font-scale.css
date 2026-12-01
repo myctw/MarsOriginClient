@@ -1,0 +1,259 @@
+/* 此檔由 tools/build_web.js (tools/lib/font_scale.js) 產生,請勿直接修改。
+   字體大小設定:各樣式表 font-size 規則的副本,絕對大小加上 --font-delta (game.js applyFontDelta 設定在 :root) */
+
+/* assets/css/game.css */
+#targetInfoBar { font-size: 1.1em; }
+#targetName, #targetHp, #targetTargetName, #targetTargetHp { font-size: calc(1em + 2px); }
+.target-arrow-icon { font-size: 1.1em; }
+.scroll-menu-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.scroll-menu-item { font-size: calc(15px + var(--font-delta, 0px)); }
+.scroll-menu-item.is-back { font-size: calc(14px + var(--font-delta, 0px)); }
+.scroll-menu-note { font-size: calc(14px + var(--font-delta, 0px)); }
+#settingsPanel h2 { font-size: calc(22px + var(--font-delta, 0px)); }
+#settingsPanel legend { font-size: calc(15px + var(--font-delta, 0px)); }
+.status-options label { font-size: calc(14px + var(--font-delta, 0px)); }
+.settings-credential-row { font-size: calc(14px + var(--font-delta, 0px)); }
+#savedAccountLabel { font-size: calc(16px + var(--font-delta, 0px)); }
+#settingsPanel .password-change-status { font-size: calc(13px + var(--font-delta, 0px)); }
+#settingsError { font-size: calc(13px + var(--font-delta, 0px)); }
+.dot-float { font-size: 1.1em; }
+.combat-name { font-size: 1.05em; }
+.combat-hp { font-size: .85em; }
+.combat-end { font-size: 1.4em; }
+.quick-btn { font-size: calc(14px + var(--font-delta, 0px)); }
+.hotbar-label.is-mid { font-size: calc(12px + var(--font-delta, 0px)); }
+.hotbar-label.is-long { font-size: calc(11px + var(--font-delta, 0px)); }
+.hotbar-key, .hotbar-count { font-size: calc(10px + var(--font-delta, 0px)); }
+
+/* assets/css/layout-mobile.css */
+@media (max-width: 768px) {
+    .numpad-btn { font-size: calc(1.4rem + var(--font-delta, 0px)); }
+    .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
+    @media (max-width: 480px) {
+        .status-options label { font-size: calc(12px + var(--font-delta, 0px)); }
+    }
+}
+
+/* assets/css/layout-web.css */
+@media (min-width: 769px) {
+    .right-panel-resizer::after { font-size: calc(12px + var(--font-delta, 0px)); }
+    .map-header { font-size: calc(1rem + var(--font-delta, 0px)); }
+    .map-direction-label { font-size: calc(14px + var(--font-delta, 0px)); }
+    .map-room-node text { font-size: calc(28px + var(--font-delta, 0px)); }
+    .map-room-node .map-vertical-indicators { font-size: calc(16px + var(--font-delta, 0px)); }
+}
+
+/* assets/css/theme-dark-fantasy.css */
+body.theme-dark-fantasy { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #output, body.theme-dark-fantasy #output-top { font-size: calc(16px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #targetInfoBar { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .status-hp, body.theme-dark-fantasy .status-mana, body.theme-dark-fantasy .status-move, body.theme-dark-fantasy .status-level, body.theme-dark-fantasy .status-gold, body.theme-dark-fantasy .status-combat-stat { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .status-effect { font-size: calc(13px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #inputBox, body.theme-dark-fantasy #themeColor { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .btn, body.theme-dark-fantasy .tab-btn, body.theme-dark-fantasy .numpad-btn { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #sendButton { font-size: calc(16px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #chatArea { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .tab-btn { font-size: calc(16px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .equipment-list, body.theme-dark-fantasy .inventory-list { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy .numpad-btn { font-size: calc(16px + var(--font-delta, 0px)); }
+@media (max-width: 768px) {
+    body.theme-dark-fantasy #output, body.theme-dark-fantasy #output-top { font-size: calc(15px + var(--font-delta, 0px)); }
+}
+
+/* assets/css/theme-classic.css */
+body.theme-classic .map-toolbar button, body.theme-classic #mapCollapse { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-classic .scroll-menu-title { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 0px)); }
+
+/* assets/css/casino.css */
+.slot-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }
+.slot-close { font-size: calc(24px + var(--font-delta, 0px)); }
+.slot-cell { font-size: calc(40px + var(--font-delta, 0px)); }
+.slot-banner { font-size: calc(16px + var(--font-delta, 0px)); }
+.slot-balance { font-size: calc(14px + var(--font-delta, 0px)); }
+.slot-paytable { font-size: calc(14px + var(--font-delta, 0px)); }
+.slot-paytable p { font-size: calc(13px + var(--font-delta, 0px)); }
+.slot-label { font-size: calc(14px + var(--font-delta, 0px)); }
+.slot-stake strong { font-size: calc(26px + var(--font-delta, 0px)); }
+.slot-floor { font-size: calc(13px + var(--font-delta, 0px)); }
+.slot-spin { font-size: calc(26px + var(--font-delta, 0px)); }
+.slot-spin small { font-size: calc(13px + var(--font-delta, 0px)); }
+.slot-auto { font-size: calc(15px + var(--font-delta, 0px)); }
+.slot-auto-state { font-size: calc(13px + var(--font-delta, 0px)); }
+@media (max-width: 600px) {
+    .slot-stake strong { font-size: calc(22px + var(--font-delta, 0px)); }
+    .slot-cell { font-size: calc(32px + var(--font-delta, 0px)); }
+    .slot-spin { font-size: calc(22px + var(--font-delta, 0px)); }
+}
+.casino-header h2 { font-size: calc(21px + var(--font-delta, 0px)); }
+.casino-dealer { font-size: calc(14px + var(--font-delta, 0px)); }
+.casino-close { font-size: calc(24px + var(--font-delta, 0px)); }
+.casino-banner { font-size: calc(16px + var(--font-delta, 0px)); }
+.casino-balance { font-size: calc(14px + var(--font-delta, 0px)); }
+.casino-paytable { font-size: calc(14px + var(--font-delta, 0px)); }
+.casino-paytable p { font-size: calc(13px + var(--font-delta, 0px)); }
+.casino-label { font-size: calc(14px + var(--font-delta, 0px)); }
+.casino-option span { font-size: calc(16px + var(--font-delta, 0px)); }
+.casino-number { font-size: calc(14px + var(--font-delta, 0px)); }
+.casino-number input { font-size: calc(18px + var(--font-delta, 0px)); }
+.casino-play { font-size: calc(24px + var(--font-delta, 0px)); }
+.casino-play small { font-size: calc(13px + var(--font-delta, 0px)); }
+.casino-auto { font-size: calc(15px + var(--font-delta, 0px)); }
+.casino-auto-state { font-size: calc(13px + var(--font-delta, 0px)); }
+.rl-wheel text { font-size: calc(10.5px + var(--font-delta, 0px)); }
+.rl-number { font-size: calc(30px + var(--font-delta, 0px)); }
+.rl-color { font-size: calc(15px + var(--font-delta, 0px)); }
+.gb-who { font-size: calc(15px + var(--font-delta, 0px)); }
+.gb-total { font-size: calc(26px + var(--font-delta, 0px)); }
+.gb-vs { font-size: calc(14px + var(--font-delta, 0px)); }
+.dw-cap { font-size: calc(15px + var(--font-delta, 0px)); }
+.dw-cell { font-size: calc(32px + var(--font-delta, 0px)); }
+.dw-rel-symbol { font-size: calc(34px + var(--font-delta, 0px)); }
+.dw-rel-text { font-size: calc(14px + var(--font-delta, 0px)); }
+.hd-who { font-size: calc(14px + var(--font-delta, 0px)); }
+.hd-rank { font-size: calc(20px + var(--font-delta, 0px)); }
+.hd-suit { font-size: calc(20px + var(--font-delta, 0px)); }
+.hd-card.is-back::after { font-size: calc(22px + var(--font-delta, 0px)); }
+.casino-decision .casino-play { font-size: calc(20px + var(--font-delta, 0px)); }
+.casino-fold { font-size: calc(20px + var(--font-delta, 0px)); }
+.casino-fold small { font-size: calc(12px + var(--font-delta, 0px)); }
+@media (max-width: 600px) {
+    .casino-play { font-size: calc(20px + var(--font-delta, 0px)); }
+    .hd-rank, .hd-suit { font-size: calc(17px + var(--font-delta, 0px)); }
+}
+
+/* assets/css/hero.css */
+.hero-attr-header h2 { font-size: calc(22px + var(--font-delta, 0px)); }
+.hero-attr-sub { font-size: calc(14px + var(--font-delta, 0px)); }
+.hero-attr-close { font-size: calc(24px + var(--font-delta, 0px)); }
+.hero-attr-points { font-size: calc(15px + var(--font-delta, 0px)); }
+.hero-attr-points strong { font-size: calc(34px + var(--font-delta, 0px)); }
+.hero-attr-label { font-size: calc(17px + var(--font-delta, 0px)); }
+.hero-attr-key { font-size: calc(13px + var(--font-delta, 0px)); }
+.hero-attr-value { font-size: calc(15px + var(--font-delta, 0px)); }
+.hero-attr-new { font-size: calc(17px + var(--font-delta, 0px)); }
+.hero-attr-add { font-size: calc(17px + var(--font-delta, 0px)); }
+.hero-attr-btn { font-size: calc(22px + var(--font-delta, 0px)); }
+.hero-attr-note { font-size: calc(14px + var(--font-delta, 0px)); }
+.hero-attr-banner { font-size: calc(14px + var(--font-delta, 0px)); }
+.hero-attr-reset, .hero-attr-confirm { font-size: calc(16px + var(--font-delta, 0px)); }
+
+/* assets/css/adventurerguild.css */
+.adventurerguild-header h2 { font-size: calc(22px + var(--font-delta, 0px)); }
+.adventurerguild-sub { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-close { font-size: calc(22px + var(--font-delta, 0px)); }
+.adventurerguild-column-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.adventurerguild-count { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-empty { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-item-main { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-item-sub { font-size: calc(12px + var(--font-delta, 0px)); }
+.adventurerguild-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-banner { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-cost { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-cost strong { font-size: calc(18px + var(--font-delta, 0px)); }
+.adventurerguild-gold { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-reset, .adventurerguild-confirm { font-size: calc(16px + var(--font-delta, 0px)); }
+.adventurerguild-goldbox-info { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-goldbox-info strong { font-size: calc(18px + var(--font-delta, 0px)); }
+.adventurerguild-goldbox-form input { font-size: calc(15px + var(--font-delta, 0px)); }
+.adventurerguild-mini { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-sub-state { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-sub-rule { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-sub-table { font-size: calc(14px + var(--font-delta, 0px)); }
+.adventurerguild-sub-table .adventurerguild-mini { font-size: calc(13px + var(--font-delta, 0px)); }
+.adventurerguild-bag-state { font-size: calc(14px + var(--font-delta, 0px)); }
+
+/* assets/css/bulletin.css */
+.bb-sign h2 { font-size: calc(24px + var(--font-delta, 0px)); }
+.bb-sign-sub { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-close { font-size: calc(24px + var(--font-delta, 0px)); }
+.bb-tab, .bb-btn, .bb-back, .bb-link { font-size: calc(15px + var(--font-delta, 0px)); }
+.bb-banner { font-size: calc(14px + var(--font-delta, 0px)); }
+.bb-note-id { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-note-title { font-size: calc(17px + var(--font-delta, 0px)); }
+.bb-note-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-note.is-draft::after { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-paper-title { font-size: calc(22px + var(--font-delta, 0px)); }
+.bb-paper-meta { font-size: calc(13px + var(--font-delta, 0px)); }
+.bb-paper-body { font-size: calc(16px + var(--font-delta, 0px)); }
+.bb-replies h4 { font-size: calc(15px + var(--font-delta, 0px)); }
+.bb-reply-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-compose-info { font-size: calc(13px + var(--font-delta, 0px)); }
+.bb-field { font-size: calc(14px + var(--font-delta, 0px)); }
+.bb-field input, .bb-field textarea { font-size: calc(16px + var(--font-delta, 0px)); }
+.bb-count { font-size: calc(12px + var(--font-delta, 0px)); }
+@media (max-width: 600px) {
+    .bb-sign h2 { font-size: calc(20px + var(--font-delta, 0px)); }
+}
+
+/* assets/css/gamepanels.css */
+.gp-header h2 { font-size: calc(22px + var(--font-delta, 0px)); }
+.gp-sub { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-close { font-size: calc(22px + var(--font-delta, 0px)); }
+.gp-banner { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-tab { font-size: calc(15px + var(--font-delta, 0px)); }
+.gp-count { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-column-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.gp-item-name { font-size: calc(15px + var(--font-delta, 0px)); }
+.gp-item-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-price { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-item-detail { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-btn { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-quest-title { font-size: calc(16px + var(--font-delta, 0px)); }
+.gp-badge { font-size: calc(11px + var(--font-delta, 0px)); }
+.gp-quest-content { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-progress { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-quest-hint { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-quest-head .gp-title-chip { font-size: calc(15px + var(--font-delta, 0px)); }
+#inventoryEquipList .gp-slot { font-size: calc(12px + var(--font-delta, 0px)); }
+#inventoryEquipList .gp-item-name { font-size: calc(14px + var(--font-delta, 0px)); }
+#inventoryEquipList .gp-item-head > .gp-btn { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-compact .gp-quest-title { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-compact .gp-quest-head .gp-title-chip { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-compact .gp-quest-content { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-head-right .gp-btn, .gp-header-actions .gp-btn.is-danger { font-size: calc(13px + var(--font-delta, 0px)); }
+.hb-editor-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.hb-editor-hint { font-size: calc(12px + var(--font-delta, 0px)); }
+.hb-chip { font-size: calc(13px + var(--font-delta, 0px)); }
+.hb-chip-key { font-size: calc(12px + var(--font-delta, 0px)); }
+.hb-chip-count { font-size: calc(12px + var(--font-delta, 0px)); }
+.hb-chip-clear { font-size: calc(17px + var(--font-delta, 0px)); }
+.hb-choice { font-size: calc(13px + var(--font-delta, 0px)); }
+.hb-choices-empty { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-btn.hb-slot-btn { font-size: calc(13px + var(--font-delta, 0px)); }
+#inventoryEquipList .gp-item.is-empty .gp-item-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+
+/* assets/css/areamap.css */
+.am-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }
+.am-btn { font-size: calc(22px + var(--font-delta, 0px)); }
+.am-btn-text { font-size: calc(15px + var(--font-delta, 0px)); }
+.am-hint { font-size: calc(13px + var(--font-delta, 0px)); }
+
+/* assets/css/auth.css */
+.auth-header h2 { font-size: calc(24px + var(--font-delta, 0px)); }
+.auth-step legend { font-size: calc(17px + var(--font-delta, 0px)); }
+.auth-field label, .auth-label { font-size: calc(15px + var(--font-delta, 0px)); }
+.auth-field input { font-size: calc(16px + var(--font-delta, 0px)); }
+.auth-hint { font-size: calc(13px + var(--font-delta, 0px)); }
+.auth-check { font-size: calc(15px + var(--font-delta, 0px)); }
+.auth-error { font-size: calc(14px + var(--font-delta, 0px)); }
+.auth-notice { font-size: calc(14px + var(--font-delta, 0px)); }
+.auth-primary, .auth-secondary { font-size: calc(16px + var(--font-delta, 0px)); }
+.auth-link { font-size: calc(14px + var(--font-delta, 0px)); }
+.auth-steps li { font-size: calc(13px + var(--font-delta, 0px)); }
+.auth-choice span { font-size: calc(16px + var(--font-delta, 0px)); }
+.auth-class strong { font-size: calc(17px + var(--font-delta, 0px)); }
+.auth-class span { font-size: calc(13px + var(--font-delta, 0px)); }
+.auth-points { font-size: calc(15px + var(--font-delta, 0px)); }
+.auth-points strong { font-size: calc(32px + var(--font-delta, 0px)); }
+.auth-attr-label { font-size: calc(17px + var(--font-delta, 0px)); }
+.auth-attr-key { font-size: calc(13px + var(--font-delta, 0px)); }
+.auth-attr-value { font-size: calc(18px + var(--font-delta, 0px)); }
+.auth-attr-add { font-size: calc(16px + var(--font-delta, 0px)); }
+.auth-attr-btn { font-size: calc(22px + var(--font-delta, 0px)); }
+.auth-summary { font-size: calc(15px + var(--font-delta, 0px)); }
+@media (max-width: 520px) {
+    .auth-header h2 { font-size: calc(22px + var(--font-delta, 0px)); }
+}
+.auth-footer { font-size: calc(13px + var(--font-delta, 0px)); }

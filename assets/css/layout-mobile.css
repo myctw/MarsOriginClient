@@ -6,6 +6,29 @@
 #output-container { margin-right: 0; }
 .right-panel, .right-panel-resizer { display: none; }
 
+/* 技能 / 藥水快捷鍵 (game.css):固定在底部區塊 left-panel 下方的 #hotbarSlot (hotbar.js placeHotbar),不浮動、不能拖曳。
+   技能 1~5 與藥水 6、7 排成一列置中;按鈕縮到 40px,360px 寬也放得下,字體放大放不下時換行 */
+.hotbar-slot { order: 1; flex: 0 0 auto; display: flex; justify-content: center; width: 100%; padding: 2px 0; }
+.hotbar-slot[hidden] { display: none; }
+.hotbar.is-docked {
+    position: static;
+    z-index: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    transform: none;
+    pointer-events: auto;
+    cursor: default;
+}
+.hotbar.is-docked .hotbar-group { gap: 6px; }
+.hotbar.is-docked .hotbar-btn {
+    width: calc(40px + 2 * var(--font-delta, 0px));
+    height: calc(40px + 2 * var(--font-delta, 0px));
+    box-shadow: none;
+}
+
 /* ===== 九宮格方向按鈕 (game.css 預設 display: none,只在手機顯示) ===== */
 .mobile-numpad {
     display: block;
@@ -38,11 +61,48 @@
 }
 .mobile-numpad .numpad-btn { touch-action: none; }
 .mobile-numpad.is-dragging { opacity: 1; cursor: grabbing; filter: drop-shadow(0 6px 12px #000c); }
+/* 九宮格左下的鎖頭 (畫面自動置底,layout-mobile.js):鎖住 = 自動置底;打開時亮起金色,提醒畫面不會自動捲動 */
+.numpad-lock { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.numpad-lock svg { width: 24px; height: 24px; }
+.numpad-lock.is-locked .lock-icon-open,
+.numpad-lock:not(.is-locked) .lock-icon-locked { display: none; }
+.mobile-numpad .numpad-lock:not(.is-locked) { color: #ffd27a; }
+
+/* 畫面中央的提示 (切換鎖頭時顯示「畫面自動置底」/「取消畫面自動置底」):淡入、停留、往上淡出 */
+.center-toast {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    z-index: 1300;
+    padding: 10px 20px;
+    border: 1px solid #c8a96ab3;
+    border-radius: 10px;
+    background: #1d1712eb;
+    color: #f3e6c8;
+    box-shadow: 0 4px 16px #000c;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: center-toast 1.4s ease-out forwards;
+}
+@keyframes center-toast {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; transform: translate(-50%, -50%); }
+    100% { opacity: 0; transform: translate(-50%, -80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .center-toast { animation: center-toast-fade 1.4s linear forwards; }
+    @keyframes center-toast-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+}
 
 /* ===== 版面 ===== */
 .split-view #output-top { max-height: 0; opacity: 0; border-bottom: 1px solid transparent; }
 body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-width: 0; }
-.quick-bar { display: flex; }
+/* iOS Safari:快捷列放到獨立的合成圖層,底下輸出區捲動 / 重繪時才不會跟著些微抖動 */
+.quick-bar { display: flex; transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .bottom-container { flex-direction: column; }
 .left-panel { order: 1; flex: 0 0 auto; width: 100%; }
 #chatArea {
@@ -53,11 +113,18 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
     border-top: 1px solid #333;
 }
 #targetInfoBar { display: none !important; }
+/* 生命 / 法力 / 體力:只勾選一項時顯示圖示與「生命：」;勾選兩項以上 (game.js 加上 is-compact-resources) 只留圖示與資源條 */
+.status-label { display: inline !important; }
+#statusBar.is-compact-resources .status-label-text { display: none; }
 
 @media (max-width: 576px) {
-    #statusBar { flex-wrap: nowrap !important; overflow-x: auto; }
-    .status-hp, .status-mana, .status-move { min-width: 0; flex: 1 1 0; }
-    .status-label { display: none !important; }
+    /* 勾選的項目多時換行 (與網頁版相同)。原本強制單行 (nowrap) 且生命 / 法力 / 體力可以縮到 0 寬:
+       Chrome 會變成橫向捲動,iOS Safari 則把項目壓得比內容還窄,文字疊在一起 */
+    #statusBar { gap: 2px 12px !important; }
+    /* 生命 / 法力 / 體力平分第一行;寬度不會小於內容,放不下時換到下一行 */
+    .status-hp, .status-mana, .status-move { flex: 1 1 28%; min-width: max-content; }
+    /* 狀態效果、戰鬥數值群組裡的項目也可以換行,不會撐出畫面 */
+    .status-effects, .status-combat { flex-wrap: wrap; gap: 2px 12px !important; }
 }
 @media (max-width: 480px) {
     #settingsPanel { width: calc(100vw - 16px); padding-right: 14px; padding-left: 14px; }

@@ -76,9 +76,13 @@ gpOnClose.train = () => gpSend('train', { action: 'close' });
 // ============================================================
 // 技能 (spell + spell help)
 // ============================================================
-// 每個技能兩行:名稱 + 消耗 / 冷卻 / 目標 / 熟練,下一行說明
-function renderSpellPanel(data) {
-    const spells = data.spells || [];
+// 每個技能兩行:名稱 + 消耗 / 冷卻 / 目標 / 熟練 + 靠右的快捷鍵 1~5 (hotbar.js),下一行說明
+// 上方是快捷鍵設定 (hotbar.js renderHotbarEditor);快捷鍵資料更新時 hotbar.js 不帶參數重畫 (沿用上次的技能資料)
+let spellPanelData = null;
+function renderSpellPanel(data = spellPanelData) {
+    spellPanelData = data;
+    renderHotbarEditor();
+    const spells = data?.spells || [];
     $('spellList').replaceChildren(...spells.map(spell => {
         const facts = [];
         if (spell.cost) facts.push(`消耗${spell.cost.resource} ${spell.cost.value}`);
@@ -89,6 +93,7 @@ function renderSpellPanel(data) {
             title: `${spell.cnName}(${spell.name})`,
             badges: [spell.passive ? ['被動', 'is-passive'] : null],
             meta: facts.join(' · '),
+            headRight: [spell.passive ? null : hotbarAssignButtons(spell.id)],
             lines: [[spell.description]]
         });
     }));
@@ -123,7 +128,7 @@ function renderTitlePanel() {
     const list = titleState.tab === 'owned' ? d.owned : d.all;
     $('titleList').replaceChildren(...list.map(title => cpCard({
         title: cpTitleChip(title.name, title.color),
-        badges: [title.active ? ['佩戴中', 'is-done'] : null, titleState.tab === 'all' && title.owned ? ['已擁有', 'is-done'] : null],
+        badges: [title.active ? ['佩戴中', 'is-done'] : null, titleState.tab === 'all' && title.owned ? ['已擁有', 'is-done'] : null, title.discontinued ? ['絕版', 'is-discontinued'] : null],
         headRight: [titleState.tab === 'owned' && title.action ? gpCommandButton(title.action, 'is-primary') : null],
         lines: [[`效果：${title.stats}`], titleState.tab === 'all' ? [`取得方式：${title.description}`, 'gp-quest-hint'] : null],
         className: title.active ? 'is-active' : ''
@@ -150,7 +155,8 @@ gpOnClose.title = () => gpSend('title', { action: 'close' });
 // ============================================================
 // 線上名單
 // ============================================================
-const whoState = { expanded: '' };
+// tab:'online' 線上名單 (預設)、'room' 房間名單 (同房間的玩家,含自己)
+const whoState = { expanded: '', tab: 'online', data: null };
 
 // 密語:把 whisper <名字> 放進輸入框,讓玩家接著打內容 (關閉名單,游標移到最後)
 function cpFillInput(text) {
@@ -160,10 +166,14 @@ function cpFillInput(text) {
     inputBox.setSelectionRange(text.length, text.length);
 }
 
+// 一列:名字與位置,最右邊是「密語」(像行囊的「使用」「穿戴」);同一個房間的玩家點名字展開「查看」「邀請組隊」
 function whoRow(player) {
     const item = gpEl('li', `gp-item gp-who-row${player.self ? ' is-self' : ''}`);
-    const head = gpEl('button', 'gp-item-main gp-who-main');
-    head.type = 'button';
+    const line = gpEl('div', 'gp-item-head gp-who-line');
+    const more = player.actions ? [player.actions.look, player.actions.invite, player.actions.kick].filter(Boolean) : [];
+    // 沒有可展開的操作 (自己、不在同一個房間) 時名字不是按鈕
+    const head = gpEl(more.length ? 'button' : 'div', 'gp-item-main gp-who-main');
+    if (more.length) head.type = 'button';
     const name = gpEl('span', 'gp-item-name');
     if (player.title) name.append(cpTitleChip(player.title.name, player.title.color), ' ');
     name.append(`${player.cnName}(${player.name})`);
@@ -172,16 +182,18 @@ function whoRow(player) {
     if (player.hero) name.append(gpEl('span', 'gp-badge is-hero', '英雄'));
     const meta = gpEl('span', 'gp-item-meta', `Lv${player.level} ${player.className} · ${player.area} - ${player.room}${player.sameRoom && !player.self ? '（同一個房間）' : ''}`);
     head.append(name, meta);
-    item.append(head);
-    if (!player.actions) {
-        head.disabled = true;
-        return item;
+    line.append(head);
+    item.append(line);
+    if (player.actions?.whisper) {
+        const whisper = gpEl('button', 'gp-btn is-primary', player.actions.whisper.label);
+        whisper.type = 'button';
+        whisper.addEventListener('click', () => cpFillInput(player.actions.whisper.fill));
+        line.append(whisper);
     }
+    if (!more.length) return item;
     const actions = gpEl('div', 'gp-actions gp-who-actions');
-    const whisper = gpEl('button', 'gp-btn is-primary', player.actions.whisper.label);
-    whisper.type = 'button';
-    whisper.addEventListener('click', () => cpFillInput(player.actions.whisper.fill));
-    actions.append(whisper, gpCommandButton(player.actions.look), gpCommandButton(player.actions.invite));
+    // 移出隊伍要再按一次確認 (confirm),用紅色按鈕
+    actions.append(...more.map(action => gpCommandButton(action, action.confirm ? 'is-danger' : '')));
     actions.hidden = whoState.expanded !== player.name;
     head.setAttribute('aria-expanded', String(!actions.hidden));
     head.addEventListener('click', () => {
@@ -196,15 +208,36 @@ function whoRow(player) {
     return item;
 }
 
+function renderWhoPanel() {
+    const data = whoState.data || { players: [], total: 0, heroes: 0 };
+    const players = data.players || [];
+    const roomPlayers = players.filter(player => player.sameRoom);
+    gpSetTab(GP_PANELS.who, whoState.tab);
+    $('whoCountOnline').textContent = `(${players.length})`;
+    $('whoCountRoom').textContent = `(${roomPlayers.length})`;
+    const list = whoState.tab === 'room' ? roomPlayers : players;
+    $('whoPanelSub').textContent = whoState.tab === 'room'
+        ? `這個房間有 ${roomPlayers.length} 位玩家 · 點名字可以查看、邀請組隊`
+        : `線上 ${data.total} 位玩家，其中 ${data.heroes} 位是英雄 · 同一個房間的玩家點名字可以查看、邀請組隊`;
+    $('whoList').replaceChildren(...list.map(whoRow));
+    $('whoEmpty').hidden = list.length > 0;
+    $('whoEmpty').textContent = whoState.data ? '目前沒有玩家' : '讀取中…';
+}
+
 function updateWhoPanel(data) {
     if (data.action === 'update' && GP_PANELS.who.hidden) return;
-    if (data.action === 'open') whoState.expanded = '';
-    $('whoPanelSub').textContent = `線上 ${data.total} 位玩家，其中 ${data.heroes} 位是英雄 · 點名字可以密語、查看、邀請組隊`;
-    $('whoList').replaceChildren(...(data.players || []).map(whoRow));
-    $('whoEmpty').hidden = (data.players || []).length > 0;
+    // 打開時回到預設的線上名單;重新整理保留目前的分頁
+    if (data.action === 'open') {
+        whoState.expanded = '';
+        whoState.tab = 'online';
+    }
+    whoState.data = data;
+    renderWhoPanel();
     $('whoRefresh').disabled = false;
     if (data.action === 'open') gpOpenPanel('who');
 }
+
+gpOnClose.who = () => gpSend('who', { action: 'close' });
 
 function openWhoPanel() {
     cpRequest('who', 'open');
@@ -216,6 +249,11 @@ function openWhoPanel() {
 GP_PANELS.title.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => {
     titleState.tab = tab.dataset.tab;
     renderTitlePanel();
+}));
+GP_PANELS.who.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => {
+    whoState.tab = tab.dataset.tab;
+    whoState.expanded = '';
+    renderWhoPanel();
 }));
 $('whoRefresh').addEventListener('click', () => {
     if (cpRequest('who', 'refresh')) $('whoRefresh').disabled = true;

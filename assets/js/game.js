@@ -48,7 +48,14 @@ const isMobileLayout = () => window.matchMedia(MOBILE_QUERY).matches;
 // 回傳給 server 的顯示模式,依視窗寬度判斷 (與 mobile layout 斷點一致)
 const getClientView = () => isMobileLayout() ? 'mobile' : 'web';
 const isOpen = () => ws && ws.readyState === WebSocket.OPEN;
-const scrollOutputToBottom = () => { outputDiv.scrollTop = outputDiv.scrollHeight; };
+// 輸出區自動置底:手機九宮格的鎖頭 (layout-mobile.js setOutputAutoScroll) 打開時不自動捲動;網頁版一律自動置底
+let outputAutoScroll = true;
+const shouldAutoScrollOutput = () => outputAutoScroll || !isMobileLayout();
+// 已經在最底就不寫 scrollTop:每 100ms 的定期置底不必每次都觸發捲動 (iOS Safari 會因此重繪浮在上面的快捷列)
+const scrollOutputToBottom = () => {
+    if (!shouldAutoScrollOutput()) return;
+    if (outputDiv.scrollTop < outputDiv.scrollHeight - outputDiv.clientHeight - 1) outputDiv.scrollTop = outputDiv.scrollHeight;
+};
 
 // 讓元素可用滑鼠點擊或 Enter / 空白鍵觸發
 function makeActivatable(element, label, action) {
@@ -270,14 +277,19 @@ const rightPanelResizer = $('rightPanelResizer');
 function setChatAreaHeight() {
     reserveSelfNameWidth(); // 主題 / 寬度改變會影響字型大小
     const mobile = isMobileLayout();
+    // 手機版的技能 / 藥水快捷鍵固定在 left-panel 下方 (hotbar.js):先放好位置再量高度
+    if (typeof placeHotbar === 'function') placeHotbar();
     const leftContentHeight = $('inputArea').offsetHeight + $('statusBar').offsetHeight + $('targetInfoBar').offsetHeight;
     // mobile: chatArea 固定為視窗高度的 20%
     const chatHeight = mobile ? Math.round(window.innerHeight * 0.2) : leftContentHeight;
     const leftPanelHeight = Math.max(leftContentHeight, leftPanel.scrollHeight);
     const styles = getComputedStyle(bottomContainer);
     const verticalPadding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const rowGap = parseFloat(styles.rowGap) || 0;
+    const hotbarSlot = $('hotbarSlot');
+    const hotbarHeight = mobile && hotbarSlot && !hotbarSlot.hidden ? hotbarSlot.offsetHeight + rowGap : 0;
     const bottomHeight = mobile
-        ? leftPanelHeight + chatHeight + parseFloat(styles.rowGap) + verticalPadding
+        ? leftPanelHeight + hotbarHeight + chatHeight + rowGap + verticalPadding
         : Math.max(leftPanelHeight, chatHeight) + verticalPadding;
 
     chatArea.style.height = `${chatHeight}px`;
@@ -294,6 +306,8 @@ function setChatAreaHeight() {
     // 方向鍵在 layout-mobile.js:第一次排版時那個檔案可能還沒載入
     if (typeof layoutNumpad === 'function') layoutNumpad();
     layoutQuickBar();
+    // 快捷鍵在 hotbar.js:同樣可能還沒載入
+    if (typeof layoutHotbar === 'function') layoutHotbar();
     positionActionMenu();
     // 戰鬥極簡模式的畫面跟著 chatArea 的位置與大小 (relayout 都在 requestAnimationFrame 裡,此時已初始化)
     layoutCombatMini();
@@ -471,6 +485,8 @@ function setQuickBarVisible(visible) {
     quickBar.hidden = !visible;
     if (!visible && isQuickBarMenuOwner(actionMenuOwner)) hideActionMenu();
     if (visible) layoutQuickBar();
+    // 技能 / 藥水快捷鍵 (hotbar.js) 跟著快捷列顯示,純文字模式除外
+    if (typeof refreshHotbarVisible === 'function') refreshHotbarVisible();
 }
 
 // ===== 設定 =====
@@ -483,6 +499,7 @@ const STATUS_OPTIONS = [
 ];
 const STATUS_KEYS = STATUS_OPTIONS.map(([key]) => key);
 const EFFECT_KEYS = ['poison', 'burn', 'bleed'];
+const RESOURCE_KEYS = ['hp', 'mana', 'move'];
 const COMBAT_KEYS = ['armor', 'damroll', 'hitroll', 'str', 'int', 'dex', 'wis', 'con'];
 // 主題 → 輸出區文字顏色 (null:由主題 CSS 決定)。奇幻2 (diablo)、古典 (classic) 都疊加在奇幻1 (dark-fantasy) 的版面上;
 // 古典的輸出區沿用舊「綠」主題的綠字。舊版存的 green / white 主題已移除,讀到時改用預設的奇幻1
@@ -540,14 +557,16 @@ function applyTheme(themeKey) {
 }
 
 // ===== 字體大小 =====
-// 整個頁面的文字在原本的大小上加 N px (0 ~ FONT_DELTA_MAX)。做法:把所有樣式表裡設定 font-size 的規則
-// 依原本順序複製到最後面的 <style> (選擇器、@media 條件、!important 都保留,所以覆寫關係與原本相同),
-// 絕對大小 (px、rem、vw、var()…) 改成 calc(原值 + var(--font-delta));em、%、inherit 這類相對值照抄 (跟著父層放大,不重複加)。
-// Bootstrap / Font Awesome 由 CDN 載入,有 crossorigin 屬性,規則讀得到,一併處理;讀不到規則的樣式表 (例如 Google 字型) 略過。
-// 拖拉時只改 :root 的 --font-delta,不用重建規則
+// 整個頁面的文字在原本的大小上加 N px (0 ~ FONT_DELTA_MAX),拖拉時只改 :root 的 --font-delta。
+// 本機樣式表 (assets/css) 的 font-size 規則副本由 npm run build:web 產生在 assets/css/font-scale.css (最後載入):
+//   原本在這裡執行時讀規則 (sheet.cssRules) 複製,但用 file:// 開 index.html 時本機樣式表的規則讀不到,整個設定沒有作用。
+// CDN 的 Bootstrap / Font Awesome 有 crossorigin 屬性,規則讀得到,仍在這裡複製:同樣把 font-size 規則依原本順序複製到
+// font-scale.css 前面的 <style> (選擇器、@media 條件、!important 都保留),本機樣式表的副本在它後面,覆寫關係與原本相同。
+// 絕對大小 (px、rem、vw、var()…) 改成 calc(原值 + var(--font-delta));em、%、inherit 這類相對值照抄 (跟著父層放大,不重複加)
 const FONT_DELTA_MAX = 8;
 const fontSizeRange = $('fontSizeRange');
 let fontScaleStyle = null;
+const isLocalStylesheet = sheet => /(^|\/)assets\/css\//.test(sheet.ownerNode?.getAttribute?.('href') || '');
 
 // 加上 delta 的值:絕對長度 (px、rem、vw、calc、var() 等);跟著父層縮放的 (em、%、ex、ch) 與關鍵字 (inherit、smaller…) 照抄
 function fontScaleValue(value) {
@@ -566,17 +585,20 @@ function collectFontRules(rules, out) {
         } else if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule) {
             const inner = [];
             collectFontRules(rule.cssRules, inner);
-            if (inner.length) out.push(`@${rule instanceof CSSMediaRule ? 'media' : 'supports'} ${rule.conditionText} {\n${inner.join('\n')}\n}`);
+            // @media 用 media.mediaText:舊版 Safari 的 CSSMediaRule 沒有 conditionText,會變成「@media undefined」整段失效
+            const condition = rule instanceof CSSMediaRule ? `media ${rule.media.mediaText}` : `supports ${rule.conditionText}`;
+            if (inner.length) out.push(`@${condition} {\n${inner.join('\n')}\n}`);
         }
     }
 }
 
+// CDN 樣式表 (本機樣式表已在 font-scale.css) 的副本,放在 font-scale.css 前面
 function buildFontScaleStyle() {
     const out = [];
     for (const sheet of document.styleSheets) {
-        if (sheet.ownerNode === fontScaleStyle) continue;
+        if (sheet.ownerNode === fontScaleStyle || isLocalStylesheet(sheet)) continue;
         let rules;
-        try { rules = sheet.cssRules; } catch { continue; } // 跨來源樣式表
+        try { rules = sheet.cssRules; } catch { continue; } // 讀不到規則的跨來源樣式表 (例如 Google 字型)
         const inner = [];
         collectFontRules(rules, inner);
         if (!inner.length) continue;
@@ -586,7 +608,9 @@ function buildFontScaleStyle() {
     fontScaleStyle = document.createElement('style');
     fontScaleStyle.id = 'fontScaleStyle';
     fontScaleStyle.textContent = out.join('\n');
-    document.head.appendChild(fontScaleStyle);
+    const localCopies = document.querySelector('link[href*="assets/css/font-scale.css"]');
+    if (localCopies) localCopies.before(fontScaleStyle);
+    else document.head.appendChild(fontScaleStyle);
 }
 
 function applyFontDelta(delta) {
@@ -611,6 +635,8 @@ function applyStatusSettings() {
     });
     document.querySelector('.status-effects').hidden = !EFFECT_KEYS.some(key => status[key]);
     document.querySelector('.status-combat').hidden = !COMBAT_KEYS.some(key => status[key]);
+    // 生命 / 法力 / 體力勾選兩項以上:手機版只留圖示與資源條,不顯示「生命：」這類文字 (layout-mobile.css)
+    $('statusBar').classList.toggle('is-compact-resources', RESOURCE_KEYS.filter(key => status[key]).length >= 2);
     relayout();
 }
 
@@ -1413,7 +1439,10 @@ const EMPTY_STATUS = {
     status: {}, target: {}, combat: {}, attributes: {}
 };
 
+// 是否在戰鬥中 (status.fighting):快捷鍵 (hotbar.js) 的鍵盤 1~7 只在戰鬥中有效
+let playerInCombat = false;
 function updateStatus(data) {
+    playerInCombat = data.fighting === true;
     syncCombatMini(data);
     EFFECT_KEYS.forEach(key => {
         document.querySelector(`.status-effect.${key}`).classList.toggle('active', !!data.status?.[key]);
@@ -1489,7 +1518,7 @@ function renderConfigToggles(options) {
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who']);
+    'train', 'spell', 'title', 'who', 'hotbar']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1507,6 +1536,7 @@ function closeAllUiPanels() {
 function setTextMode(enabled) {
     if (enabled && !isTextMode) closeAllUiPanels();
     isTextMode = enabled;
+    if (typeof refreshHotbarVisible === 'function') refreshHotbarVisible();
 }
 
 function updateProfile(p) {
@@ -1634,8 +1664,19 @@ redeemCodeInput.addEventListener('keydown', event => {
 // ===== 連線 =====
 function appendOutput(html) {
     outputDiv.insertAdjacentHTML('beforeend', html);
-    while (outputDiv.childNodes.length > MAX_OUTPUT_LINES) outputDiv.firstChild.remove();
+    trimOutput();
     scrollOutputToBottom();
+}
+
+// 只保留最後 MAX_OUTPUT_LINES 行。不自動置底時 (手機鎖頭打開,玩家在看舊訊息):移掉最上面的舊訊息後把捲動位置補回,
+// 正在看的內容不會往上跳 (Safari 沒有 scroll anchoring;瀏覽器已自動補過時 scrollTop 會變,就不再補)
+function trimOutput() {
+    if (outputDiv.childNodes.length <= MAX_OUTPUT_LINES) return;
+    const keepView = !shouldAutoScrollOutput();
+    const top = outputDiv.scrollTop;
+    const height = outputDiv.scrollHeight;
+    while (outputDiv.childNodes.length > MAX_OUTPUT_LINES) outputDiv.firstChild.remove();
+    if (keepView && outputDiv.scrollTop === top) outputDiv.scrollTop = Math.max(0, top - (height - outputDiv.scrollHeight));
 }
 
 // server 通知目前是否在輸入密碼 (登入 / 建立角色)
@@ -1679,6 +1720,8 @@ const MESSAGE_HANDLERS = {
     spell: data => updateSpellPanel(data),
     title: data => updateTitlePanel(data),
     who: data => updateWhoPanel(data),
+    // 技能 / 藥水快捷鍵在 hotbar.js
+    hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)
     auth: data => updateAuth(data),
     // 城鎮地圖 (查看 / 使用地圖物品) 在 areamap.js
@@ -1708,7 +1751,6 @@ function connect() {
         // 原本指向不存在的 logo.jpg (404);改用與登入畫面、分享預覽相同的 og-image.jpg,相對路徑本機也看得到
         appendOutput('<p><img class="welcome-banner" src="./assets/images/og-image.jpg" width="1200" height="630" alt="瑪爾斯群英傳：起源 Mars: Origin"></p>');
         resetInactivityTimer();
-        console.log(`[WS ${new Date().toISOString()}] OPEN url=${SERVER_URL}`);
     };
 
     socket.onmessage = async event => {
@@ -1864,7 +1906,8 @@ function restoreInputFocus() {
         if (!(target instanceof Element)) return;
         // 沒有 data-cmd 的 (例如多個物件時的 [互動] 按鈕,只負責開選單) 不算指令連結,避免手機彈出鍵盤蓋住選單
         const isCommandLink = !!target.closest('.item-link:not([data-cmd=""])');
-        const isSend = !!target.closest('#sendButton, .mobile-numpad');
+        // 鎖頭 (畫面自動置底) 不送指令,不必聚焦輸入框
+        const isSend = !!target.closest('#sendButton, .mobile-numpad') && !target.closest('#scrollLockBtn');
         // 舊版 iOS Safari 的 click 沒有 pointerType:改用裝置特性判斷 (只能觸控的裝置視為觸控點擊)
         const isTouch = event.pointerType ? event.pointerType === 'touch' : TOUCH_ONLY_QUERY.matches;
         if (isTouch && !isCommandLink && !isSend) return;

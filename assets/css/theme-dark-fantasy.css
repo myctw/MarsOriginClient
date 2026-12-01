@@ -284,7 +284,7 @@ body.theme-dark-fantasy .numpad-btn {
     font-size: 16px;
 }
 body.theme-dark-fantasy #fleeBtn { color: #f0d7d0; border-color: var(--df-danger); }
-body.theme-dark-fantasy #invbtn { color: var(--df-gold-highlight); }
+body.theme-dark-fantasy #scrollLockBtn { color: var(--df-gold-highlight); }
 body.theme-dark-fantasy ::selection { color: var(--df-bg); background: var(--df-gold); }
 body.theme-dark-fantasy ::-webkit-scrollbar { width: 10px; height: 10px; }
 body.theme-dark-fantasy ::-webkit-scrollbar-track { background: var(--df-bg); }
@@ -303,7 +303,6 @@ body.theme-dark-fantasy .right-panel-resizer::after { border-color: var(--df-gol
     body.theme-dark-fantasy .bottom-container { gap: 6px; padding: 0 0 8px; }
     body.theme-dark-fantasy #statusBar { gap: 7px 10px !important; padding: 8px; flex-wrap: wrap !important; }
     body.theme-dark-fantasy .status-effects { display: flex !important; flex-wrap: wrap; gap: 4px !important; }
-    body.theme-dark-fantasy .status-label { display: inline !important; }
     body.theme-dark-fantasy #inputArea { flex-wrap: wrap; }
     body.theme-dark-fantasy #inputBox { flex: 1 1 45%; }
 }
