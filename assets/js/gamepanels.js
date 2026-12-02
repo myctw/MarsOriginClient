@@ -1,7 +1,7 @@
 // 遊戲面板:行囊 (背包 / 裝備)、商店 / 維修、任務日誌。由 index.html 在 game.js 之後載入
 // 使用 game.js 的 $、ws、isOpen、getClientView、resetInactivityTimer、sendMessage、inputBox
 // 面板上的操作按鈕送出的就是原本的文字指令 (sendMessage 會回顯,玩家看得到指令怎麼打);
-// 商店 / 維修與任務日誌的資料另外用結構化訊息向伺服器要 ({ shop } / { quest },見 src/service/shopUi.js、questUi.js)
+// 商店 / 維修與任務日誌的資料另外用結構化訊息向伺服器要 ({ shop } / { quest },見 src/service/ui/shopUi.js、questUi.js)
 // 三個面板同時只開一個 (手機畫面放不下兩個)
 // 伺服器的文字 (物品名稱、任務內容) 一律以 textContent 顯示
 
@@ -449,17 +449,20 @@ gpOnClose.quest = () => gpSend('quest', { action: 'close' });
 // ============================================================
 // 事件
 // ============================================================
-// 快捷列的「物品」「任務」「技能」「稱號」「名單」(後三個的面板在 charpanels.js,點擊時才查找);
+// 快捷列的「狀態」「物品」「任務」「技能」「稱號」「名單」「貨幣」(狀態與後四個的面板在 charpanels.js,點擊時才查找);
+// 「狀態」只有手機版打開角色狀態畫面,網頁版照舊送出 score 指令 (會回顯);
 // 裝備在「物品」打開的行囊裡切換分頁
-// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help
-const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'] };
+// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,貨幣送 exchange
+const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], currency: ['exchange'] };
 const QUICK_PANEL_OPEN = {
     inventory: () => openInventoryPanel('bag'),
     equipment: () => openInventoryPanel('equip'),
     quest: () => openQuestPanel(),
     spell: () => openSpellPanel(),
     title: () => openTitlePanel(),
-    who: () => openWhoPanel()
+    who: () => openWhoPanel(),
+    currency: () => openCurrencyPanel(),
+    score: () => (isMobileLayout() ? openStatusPanel() : sendMessage('score'))
 };
 document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
     button.addEventListener('click', () => {

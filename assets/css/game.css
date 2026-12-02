@@ -563,15 +563,16 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .quick-bar.is-dragging { cursor: grabbing; pointer-events: auto; }
 .quick-bar.is-dragging .quick-btn { box-shadow: 0 8px 18px #000d; }
 .quick-row { display: flex; flex-direction: row; align-items: center; gap: 8px; }
-/* 展開的指令排成兩欄、每欄 3 個,由下往上:右欄 (開關正上方) 狀態 / 物品 / 任務,左欄 技能 / 稱號 / 名單
-   (排成一欄有 6 個,手機上會往上蓋到方向鍵);新增按鈕時要在這裡補位置 */
-.quick-items { display: grid; grid-template-rows: repeat(3, auto); justify-items: center; gap: 8px; }
-.quick-items > :nth-child(1) { grid-area: 3 / 2; }
-.quick-items > :nth-child(2) { grid-area: 2 / 2; }
-.quick-items > :nth-child(3) { grid-area: 1 / 2; }
-.quick-items > :nth-child(4) { grid-area: 3 / 1; }
-.quick-items > :nth-child(5) { grid-area: 2 / 1; }
-.quick-items > :nth-child(6) { grid-area: 1 / 1; }
+/* 展開的指令由下往上:右欄 (開關正上方) 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單 (與右欄的前三個同一列)
+   DOM 順序:貨幣排在最後 (第 7 個),位置由這裡指定;新增按鈕時要在這裡補位置 */
+.quick-items { display: grid; grid-template-rows: repeat(4, auto); justify-items: center; gap: 8px; }
+.quick-items > :nth-child(1) { grid-area: 4 / 2; }
+.quick-items > :nth-child(2) { grid-area: 3 / 2; }
+.quick-items > :nth-child(3) { grid-area: 2 / 2; }
+.quick-items > :nth-child(7) { grid-area: 1 / 2; }
+.quick-items > :nth-child(4) { grid-area: 4 / 1; }
+.quick-items > :nth-child(5) { grid-area: 3 / 1; }
+.quick-items > :nth-child(6) { grid-area: 2 / 1; }
 .quick-items[hidden] { display: none; }
 .quick-btn {
     position: static;

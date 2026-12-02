@@ -1,6 +1,6 @@
 // 留言板看板畫面 (board 指令 / 留言板 [互動])。由 index.html 在 game.js 之後載入
 // 使用 game.js 的 $、ws、isOpen、getClientView、resetInactivityTimer、inputBox
-// 伺服器送 { type: 'bulletin', action } (見 src/service/bulletinUi.js):
+// 伺服器送 { type: 'bulletin', action } (見 src/service/ui/bulletinUi.js):
 //   open / list { articles: [摘要], draft: 摘要+content | null, rules, canCreate: { ok, reason }, gold, message?, show?, article? }
 //   article { article: { id, author, title, created, updated, draft, content: [行], replies: [{ author, created, content }] } }
 //   error { message, close }、close

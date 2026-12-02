@@ -213,6 +213,13 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-compact .gp-quest-head .gp-title-chip { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-compact .gp-quest-content { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-head-right .gp-btn, .gp-header-actions .gp-btn.is-danger { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-status-card .gp-quest-title { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-stat dt { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-stat dd { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-stat-note { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-status-affects { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-currency-toggle { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-currency-details { font-size: calc(13px + var(--font-delta, 0px)); }
 .hb-editor-title { font-size: calc(15px + var(--font-delta, 0px)); }
 .hb-editor-hint { font-size: calc(12px + var(--font-delta, 0px)); }
 .hb-chip { font-size: calc(13px + var(--font-delta, 0px)); }

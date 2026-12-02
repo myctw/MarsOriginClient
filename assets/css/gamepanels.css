@@ -264,6 +264,49 @@ div.gp-who-main { cursor: default; }
 .gp-head-right .gp-btn, .gp-header-actions .gp-btn.is-danger { min-height: 30px; padding: 0 10px; font-size: 13px; }
 .gp-header-actions { align-items: center; }
 
+/* 角色狀態 (手機版快捷列「狀態」,charpanels.js renderStatusPanel):屬性格子、生命 / 法力 / 體力 / 經驗的進度條 */
+.gp-status-card .gp-quest-title { font-size: 14px; }
+.gp-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 2px 10px; margin: 4px 0 0; }
+.gp-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.gp-stat dt { color: var(--gp-ink-muted); font-size: 13px; white-space: nowrap; }
+.gp-stat dd { margin: 0; color: var(--gp-ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-stat-note { margin-left: 4px; color: var(--gp-ink-muted); font-size: 12px; font-weight: 400; }
+.gp-meter { margin-top: 4px; }
+.gp-meter-label { flex: none; width: 3.5em; color: var(--gp-ink-muted); }
+.gp-meter .gp-progress-bar { max-width: none; }
+.gp-meter-value { flex: none; min-width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.gp-meter.is-hp .gp-progress-bar > i { background: linear-gradient(90deg, #d0493b, #a1261b); }
+.gp-meter.is-mana .gp-progress-bar > i { background: linear-gradient(90deg, #5d8fcf, #35629e); }
+.gp-meter.is-move .gp-progress-bar > i { background: linear-gradient(90deg, #d79a3a, #a8661c); }
+.gp-status-affects { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+/* 成長與補給:金幣至少放得下百萬位數 (9,999,999),不和旁邊的格子重疊 */
+.gp-stat-grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.gp-stat dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 貨幣頁:點整列展開 / 收合取得方式的條列 */
+.gp-currency.is-expandable .gp-quest-head { cursor: pointer; }
+.gp-currency-toggle { color: var(--gp-ink-muted); font-size: 12px; text-decoration: underline; }
+.gp-currency-details { margin: 6px 0 0; padding-left: 18px; color: var(--gp-ink); font-size: 13px; line-height: 1.7; }
+.gp-currency-details[hidden] { display: none; }
+
+/* 貨幣兌換 (快捷列「貨幣」,charpanels.js):左側持有貨幣 (點選切換),右側商品;手機上下排列 */
+.cx-body { display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); gap: 14px; min-height: 0; margin-top: 12px; flex: 1 1 auto; }
+.cx-wallet, .cx-goods { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cx-pick { cursor: pointer; }
+.cx-pick:hover { border-color: var(--gp-brass); }
+.cx-pick:focus-visible { outline: 2px solid var(--gp-brass-hi); outline-offset: 2px; }
+.cx-goods { flex: 1 1 auto; }
+.cx-buy { flex: none; }
+/* 商品只顯示名稱 (不顯示等級、種類),列表矮一點;點名稱仍可展開說明 */
+#currencyGoods .gp-item-meta { display: none; }
+@media (max-width: 768px) {
+    .cx-body { grid-template-columns: 1fr; gap: 10px; }
+    /* 手機:貨幣只列名稱與數量,商品清單才有空間 */
+    .cx-wallet .gp-quest-hint { display: none; }
+    .cx-wallet .gp-list { max-height: none; }
+    .cx-buy-prefix { display: none; }
+    .cx-goods .gp-list { max-height: min(48dvh, 420px); }
+}
+
 /* 技能畫面上方的快捷鍵設定 (hotbar.js renderHotbarEditor) 與技能卡片右邊的 1~5 */
 .hb-editor { flex: none; margin: 0 0 10px; padding: 8px 10px 10px; background: var(--gp-surface); border: 1px solid var(--gp-brass-lo); border-radius: 8px; }
 .hb-editor-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; color: var(--gp-brass-hi); font-size: 15px; font-weight: 700; }

@@ -33,6 +33,54 @@ const IDLE_LOGOUT_MS = 300000;
 const RECONNECT_MS = 10000;
 const MOBILE_QUERY = '(max-width: 768px)';
 
+// 貨幣兌換清單 (快捷列「貨幣」的畫面,charpanels.js;文字指令 exchange)。分頁由上到下:賭幣、任務、活動
+//   tab       分頁代碼,也是文字指令的參數 (exchange chip 2)
+//   currency  constant.js PLAYER.CURRENCIES 的 key;price 是扣多少該貨幣;id 是物品編號
+// 伺服器 (src/service/currencyExchange.js) 開服時讀這一段當作正式的價格表,玩家送來的價格一律不採用,
+// 所以 begin / end 兩行標記之間只能寫嚴格的 JSON (key 加雙引號、不能有註解與結尾逗號);改完要重開伺服器
+// @currency-exchange-begin
+const CURRENCY_EXCHANGE = [
+    {
+        "tab": "chip", "label": "賭幣", "currency": "CASINO_CHIP",
+        "items": [
+            { "id": 9603, "price": 30000 },
+            { "id": 9604, "price": 10000 },
+            { "id": 9605, "price": 10000 },
+            { "id": 9858, "price": 200000 },
+            { "id": 9606, "price": 300000 },
+            { "id": 9853, "price": 750000 },
+            { "id": 9871, "price": 750000 }
+        ]
+    },
+    {
+        "tab": "quest", "label": "任務", "currency": "QUEST_POINT",
+        "items": [
+            { "id": 9882, "price": 2 },
+            { "id": 9875, "price": 3 },
+            { "id": 9876, "price": 4 },
+            { "id": 9877, "price": 6 },
+            { "id": 9887, "price": 10 },
+            { "id": 9891, "price": 12 },
+            { "id": 9892, "price": 12 },
+            { "id": 9881, "price": 150 }
+        ]
+    },
+    {
+        "tab": "activity", "label": "活動", "currency": "ACTIVITY_POINT",
+        "items": [
+            { "id": 9882, "price": 2 },
+            { "id": 9875, "price": 4 },
+            { "id": 9876, "price": 5 },
+            { "id": 9877, "price": 7 },
+            { "id": 9887, "price": 12 },
+            { "id": 9893, "price": 14 },
+            { "id": 9894, "price": 14 },
+            { "id": 9881, "price": 180 }
+        ]
+    }
+];
+// @currency-exchange-end
+
 let ws;
 let inputMode = null;
 let isPasswordInput = false;
@@ -1347,6 +1395,16 @@ interactButton.addEventListener('click', () => {
     else openInteractListMenu();
 });
 
+// 手機版走進商人 / 鐵匠的房間:伺服器不直接開商店 / 維修畫面,改送 { type: 'interactFocus', cmd: 'buy' | 'repair' },
+// 這裡打開 [互動] 按鈕上選單有這個指令的 NPC 的選單 (房內有其他對象時附「返回」回到清單);找不到就不動作
+function focusRoomInteract(data) {
+    if (quickBar.hidden || interactButton.hidden || typeof data?.cmd !== 'string') return;
+    const item = roomInteractItems.find(entry => entry.actions?.some(action => action.cmd === data.cmd));
+    if (!item) return;
+    openEntityMenu(interactButton, getInteractButtonRect, item.label, item.actions,
+        { preferAbove: true, fromList: roomInteractItems.length > 1 });
+}
+
 // 快捷列的「攻擊」:直接攻擊房內第一個可攻擊的對象 ([互動] 清單中第一個有 kill 指令的 NPC),不跳出選單;
 // 沒有對象時顯示說明 (房內有怪物進來時說明自動收起)
 function getFirstKillCmd() {
@@ -1518,7 +1576,7 @@ function renderConfigToggles(options) {
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1702,6 +1760,7 @@ const MESSAGE_HANDLERS = {
     passwordInput: data => setPasswordInputMode(data.enabled === true),
     bossEvent: updateBossEvent,
     roomInteract: updateRoomInteract,
+    interactFocus: focusRoomInteract,
     account: updateAccount,
     // 轉輪機 / 賭桌在 casino.js:呼叫時才查找,game.js 本身不依賴載入順序
     slot: data => updateSlot(data),
@@ -1720,6 +1779,9 @@ const MESSAGE_HANDLERS = {
     spell: data => updateSpellPanel(data),
     title: data => updateTitlePanel(data),
     who: data => updateWhoPanel(data),
+    scorePanel: data => updateStatusPanel(data),
+    // 貨幣兌換 (快捷列「貨幣」) 在 charpanels.js
+    currency: data => updateCurrencyPanel(data),
     // 技能 / 藥水快捷鍵在 hotbar.js
     hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)

@@ -7,7 +7,7 @@
 //   success    {}                                                              已進入遊戲,關閉畫面
 //   forgotResult { ok, message }                                               忘記密碼的回覆 (不透露帳號是否存在)
 // 送出 { auth: { action: 'login' | 'checkName' | 'create' | 'forgotPassword', ... } } (sendAuth);本地檢查只用來提示,以伺服器驗證為準
-// 規則與伺服器 (src/service/authUi.js、str_util) 相同
+// 規則與伺服器 (src/service/ui/authUi.js、str_util) 相同
 const AUTH_RULES = {
     name: /^[A-Za-z]{3,10}$/,
     password: /^[A-Za-z0-9!@#$%^&*()_+={}[\]:<>.?/~`-]{5,10}$/,

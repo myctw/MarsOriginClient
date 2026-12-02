@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- 此檔由 tools/build_web.js 產生,請修改 web/ 下的原始檔後執行 npm run build:web,不要直接改這個檔案 -->
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
@@ -159,7 +158,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=c2bb973aaf">
+    <link rel="stylesheet" href="./assets/css/game.css?v=35e53303ac">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=2ecb3392c1" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=d9542a67e1" media="(min-width: 769px)">
@@ -170,12 +169,12 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=2ff3f03e79">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=718b96e9cb">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=236ed93abc">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=16d4e6d18d">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=1001e81e3e">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -452,8 +451,8 @@
     <!-- 以下浮動面板放在 body 第一層:放在 .bottom-container 裡會被手機方向鍵盤蓋住 -->
     <!-- 快捷指令列:常用指令一鍵送出,減少打字。預設在輸出區右下角,整組可拖曳 (game.js 快捷指令列)
          最下面一列由左至右:[參加活動]、[互動]、攻擊 (前兩個沒有對象時保留空位,攻擊與開關的位置不會跳動);
-         攻擊上方是開關與展開的指令 (狀態 / 物品 / 任務 / 技能 / 稱號 / 名單;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
-         「攻擊」開啟房內可攻擊對象的選單;「狀態」直接送出 data-cmd (會回顯指令,玩家順便學會指令怎麼打);
+         攻擊上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單,位置在 game.css .quick-items;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
+         「攻擊」開啟房內可攻擊對象的選單;「狀態」在手機版打開角色狀態畫面 (含貨幣分頁),網頁版送出 score 指令 (會回顯,玩家順便學會指令怎麼打);
          其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令 -->
     <div id="quickBar" class="quick-bar" role="toolbar" aria-label="快捷指令" hidden>
         <div class="quick-row">
@@ -469,12 +468,13 @@
             <svg class="quick-icon-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div id="quickBarItems" class="quick-items" hidden>
-            <button class="quick-btn item-link" type="button" data-cmd="score" title="角色狀態 (score)" style="--i: 0">狀態</button>
+            <button class="quick-btn" type="button" data-panel="score" title="角色狀態 (score)" style="--i: 0">狀態</button>
             <button class="quick-btn" type="button" data-panel="inventory" title="背包與裝備 (inventory / equipment)" style="--i: 1">物品</button>
             <button class="quick-btn" type="button" data-panel="quest" title="任務日誌 (quest)" style="--i: 2">任務</button>
             <button class="quick-btn" type="button" data-panel="spell" title="技能 (spell)" style="--i: 3">技能</button>
             <button class="quick-btn" type="button" data-panel="title" title="稱號 (title)" style="--i: 4">稱號</button>
             <button class="quick-btn" type="button" data-panel="who" title="名單 (who)" style="--i: 5">名單</button>
+            <button class="quick-btn" type="button" data-panel="currency" title="貨幣兌換 (exchange)" style="--i: 3">貨幣</button>
         </div>
     </div>
     <!-- 快捷鍵 (hotbar.js):技能 5 格 (鍵盤 1~5)、藥水 2 格 (鍵盤 6、7),樣式沿用快捷列的按鈕。
@@ -852,6 +852,44 @@
         <ul id="whoList" class="gp-list gp-who" role="tabpanel"></ul>
         <p id="whoEmpty" class="gp-empty" hidden>讀取中…</p>
     </section>
+    <!-- 角色狀態:手機版快捷列的「狀態」打開 (charpanels.js;網頁版與純文字模式照舊送 score 指令)。內容與 score 相同 (src/service/ui/statusUi.js)。
+         分頁「狀態」(預設) 與「貨幣」(賭場代幣、任務點數 QP、活動點數 AP 與取得方式) -->
+    <section id="statusPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="statusPanelTitle" hidden>
+        <header class="gp-header">
+            <div>
+                <h2 id="statusPanelTitle">角色狀態</h2>
+                <p id="statusPanelSub" class="gp-sub"></p>
+            </div>
+            <div class="gp-header-actions">
+                <button id="statusRefresh" class="gp-btn" type="button">重新整理</button>
+                <button id="statusPanelClose" class="gp-close" type="button" aria-label="關閉角色狀態">×</button>
+            </div>
+        </header>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="角色狀態分類">
+            <button class="gp-tab" type="button" role="tab" data-tab="status" aria-controls="statusList">狀態</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="currency" aria-controls="statusList">貨幣</button>
+        </nav>
+        <ul id="statusList" class="gp-list gp-compact gp-status" role="tabpanel"></ul>
+        <p id="statusEmpty" class="gp-empty" hidden>讀取中…</p>
+    </section>
+    <!-- 貨幣:快捷列的「貨幣」打開 (charpanels.js;伺服器資料 src/service/ui/currencyUi.js)。
+         左側列出所有貨幣,點選貨幣切換右側可兌換的商品 (預設賭場代幣),點「兌換」直接買下
+         (送出文字指令 exchange <分頁> <編號>,會回顯)。分頁與價格定義在 game.js 的 CURRENCY_EXCHANGE;純文字模式改送 exchange -->
+    <section id="currencyPanel" class="gp-panel" role="dialog" aria-labelledby="currencyPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="currencyPanelTitle">貨幣</h2>
+            <button id="currencyPanelClose" class="gp-close" type="button" aria-label="關閉貨幣">×</button>
+        </header>
+        <div class="cx-body">
+            <section class="cx-wallet" aria-label="持有貨幣">
+                <ul id="currencyWallet" class="gp-list gp-compact" role="tablist" aria-orientation="vertical" aria-label="選擇兌換用的貨幣"></ul>
+            </section>
+            <section class="cx-goods" aria-label="兌換商品">
+                <ul id="currencyGoods" class="gp-list" role="tabpanel"></ul>
+                <p id="currencyEmpty" class="gp-empty" hidden></p>
+            </section>
+        </div>
+    </section>
     <!-- 城鎮地圖:查看 / 使用地圖物品時伺服器送 { type: 'areaMap' } 後顯示 (areamap.js);可縮放、拖曳,玩家在該區域時標出目前位置 -->
     <section id="areaMapPanel" role="dialog" aria-labelledby="areaMapTitle" hidden>
         <header class="am-header">
@@ -1054,17 +1092,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=6d3c88d824"></script>
+    <script src="./assets/js/game.js?v=aad8365c3a"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
     <script src="./assets/js/adventurerguild.js?v=fa6eeed0a0"></script>
-    <script src="./assets/js/bulletin.js?v=bffd9f8258"></script>
-    <script src="./assets/js/gamepanels.js?v=3cc6f3c679"></script>
-    <script src="./assets/js/charpanels.js?v=739e2b352a"></script>
+    <script src="./assets/js/bulletin.js?v=2b69e3c90c"></script>
+    <script src="./assets/js/gamepanels.js?v=d1c5f592b1"></script>
+    <script src="./assets/js/charpanels.js?v=4e186a8004"></script>
     <script src="./assets/js/hotbar.js?v=af4de0afd1"></script>
-    <script src="./assets/js/auth.js?v=18f543d400"></script>
+    <script src="./assets/js/auth.js?v=4d1633f6a3"></script>
     <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>
