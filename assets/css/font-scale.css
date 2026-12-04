@@ -20,6 +20,8 @@
 .combat-name { font-size: 1.05em; }
 .combat-hp { font-size: .85em; }
 .combat-end { font-size: 1.4em; }
+.reconnect-notice { font-size: calc(15px + var(--font-delta, 0px)); }
+.reconnect-btn { font-size: calc(15px + var(--font-delta, 0px)); }
 .quick-btn { font-size: calc(14px + var(--font-delta, 0px)); }
 .hotbar-label.is-mid { font-size: calc(12px + var(--font-delta, 0px)); }
 .hotbar-label.is-long { font-size: calc(11px + var(--font-delta, 0px)); }
@@ -27,6 +29,10 @@
 
 /* assets/css/layout-mobile.css */
 @media (max-width: 768px) {
+    .hotbar.is-docked .hotbar-label { font-size: calc(16.94px + var(--font-delta, 0px)); }
+    .hotbar.is-docked .hotbar-label.is-mid { font-size: calc(14.52px + var(--font-delta, 0px)); }
+    .hotbar.is-docked .hotbar-label.is-long { font-size: calc(13.31px + var(--font-delta, 0px)); }
+    .hotbar.is-docked .hotbar-key, .hotbar.is-docked .hotbar-count { font-size: calc(12.1px + var(--font-delta, 0px)); }
     .numpad-btn { font-size: calc(1.4rem + var(--font-delta, 0px)); }
     .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
     @media (max-width: 480px) {
@@ -205,6 +211,9 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-quest-content { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-progress { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-quest-hint { font-size: calc(12px + var(--font-delta, 0px)); }
+.rp-rank li { font-size: calc(13px + var(--font-delta, 0px)); }
+.rp-sub .gp-tab { font-size: calc(13px + var(--font-delta, 0px)); }
+.rp-link { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-quest-head .gp-title-chip { font-size: calc(15px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-slot { font-size: calc(12px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-item-name { font-size: calc(14px + var(--font-delta, 0px)); }

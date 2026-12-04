@@ -193,6 +193,8 @@
 .gp-repair { display: flex; flex-direction: column; min-height: 0; margin-top: 12px; }
 .gp-repair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .gp-note { margin: 0; color: var(--gp-muted); font-size: 13px; }
+/* 任務日誌「已完成」分頁上方的說明 (每日 / 每週任務不列出) */
+#questDoneNote { margin: 0 0 8px; }
 
 /* ---------- 任務 ---------- */
 .gp-quest { padding: 10px 12px; }
@@ -227,6 +229,23 @@
 .gp-badge.is-hero { background: #a67c1a; }
 /* 絕版稱號 (constant/title.js discontinued) */
 .gp-badge.is-discontinued { background: #8a2c22; }
+/* 聲望:尚未達到的階級 / 尚未開放的等級、貢獻排行 (自己那一列標色)、大事紀的連結 */
+.gp-card.is-locked { opacity: .72; }
+.rp-rank { margin: 6px 0 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.rp-rank li { display: flex; gap: 8px; padding: 2px 4px; font-size: 13px; border-bottom: 1px dashed #0002; }
+.rp-rank li.is-self { font-weight: 700; background: #f0d79b; border-radius: 4px; }
+.rp-rank-no { flex: 0 0 3em; text-align: right; color: var(--gp-ink-muted); }
+.rp-rank-name { flex: 1 1 auto; overflow-wrap: anywhere; }
+.rp-rank-pt { flex: 0 0 auto; }
+.rp-sub { margin-top: 0; }
+/* 聲望種類 (個人分頁的子分類):比主分頁小、靠左 */
+.rp-sub .gp-tab { flex: 0 0 auto; min-height: 30px; padding: 0 14px; font-size: 13px; border-radius: 15px; }
+.rp-sub[hidden] { display: none; }
+.gp-panel-narrow .rp-sub + .gp-list { margin-top: 0; }
+.rp-date { margin-right: 8px; color: var(--gp-ink-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.rp-toggle-row { list-style: none; text-align: center; }
+.rp-toggle { min-height: 30px; }
+.rp-link { display: inline-block; margin-top: 4px; font-size: 13px; color: #2e6fb0; overflow-wrap: anywhere; }
 .gp-item-name .gp-badge { margin-left: 6px; vertical-align: 2px; }
 .gp-title-chip { padding: 1px 6px; font-weight: 700; background: #2a1d10; border-radius: 4px; }
 .gp-quest-head .gp-title-chip { font-size: 15px; }
@@ -326,6 +345,8 @@ div.gp-who-main { cursor: default; }
     border-radius: 8px;
 }
 .hb-chip.is-empty { padding-right: 10px; color: var(--gp-muted); font-weight: 400; background: transparent; border-style: dashed; border-color: var(--gp-brass-lo); }
+/* 前一格是空的格子 (還不能放,hotbar.js hotbarEditorChip) */
+.hb-chip.is-disabled { opacity: .45; }
 .hb-chip-key { display: inline-grid; place-items: center; min-width: 18px; height: 18px; color: #2a1a08; font-size: 12px; background: var(--gp-brass); border-radius: 4px; }
 .hb-chip-count { color: var(--gp-ink-muted); font-size: 12px; font-weight: 400; }
 .hb-chip-clear { width: 26px; height: 26px; padding: 0; color: var(--gp-danger); font-size: 17px; line-height: 1; background: none; border: 0; cursor: pointer; }

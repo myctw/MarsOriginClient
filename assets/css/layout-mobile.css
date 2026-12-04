@@ -6,8 +6,13 @@
 #output-container { margin-right: 0; }
 .right-panel, .right-panel-resizer { display: none; }
 
+/* 跳出的傷害 / 治療數字 (game.css .dot-float):手機上停留較久,動畫時間比網頁版 (1s) 長 50%。
+   game.js 在動畫結束 (animationend) 時才移除元素 */
+.dot-float { animation-duration: 1.5s; }
+
 /* 技能 / 藥水快捷鍵 (game.css):固定在底部區塊 left-panel 下方的 #hotbarSlot (hotbar.js placeHotbar),不浮動、不能拖曳。
-   技能 1~5 與藥水 6、7 排成一列置中;按鈕縮到 40px,360px 寬也放得下,字體放大放不下時換行 */
+   技能 1~5 與藥水 6、7 排成一列置中;按鈕 48.4px (原本 40px 放大兩次 10%),字體放大放不下時換行。
+   空格與整組都空的組不顯示 (game.css);全部都空時 #hotbarSlot 隱藏 (hotbar.js) */
 .hotbar-slot { order: 1; flex: 0 0 auto; display: flex; justify-content: center; width: 100%; padding: 2px 0; }
 .hotbar-slot[hidden] { display: none; }
 .hotbar.is-docked {
@@ -17,17 +22,25 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 6px 12px;
+    gap: 7px 13px;
     transform: none;
     pointer-events: auto;
     cursor: default;
 }
-.hotbar.is-docked .hotbar-group { gap: 6px; }
+.hotbar.is-docked .hotbar-group { gap: 8px; }
 .hotbar.is-docked .hotbar-btn {
-    width: calc(40px + 2 * var(--font-delta, 0px));
-    height: calc(40px + 2 * var(--font-delta, 0px));
+    width: calc(48.4px + 2.42 * var(--font-delta, 0px));
+    height: calc(48.4px + 2.42 * var(--font-delta, 0px));
     box-shadow: none;
 }
+/* 按鈕裡的字跟著放大 (game.css 的 14 / 12 / 11 / 10px × 1.21;字體大小設定的增量由 font-scale.css 加上) */
+.hotbar.is-docked .hotbar-label { font-size: 16.94px; }
+.hotbar.is-docked .hotbar-label.is-mid { font-size: 14.52px; }
+.hotbar.is-docked .hotbar-label.is-long { font-size: 13.31px; }
+.hotbar.is-docked .hotbar-key,
+.hotbar.is-docked .hotbar-count { font-size: 12.1px; }
+.hotbar.is-docked .hotbar-key,
+.hotbar.is-docked .hotbar-count { min-width: 18px; height: 18px; line-height: 16px; border-radius: 9px; }
 
 /* ===== 九宮格方向按鈕 (game.css 預設 display: none,只在手機顯示) ===== */
 .mobile-numpad {
@@ -39,9 +52,12 @@
     z-index: 1001;
 }
 .numpad-row { display: flex; justify-content: flex-end; }
+/* 按鈕大小用 --numpad-btn-size 設定 (主題可以改,例如暗黑奇幻 42px) */
 .numpad-btn {
-    width: 48px;
-    height: 48px;
+    --numpad-btn-size: 48px;
+    flex: 0 0 auto; /* 九宮格靠右上角時寬度有限,不可被壓縮 (否則 N W E S 放大後會縮回去) */
+    width: var(--numpad-btn-size);
+    height: var(--numpad-btn-size);
     font-size: 1.4rem;
     font-weight: bold;
     color: #ffffff3f;
@@ -52,6 +68,15 @@
     transition: background 0.2s;
 }
 .numpad-btn:active { background: rgba(0,0,0,0.2); }
+/* N W E S 放大 10%:每一格都是按鈕大小的 1.1 倍,N W E S 填滿整格,其他按鈕維持原大小、置中在格子裡 (四周留 5%),
+   三列三欄都對齊在同一個格線上 */
+.numpad-btn:is([data-cmd="north"], [data-cmd="west"], [data-cmd="east"], [data-cmd="south"]) {
+    width: calc(var(--numpad-btn-size) * 1.1);
+    height: calc(var(--numpad-btn-size) * 1.1);
+}
+.numpad-btn:not([data-cmd="north"], [data-cmd="west"], [data-cmd="east"], [data-cmd="south"]) {
+    margin: calc(var(--numpad-btn-size) * 0.05);
+}
 /* 方向鍵整組可拖曳 (game.js makeDraggable):禁止瀏覽器把拖曳當成捲動頁面 */
 .mobile-numpad {
     touch-action: none;

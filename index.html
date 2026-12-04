@@ -158,23 +158,23 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=35e53303ac">
+    <link rel="stylesheet" href="./assets/css/game.css?v=019d5334eb">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
-    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=2ecb3392c1" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=949a1f7ef0" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=d9542a67e1" media="(min-width: 769px)">
-    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=25fc52cae6">
+    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=18ca0370c4">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
     <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=718b96e9cb">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=2a7db96611">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=236ed93abc">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=1001e81e3e">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=a1602d3ac7">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -451,7 +451,7 @@
     <!-- 以下浮動面板放在 body 第一層:放在 .bottom-container 裡會被手機方向鍵盤蓋住 -->
     <!-- 快捷指令列:常用指令一鍵送出,減少打字。預設在輸出區右下角,整組可拖曳 (game.js 快捷指令列)
          最下面一列由左至右:[參加活動]、[互動]、攻擊 (前兩個沒有對象時保留空位,攻擊與開關的位置不會跳動);
-         攻擊上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單,位置在 game.css .quick-items;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
+         攻擊上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單 / 聲望,位置在 game.css .quick-items;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
          「攻擊」開啟房內可攻擊對象的選單;「狀態」在手機版打開角色狀態畫面 (含貨幣分頁),網頁版送出 score 指令 (會回顯,玩家順便學會指令怎麼打);
          其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令 -->
     <div id="quickBar" class="quick-bar" role="toolbar" aria-label="快捷指令" hidden>
@@ -475,12 +475,13 @@
             <button class="quick-btn" type="button" data-panel="title" title="稱號 (title)" style="--i: 4">稱號</button>
             <button class="quick-btn" type="button" data-panel="who" title="名單 (who)" style="--i: 5">名單</button>
             <button class="quick-btn" type="button" data-panel="currency" title="貨幣兌換 (exchange)" style="--i: 3">貨幣</button>
+            <button class="quick-btn" type="button" data-panel="reputation" title="聲望與公會等級 (guild)" style="--i: 6">聲望</button>
         </div>
     </div>
     <!-- 快捷鍵 (hotbar.js):技能 5 格 (鍵盤 1~5)、藥水 2 格 (鍵盤 6、7),樣式沿用快捷列的按鈕。
          網頁版預設在輸出區左下角,整組可拖曳;手機版移到底部區塊的 #hotbarSlot (game-main.html),固定在狀態列、輸入列下方,不能拖曳。
          藥水顯示縮寫 (紅、限紅、祝藍、限祝橘…)。
-         技能放什麼在快捷列「技能」打開的畫面裡設定;點空格也會打開那個畫面。點按鈕隨時都能用,鍵盤只在戰鬥中有效。
+         技能放什麼在快捷列「技能」打開的畫面裡設定:同一組從第一格連續擺放 (前一格空的不能放,移除時後面的往前補);沒設定的格子不顯示,全部沒設定時整個不顯示。點按鈕隨時都能用,鍵盤只在戰鬥中有效。
          冷卻中的按鈕整個變灰,從 12 點方向順時鐘轉一圈,轉過的部分恢復彩色。純文字模式不顯示 (改打 cast / interact 指令) -->
     <div id="hotbar" class="quick-bar hotbar" role="toolbar" aria-label="技能與藥水快捷鍵" hidden>
         <div id="hotbarSkills" class="hotbar-group" aria-label="技能快捷鍵 1~5"></div>
@@ -783,6 +784,7 @@
             <button class="gp-tab" type="button" role="tab" data-tab="active" aria-controls="questList">進行中 <span id="questCountActive" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="done" aria-controls="questList">已完成 <span id="questCountDone" class="gp-count"></span></button>
         </nav>
+        <p id="questDoneNote" class="gp-note" hidden>只列出單次任務;每日、每週任務 (包含冒險者公會任務) 每天重置,不列在這裡。</p>
         <ul id="questList" class="gp-list gp-quests" role="tabpanel"></ul>
         <p id="questEmpty" class="gp-empty" hidden></p>
     </section>
@@ -890,6 +892,27 @@
             </section>
         </div>
     </section>
+    <!-- 聲望:快捷列的「聲望」打開 (charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
+         「個人」分頁下面再分聲望種類 (#reputationSub,目前只有冒險者公會):數值、階級、每一階的門檻與好處;
+         「全服」全服公會等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
+         「大事紀」事件紀錄簿 (db/history.json),日期在前。純文字模式改送 guild (另有 guild level、guild rank、history 指令) -->
+    <section id="reputationPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="reputationPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="reputationPanelTitle">聲望</h2>
+            <div class="gp-header-actions">
+                <button id="reputationRefresh" class="gp-btn" type="button">重新整理</button>
+                <button id="reputationPanelClose" class="gp-close" type="button" aria-label="關閉聲望">×</button>
+            </div>
+        </header>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="聲望分類">
+            <button class="gp-tab" type="button" role="tab" data-tab="personal" aria-controls="reputationList">個人</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="global" aria-controls="reputationList">全服</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="history" aria-controls="reputationList">大事紀</button>
+        </nav>
+        <nav id="reputationSub" class="gp-tabs is-always rp-sub" role="tablist" aria-label="聲望種類" hidden></nav>
+        <ul id="reputationList" class="gp-list gp-compact" role="tabpanel"></ul>
+        <p id="reputationEmpty" class="gp-empty" hidden>讀取中…</p>
+    </section>
     <!-- 城鎮地圖:查看 / 使用地圖物品時伺服器送 { type: 'areaMap' } 後顯示 (areamap.js);可縮放、拖曳,玩家在該區域時標出目前位置 -->
     <section id="areaMapPanel" role="dialog" aria-labelledby="areaMapTitle" hidden>
         <header class="am-header">
@@ -1037,6 +1060,8 @@
                 <p>免費、免下載的西方奇幻網頁文字 MUD。選擇七大職業之一，從七座王國出發，與夥伴組隊探索世界、挑戰龍族之王。</p>
                 <nav aria-label="遊戲資訊">
                     <a href="./about.html">關於遊戲</a>
+                    <a href="./newbie.html" title="職業與屬性說明">新手專區</a>
+                    <a href="./archive.html" title="職業、王國、冒險者公會與大事紀">檔案館</a>
                     <a href="./ios.html" title="iPhone / iPad 加入主畫面教學">加入主畫面</a>
                     <a href="./about.html#contact">聯絡我們</a>
                     <a href="./privacy.html">隱私權政策</a>
@@ -1044,6 +1069,12 @@
             </footer>
         </div>
     </section>
+
+    <!-- 斷線提示 (game.js scheduleReconnect):顯示自動重新連線的倒數,按鈕可以立即重新連線;連上後隱藏 -->
+    <div id="reconnectNotice" class="reconnect-notice" role="alert" hidden>
+        <span id="reconnectText">與伺服器中斷連線</span>
+        <button type="button" id="reconnectNowButton" class="reconnect-btn">立即重新連線</button>
+    </div>
 
     <!-- 給搜尋引擎與螢幕閱讀器的遊戲介紹:遊戲畫面載入後以 visually-hidden 呈現,不影響版面。
          與 <noscript>、JSON-LD 都由 web/content/about.json 產生;修改遊戲內容 (職業、王國、功能) 時改那個檔案 -->
@@ -1092,16 +1123,16 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=aad8365c3a"></script>
+    <script src="./assets/js/game.js?v=164dfad130"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
-    <script src="./assets/js/adventurerguild.js?v=fa6eeed0a0"></script>
+    <script src="./assets/js/adventurerguild.js?v=6700c85fe8"></script>
     <script src="./assets/js/bulletin.js?v=2b69e3c90c"></script>
-    <script src="./assets/js/gamepanels.js?v=d1c5f592b1"></script>
-    <script src="./assets/js/charpanels.js?v=4e186a8004"></script>
-    <script src="./assets/js/hotbar.js?v=af4de0afd1"></script>
+    <script src="./assets/js/gamepanels.js?v=51ec62b96f"></script>
+    <script src="./assets/js/charpanels.js?v=cf04d976aa"></script>
+    <script src="./assets/js/hotbar.js?v=a84555b36a"></script>
     <script src="./assets/js/auth.js?v=4d1633f6a3"></script>
     <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->

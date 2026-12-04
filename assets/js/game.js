@@ -964,7 +964,15 @@ const DOT_ICONS = {
 const HEAL_ICON = './assets/images/heal.svg';
 const dotFloatLayer = $('dotFloatLayer');
 
-// 每個 tick 的浮動數值動畫(蓋在 output-container 上,1 秒後移除)
+// 飄字動畫結束後移除:動畫時間由 CSS 決定 (手機版較長,layout-mobile.css),
+// 備援計時器避免動畫沒有觸發 animationend (元素被隱藏等) 時留在畫面上
+function removeFloatAfterAnimation(el) {
+    const remove = () => el.remove();
+    el.addEventListener('animationend', remove, { once: true });
+    setTimeout(remove, 3000);
+}
+
+// 每個 tick 的浮動數值動畫(蓋在 output-container 上,動畫結束後移除)
 function spawnFloat(parent, className, icon, text) {
     const el = document.createElement('div');
     el.className = `dot-float ${className}`;
@@ -974,7 +982,7 @@ function spawnFloat(parent, className, icon, text) {
     span.textContent = text;
     el.append(img, span);
     parent.append(el);
-    setTimeout(() => el.remove(), 1100);
+    removeFloatAfterAnimation(el);
     return el;
 }
 
@@ -1102,7 +1110,7 @@ function showCombatHit(data) {
     }
     el.textContent = skill ? `${skill} ${amount}` : amount;
     $(laneId).append(el);
-    setTimeout(() => el.remove(), 1100);
+    removeFloatAfterAnimation(el);
 }
 
 // 名牌第二行:血量百分比 (max 為 0 時不顯示)
@@ -1126,11 +1134,11 @@ function setCombatMiniEnabled(enabled) {
     if (!enabled) exitCombatMini({ immediate: true });
 }
 
-// 伺服器的規則相同 (util/msg_util.js usesCombatMini):手機版面一律啟用,網頁版依 config 16;純文字模式不使用
+// 伺服器的規則相同 (util/msg_util.js usesCombatMini):網頁版、手機版面都依 config 16 (玩家自行開關);純文字模式不使用
 let combatMiniSetting = null; // { config, textMode },登入後由 profile 設定
 function refreshCombatMiniEnabled() {
     if (!combatMiniSetting) return setCombatMiniEnabled(false);
-    setCombatMiniEnabled(!combatMiniSetting.textMode && (isMobileLayout() || combatMiniSetting.config));
+    setCombatMiniEnabled(!combatMiniSetting.textMode && combatMiniSetting.config);
 }
 window.addEventListener('resize', () => {
     refreshCombatMiniEnabled();
@@ -1576,7 +1584,7 @@ function renderConfigToggles(options) {
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1618,7 +1626,7 @@ function updateProfile(p) {
     $('passwordChangeSection').hidden = !p.mailVerified;
     profileName = p.name || '';
     setTextMode(p.config?.textMode === 1);
-    // 戰鬥極簡模式:手機版面一律啟用,網頁版依設定 (沒設定過視為啟用);純文字模式不使用
+    // 戰鬥極簡模式:依設定 (沒設定過視為啟用,手機與網頁版相同);純文字模式不使用
     combatMiniSetting = { config: (p.config?.combatMini ?? 1) === 1, textMode: p.config?.textMode === 1 };
     refreshCombatMiniEnabled();
     renderConfigToggles(p.configOptions);
@@ -1782,6 +1790,7 @@ const MESSAGE_HANDLERS = {
     scorePanel: data => updateStatusPanel(data),
     // 貨幣兌換 (快捷列「貨幣」) 在 charpanels.js
     currency: data => updateCurrencyPanel(data),
+    reputation: data => updateReputationPanel(data),
     // 技能 / 藥水快捷鍵在 hotbar.js
     hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)
@@ -1802,6 +1811,52 @@ function handleTextMessage(text) {
     appendOutput(`<p>${text}</p>`);
 }
 
+// ===== 斷線提示與重新連線 =====
+// 斷線 (或閒置登出) 時 RECONNECT_MS 後自動重連,畫面上方顯示倒數與「立即重新連線」按鈕;連上後隱藏
+const reconnectNotice = $('reconnectNotice');
+const reconnectText = $('reconnectText');
+const reconnectNowButton = $('reconnectNowButton');
+let reconnectAt = 0;
+let reconnectReason = '';
+let reconnectTicker = null;
+
+function renderReconnectNotice() {
+    const seconds = Math.max(0, Math.ceil((reconnectAt - Date.now()) / 1000));
+    if (seconds <= 0) {
+        reconnectText.textContent = '正在重新連線…';
+        return;
+    }
+    // 原因與倒數各自不斷行 (手機寬度不夠時在兩段之間換行,不會把「10」和「秒」拆開)
+    const part = text => Object.assign(document.createElement('span'), { textContent: text });
+    reconnectText.replaceChildren(part(`${reconnectReason}，`), part(`${seconds} 秒後自動重新連線`));
+}
+
+function scheduleReconnect(reason = '與伺服器中斷連線') {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, RECONNECT_MS);
+    reconnectAt = Date.now() + RECONNECT_MS;
+    reconnectReason = reason;
+    reconnectNowButton.disabled = false;
+    reconnectNotice.hidden = false;
+    renderReconnectNotice();
+    clearInterval(reconnectTicker);
+    reconnectTicker = setInterval(renderReconnectNotice, 1000);
+}
+
+function hideReconnectNotice() {
+    clearInterval(reconnectTicker);
+    reconnectTicker = null;
+    reconnectNotice.hidden = true;
+}
+
+reconnectNowButton.addEventListener('click', () => {
+    // 連線中按鈕先停用;連上會隱藏提示,失敗 (onclose) 會重新開始倒數並恢復按鈕
+    clearInterval(reconnectTicker);
+    reconnectNowButton.disabled = true;
+    reconnectText.textContent = '正在重新連線…';
+    connect();
+});
+
 function connect() {
     inputMode = null;
     setPasswordInputMode(false);
@@ -1809,6 +1864,7 @@ function connect() {
     const socket = new WebSocket(SERVER_URL);
     ws = socket;
     socket.onopen = () => {
+        hideReconnectNotice();
         diagOnOpen(socket);
         // 原本指向不存在的 logo.jpg (404);改用與登入畫面、分享預覽相同的 og-image.jpg,相對路徑本機也看得到
         appendOutput('<p><img class="welcome-banner" src="./assets/images/og-image.jpg" width="1200" height="630" alt="瑪爾斯群英傳：起源 Mars: Origin"></p>');
@@ -1845,7 +1901,7 @@ function connect() {
         appendOutput('<span style="color: red;">與伺服器中斷連線。</span>');
         clearTimeout(inactivityTimer);
         resetUI();
-        reconnectTimer = setTimeout(connect, RECONNECT_MS);
+        scheduleReconnect();
     };
 
     socket.onerror = error => {
@@ -1908,8 +1964,7 @@ function resetInactivityTimer() {
             try { old.close(); } catch (e) { /* ignore */ }
         }
         resetUI();
-        clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(connect, RECONNECT_MS);
+        scheduleReconnect('超過 300 秒沒有動作，已自動登出');
     }, IDLE_LOGOUT_MS);
 }
 
@@ -2013,8 +2068,10 @@ const NUMPAD_COMMANDS = {
     Numpad4: 'west', Numpad5: 'look', Numpad6: 'east', Numpad8: 'north',
     Numpad2: 'south', Numpad9: 'up', Numpad3: 'down'
 };
-// 互動模式 (鐵匠維修 / 商店購買、販售):數字鍵直接送出
+// 互動模式 (鐵匠維修 / 商店購買、販售):數字鍵直接送出;
+// 戰鬥中的 1~7 優先當成快捷鍵 (hotbar.js hotbarKeySlot),不送數字選單
 const DIGIT_MODES = ['blacksmith', 'shop-buy', 'shop-sell'];
+const isHotbarKey = event => typeof hotbarKeySlot === 'function' && hotbarKeySlot(event) !== null;
 document.addEventListener('keydown', event => {
     // 登入畫面輸入帳密時,數字鍵盤要能正常打字,不送出方向指令
     if (!$('authPanel').hidden) return;
@@ -2027,7 +2084,8 @@ document.addEventListener('keydown', event => {
     } else if (event.code === 'ScrollLock') {
         handleTopScroll();
         event.preventDefault();
-    } else if (DIGIT_MODES.includes(inputMode) && event.code.startsWith('Digit') && /^[0-9]$/.test(event.key)) {
+    } else if (DIGIT_MODES.includes(inputMode) && event.code.startsWith('Digit') && /^[0-9]$/.test(event.key)
+        && !isHotbarKey(event)) {
         command = event.key;
     } else {
         command = NUMPAD_COMMANDS[event.code];

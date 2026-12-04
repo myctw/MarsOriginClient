@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新手專區：職業與屬性 | Mars:Origin 檔案館</title>
+    <meta name="description" content="瑪爾斯群英傳：起源 (Mars: Origin) 新手專區：七大職業的定位與主要屬性、力量 / 智慧 / 學識 / 敏捷 / 體格五項屬性的作用，以及創角時的屬性分配建議。">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0b0807">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://marsorigin.myctw.cc/newbie.html">
+    <link rel="icon" type="image/png" href="./assets/images/MO_ICON2.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="新手專區：職業與屬性 | Mars:Origin 檔案館">
+    <meta property="og:description" content="七大職業怎麼選、五項屬性有什麼用、創角時點數怎麼分配。">
+    <meta property="og:url" content="https://marsorigin.myctw.cc/newbie.html">
+    <meta property="og:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
+    <link rel="stylesheet" href="./assets/css/static-page.css?v=20261130a">
+    <link rel="stylesheet" href="./assets/css/archive.css?v=20261204c">
+</head>
+<body>
+    <a class="skip-link" href="#content">跳到主要內容</a>
+    <header class="site-header archive-header">
+        <p class="site-title"><a href="./archive.html">Mars:Origin 檔案館</a></p>
+        <nav class="site-nav archive-nav" aria-label="檔案館導覽">
+            <a href="./newbie.html" aria-current="page">新手專區</a>
+            <a href="./archive.html#classes">職業</a>
+            <a href="./archive.html#kingdoms">王國</a>
+            <a href="./archive.html#guild">冒險者公會</a>
+            <a href="./archive.html#history">歷史</a>
+            <a href="./betaarmory.html">封測角色紀念</a>
+            <a href="./" class="archive-play">回到遊戲</a>
+        </nav>
+    </header>
+
+    <main id="content" class="archive newbie">
+        <h1>新手專區</h1>
+        <p class="lead">第一次來到瑪爾斯大陸？這裡整理了選職業、分配屬性時最需要知道的事。屬性點數在創角時就決定了，先花三分鐘看完，能少走很多冤枉路。</p>
+        <nav class="newbie-toc" aria-label="本頁目錄">
+            <a href="#attributes">五項屬性</a>
+            <a href="#allocate">屬性怎麼分配</a>
+            <a href="#classes">職業怎麼選</a>
+            <a href="#start">開始冒險</a>
+        </nav>
+
+        <h2 id="attributes">五項屬性</h2>
+        <p>每個角色都有五項屬性，創角時每項都是 8 點。屬性會影響傷害、命中、生命與法力的成長，不同職業看重的屬性也不一樣。</p>
+        <div class="attr-grid">
+            <article class="attr-card" data-attr="str">
+                <h3>力量 <small>STR</small></h3>
+                <ul>
+                    <li><strong>戰士、騎士、格鬥家</strong>的普通攻擊傷害</li>
+                    <li>以力量計算的技能傷害</li>
+                    <li>格擋 (parry) 機率：超過 12 點後，每點再提高一些</li>
+                </ul>
+            </article>
+            <article class="attr-card" data-attr="int">
+                <h3>智慧 <small>INT</small></h3>
+                <ul>
+                    <li><strong>法師、走唱藝人</strong>的普通攻擊傷害</li>
+                    <li>法術傷害，以及治療量與護盾量</li>
+                    <li>每次升級增加的<strong>法力</strong></li>
+                </ul>
+            </article>
+            <article class="attr-card" data-attr="wis">
+                <h3>學識 <small>WIS</small></h3>
+                <ul>
+                    <li>和智慧一起提高法術傷害、治療與護盾</li>
+                    <li>持續傷害 (DOT) 的威力</li>
+                    <li>增益、減益技能的效果與持續時間 (走唱藝人、法師、騎士、魔法劍士都會用到)</li>
+                </ul>
+            </article>
+            <article class="attr-card" data-attr="dex">
+                <h3>敏捷 <small>DEX</small></h3>
+                <ul>
+                    <li><strong>盜賊、魔法劍士</strong>的普通攻擊傷害</li>
+                    <li>命中率、爆擊率，以及逃跑成功的機率</li>
+                    <li>每次升級增加的<strong>體力</strong> (移動力)</li>
+                </ul>
+            </article>
+            <article class="attr-card" data-attr="con">
+                <h3>體格 <small>CON</small></h3>
+                <ul>
+                    <li>每次升級增加的<strong>生命</strong>：影響最大的屬性</li>
+                    <li>減少受到的傷害</li>
+                    <li>以力量、敏捷計算的技能，也會加上一部分體格</li>
+                </ul>
+            </article>
+        </div>
+
+        <h2 id="allocate">屬性怎麼分配</h2>
+        <div class="card">
+            <ul>
+                <li>創角時有 <strong>30 點</strong>可以自由分配，每項屬性基礎 8 點；49 級以前，每項屬性最多 30 點。</li>
+                <li><strong>強烈建議體格至少 22 點</strong> (也就是分 14 點給體格)。升級時增加的生命，是依照<strong>當下的體格</strong>計算的，前期體格不夠，之後的生命會一直比別人少。</li>
+                <li>剩下的點數放在職業的<strong>主要屬性</strong> (見下方職業表)。兩項主要屬性的職業，可以先集中在傷害來源的那一項。</li>
+                <li>體格、智慧、敏捷超過 25 點後，對生命、法力、體力成長的效果會逐漸變小，不用全部堆到 30。</li>
+                <li>達到 50 級成為英雄後，還會得到額外的屬性點數可以分配。</li>
+            </ul>
+        </div>
+
+        <h2 id="classes">職業怎麼選</h2>
+        <p>不確定選什麼？先想想你喜歡怎麼玩：</p>
+        <ul class="newbie-pick">
+            <li><strong>想站在最前面扛住敵人</strong>：戰士、騎士</li>
+            <li><strong>想幫隊友補血</strong>：法師、走唱藝人</li>
+            <li><strong>想專心打出高傷害</strong>：盜賊、格鬥家、魔法劍士</li>
+        </ul>
+        <table class="newbie-classes">
+            <thead><tr><th scope="col">職業</th><th scope="col">定位</th><th scope="col">主要屬性</th><th scope="col">武器</th><th scope="col">故鄉</th></tr></thead>
+            <tbody>
+                <tr data-color="mage"><th scope="row">法師</th><td>治療、輸出</td><td>智慧、學識</td><td>法杖、魔杖</td><td><a href="./archive.html#kingdom-phoenix">菲尼克斯城</a></td></tr>
+                <tr data-color="paladin"><th scope="row">騎士</th><td>輸出、坦克</td><td>力量，或智慧與學識</td><td>長槍、矛</td><td><a href="./archive.html#kingdom-albert">亞伯特城</a></td></tr>
+                <tr data-color="thief"><th scope="row">盜賊</th><td>輸出</td><td>敏捷</td><td>匕首 (可以雙持)</td><td><a href="./archive.html#kingdom-thief">賊村</a></td></tr>
+                <tr data-color="warrior"><th scope="row">戰士</th><td>輸出、坦克</td><td>力量</td><td>斧、盾</td><td><a href="./archive.html#kingdom-haliya">哈里亞城</a></td></tr>
+                <tr data-color="swordman"><th scope="row">魔法劍士</th><td>輸出</td><td>智慧或敏捷</td><td>劍與魔法</td><td><a href="./archive.html#kingdom-novateria">諾瓦提利亞</a></td></tr>
+                <tr data-color="bard"><th scope="row">走唱藝人</th><td>輔助、輸出、治療</td><td>智慧、學識、體格</td><td>樂器</td><td><a href="./archive.html#kingdom-music">音樂之都</a></td></tr>
+                <tr data-color="fighter"><th scope="row">格鬥家</th><td>輸出</td><td>力量</td><td>拳爪、徒手</td><td><a href="./archive.html#kingdom-athena">雅典娜城</a></td></tr>
+            </tbody>
+        </table>
+
+        <h3>各職業的小提醒</h3>
+        <dl class="newbie-tips">
+            <dt data-color="mage">法師</dt>
+            <dd>智慧決定法術與治療的強度，學識讓治療、護盾和持續效果更好。擅長先掛上持續恢復，再用法力脈動加速結算。</dd>
+            <dt data-color="paladin">騎士</dt>
+            <dd>可以走力量路線用長槍輸出，也可以走智慧與學識路線強化祝福與治療。治療會依隊友缺少的生命調整，最適合救急。</dd>
+            <dt data-color="thief">盜賊</dt>
+            <dd>傷害、命中與爆擊都靠敏捷，盜賊本身也有額外的爆擊率，很適合追求爆發傷害的玩家。</dd>
+            <dt data-color="warrior">戰士</dt>
+            <dd>力量決定傷害。想當坦克就單手斧配盾，想輸出就雙手持斧；體格特別高時，部分戰士技能還會更強。</dd>
+            <dt data-color="swordman">魔法劍士</dt>
+            <dd>傷害會自動採用<strong>智慧和敏捷之中比較高</strong>的那一項，所以集中點其中一項就好；學識會讓召喚的魔法劍持續更久。</dd>
+            <dt data-color="bard">走唱藝人</dt>
+            <dd>普通攻擊靠智慧，歌曲的增益、減益效果靠學識，體格也很重要。攻擊與治療互相強化，是隊伍裡的萬用角色。</dd>
+            <dt data-color="fighter">格鬥家</dt>
+            <dd>力量決定傷害，雙手各戴一隻拳爪。學識會強化部分削弱敵人命中的技能。</dd>
+        </dl>
+        <p>想看各職業的故鄉與背景，請到檔案館的<a href="./archive.html#classes">職業</a>與<a href="./archive.html#kingdoms">王國</a>。</p>
+
+        <h2 id="start">開始冒險</h2>
+        <ol>
+            <li>在遊戲首頁建立角色：帳號、密碼、名字、職業，最後分配屬性點數。</li>
+            <li>新角色從新手村<strong>晨曦村</strong>出發，村長、雜貨店、旅店、鐵匠與技能導師會一步步教你移動、戰鬥、買賣與修理裝備。</li>
+            <li>到了 6 級，天神瑪爾斯會把你送到自己職業的王國主城。之後可以到冒險者商會接<a href="./archive.html#guild">冒險者公會</a>的任務。</li>
+            <li>記得到遊戲設定完成<strong>信箱驗證</strong>：忘記密碼時才收得到臨時密碼，也能加入冒險者商會的帳號，共用寄物櫃與公會聲望。</li>
+        </ol>
+        <p>不用背指令：畫面上的 [互動] 選單、快捷列與各種面板都能直接點選；想看所有指令時輸入 <code>command</code>。</p>
+        <p><a class="cta" href="./">開始遊戲</a></p>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="頁尾">
+            <a href="./">開始遊戲</a>
+            <a href="./about.html">關於遊戲</a>
+            <a href="./newbie.html">新手專區</a>
+            <a href="./archive.html">檔案館</a>
+            <a href="./ios.html">加入主畫面</a>
+            <a href="./privacy.html">隱私權政策</a>
+        </nav>
+        <p>瑪爾斯群英傳：起源 (Mars: Origin) &middot; 由 Eplis 獨立開發與營運 &middot; 自 2025 年起</p>
+    </footer>
+</body>
+</html>

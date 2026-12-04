@@ -1,10 +1,10 @@
-// 角色面板:技能學習 (train)、技能 (spell)、稱號 (title)、線上名單 (who)、角色狀態 (score,手機版)、貨幣兌換 (currency)。由 index.html 在 gamepanels.js 之後載入
+// 角色面板:技能學習 (train)、技能 (spell)、稱號 (title)、線上名單 (who)、角色狀態 (score,手機版)、貨幣兌換 (currency)、聲望 (reputation)。由 index.html 在 gamepanels.js 之後載入
 // 使用 gamepanels.js 的 GP_PANELS、gpEl、gpSend、gpOpenPanel、gpClosePanel、gpSetTab、gpCommandButton、gpFormat
 // 與 game.js 的 $、inputBox、appendOutput。和其他遊戲面板共用「同時只開一個」的規則 (加進 GP_PANELS)
-// 按鈕送出的都是原本的文字指令 (會回顯);伺服器資料見 src/service/ui/trainUi.js、spellUi.js、titleUi.js、whoUi.js、currencyUi.js
+// 按鈕送出的都是原本的文字指令 (會回顯);伺服器資料見 src/service/ui/trainUi.js、spellUi.js、titleUi.js、whoUi.js、currencyUi.js、reputationUi.js
 // 伺服器的文字一律以 textContent 顯示
 
-Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel') });
+Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel'), reputation: $('reputationPanel') });
 
 function cpRequest(key, action) {
     if (gpSend(key, { action })) return true;
@@ -465,6 +465,176 @@ function openCurrencyPanel() {
 }
 
 // ============================================================
+// 聲望 (快捷列「聲望」;資料見 src/service/ui/reputationUi.js)
+// ============================================================
+// tab:'personal' 個人 (預設)、'global' 全服、'history' 大事紀
+// personalKey:個人分頁選的聲望種類 (預設第一種);expanded:全服分頁展開全部等級的 key (預設只顯示目前與下一級)
+const reputationState = { data: null, tab: 'personal', personalKey: '', expanded: new Set() };
+
+function cpProgress(value, max, label) {
+    const row = gpEl('div', 'gp-progress');
+    const bar = gpEl('span', 'gp-progress-bar');
+    const fill = gpEl('i');
+    fill.style.width = `${max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 100}%`;
+    bar.append(fill);
+    row.append(gpEl('span', '', label), bar);
+    return row;
+}
+
+// 個人分頁的聲望種類 (子分頁);只有個人分頁顯示
+function renderReputationSub(list) {
+    const nav = $('reputationSub');
+    const show = reputationState.tab === 'personal' && list.length > 0;
+    nav.hidden = !show;
+    if (!show) return nav.replaceChildren();
+    if (!list.some(rep => rep.key === reputationState.personalKey)) reputationState.personalKey = list[0].key;
+    nav.replaceChildren(...list.map(rep => {
+        const button = gpEl('button', 'gp-tab', rep.name);
+        button.type = 'button';
+        button.setAttribute('role', 'tab');
+        button.dataset.sub = rep.key;
+        button.setAttribute('aria-selected', String(rep.key === reputationState.personalKey));
+        button.addEventListener('click', () => {
+            reputationState.personalKey = rep.key;
+            renderReputationPanel();
+        });
+        return button;
+    }));
+}
+
+function renderReputationPersonal(list) {
+    const cards = [];
+    for (const rep of list.filter(r => r.key === reputationState.personalKey)) {
+        const head = cpCard({
+            title: rep.name,
+            badges: [[rep.tier || '尚無階級', rep.tier ? 'is-done' : '']],
+            meta: `聲望 ${gpFormat(rep.rep)}`,
+            className: 'gp-status-card'
+        });
+        head.append(rep.next
+            ? cpProgress(rep.rep, rep.next.min, `距離「${rep.next.name}」還差 ${gpFormat(rep.next.min - rep.rep)}`)
+            : gpEl('p', 'gp-quest-hint', '已達到最高階級'));
+        head.append(gpEl('p', 'gp-quest-hint', `${rep.shared ? '帳號內的角色共享聲望' : '加入冒險者商會的帳號後,帳號內的角色共享聲望'};`
+            + `每天只有第一則完成的公會任務給聲望,今天${rep.dailyClaimedBy ? `已由 ${rep.dailyClaimedBy} 領過` : '還沒領'}`));
+        cards.push(head);
+        for (const tier of rep.tiers) {
+            cards.push(cpCard({
+                title: tier.name,
+                badges: [tier.reached ? ['已達成', 'is-done'] : null],
+                meta: gpFormat(tier.min),
+                lines: [[tier.perk]],
+                className: tier.reached ? '' : 'is-locked'
+            }));
+        }
+    }
+    return cards;
+}
+
+function renderReputationGlobal(list) {
+    const cards = [];
+    for (const g of list) {
+        const head = cpCard({ title: `${g.name} Lv${g.level}`, className: 'gp-status-card' });
+        head.append(g.level >= g.maxLevel
+            ? gpEl('p', 'gp-quest-hint', '已達到最高等級')
+            : cpProgress(g.progress, g.need, `升到 Lv${g.level + 1}:${gpFormat(g.progress)} / ${gpFormat(g.need)}`));
+        head.append(gpEl('p', 'gp-quest-hint', g.myRank
+            ? `你的貢獻:${gpFormat(g.myRank.points)} pt (第 ${g.myRank.rank} 名)`
+            : '你還沒有貢獻;完成公會任務就會列入排行'));
+        cards.push(head);
+        const expanded = reputationState.expanded.has(g.key);
+        const shown = expanded ? g.levels : g.levels.filter(level => level.level === g.level || level.level === g.level + 1);
+        for (const level of shown) {
+            const badge = level.unlocked
+                ? [level.reachedAt ? `${level.reachedAt.slice(0, 10)} 開放` : '已開放', 'is-done']
+                : [`需要 ${gpFormat(level.need)} pt`];
+            cards.push(cpCard({
+                title: `Lv${level.level} ${level.name}`,
+                badges: [badge],
+                lines: [[level.perk]],
+                className: `${level.unlocked ? '' : 'is-locked'}${level.level === g.level ? ' is-active' : ''}`.trim()
+            }));
+        }
+        const hidden = g.levels.length - shown.length;
+        if (expanded || hidden > 0) {
+            const toggle = gpEl('button', 'gp-btn rp-toggle', expanded ? '收合其他等級' : `顯示全部等級 (另有 ${hidden} 級)`);
+            toggle.type = 'button';
+            toggle.setAttribute('aria-expanded', String(expanded));
+            toggle.addEventListener('click', () => {
+                if (expanded) reputationState.expanded.delete(g.key);
+                else reputationState.expanded.add(g.key);
+                renderReputationPanel();
+            });
+            const li = gpEl('li', 'rp-toggle-row');
+            li.append(toggle);
+            cards.push(li);
+        }
+        const rank = cpCard({ title: '貢獻排行', meta: g.ranking.length ? `共 ${g.ranking.length} 人` : '', className: 'gp-status-card' });
+        if (g.ranking.length) {
+            const ol = gpEl('ol', 'rp-rank');
+            for (const r of g.ranking) {
+                const li = gpEl('li', r.me ? 'is-self' : '');
+                li.append(gpEl('span', 'rp-rank-no', `${r.rank}.`), gpEl('span', 'rp-rank-name', r.name), gpEl('span', 'rp-rank-pt', `${gpFormat(r.points)} pt`));
+                ol.append(li);
+            }
+            rank.append(ol);
+        } else {
+            rank.append(gpEl('p', 'gp-quest-hint', '還沒有人完成公會任務'));
+        }
+        cards.push(rank);
+    }
+    return cards;
+}
+
+// 大事紀:新的在上面,日期在前;連結只接受 https (伺服器已過濾)
+function renderReputationHistory(list) {
+    return [...list].reverse().map(event => {
+        const title = gpEl('h3', 'gp-quest-title');
+        title.append(gpEl('span', 'rp-date', event.date), event.text);
+        const card = cpCard({
+            title,
+            badges: [event.type === 'guild' ? ['公會', 'is-hero'] : null]
+        });
+        if (event.url) {
+            const link = gpEl('a', 'rp-link', event.url);
+            link.href = event.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            card.append(link);
+        }
+        return card;
+    });
+}
+
+function renderReputationPanel() {
+    const d = reputationState.data;
+    gpSetTab(GP_PANELS.reputation, reputationState.tab);
+    renderReputationSub(d?.personal || []);
+    let items = [];
+    if (d) {
+        if (reputationState.tab === 'global') items = renderReputationGlobal(d.global || []);
+        else if (reputationState.tab === 'history') items = renderReputationHistory(d.history || []);
+        else items = renderReputationPersonal(d.personal || []);
+    }
+    $('reputationList').replaceChildren(...items);
+    $('reputationEmpty').hidden = items.length > 0;
+    $('reputationEmpty').textContent = d ? '沒有資料' : '讀取中…';
+}
+
+function updateReputationPanel(data) {
+    if (data.action === 'update' && GP_PANELS.reputation.hidden) return;
+    reputationState.data = data;
+    renderReputationPanel();
+    $('reputationRefresh').disabled = false;
+    if (data.action === 'open') gpOpenPanel('reputation');
+}
+
+gpOnClose.reputation = () => gpSend('reputation', { action: 'close' });
+
+function openReputationPanel() {
+    cpRequest('reputation', 'open');
+}
+
+// ============================================================
 // 事件
 // ============================================================
 GP_PANELS.score.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => {
@@ -486,7 +656,14 @@ GP_PANELS.who.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('c
 $('whoRefresh').addEventListener('click', () => {
     if (cpRequest('who', 'refresh')) $('whoRefresh').disabled = true;
 });
-for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency']) {
+GP_PANELS.reputation.querySelectorAll('.gp-tab[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+    reputationState.tab = tab.dataset.tab;
+    renderReputationPanel();
+}));
+$('reputationRefresh').addEventListener('click', () => {
+    if (cpRequest('reputation', 'refresh')) $('reputationRefresh').disabled = true;
+});
+for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency', 'reputation']) {
     GP_PANELS[name].querySelector('.gp-close').addEventListener('click', () => gpClosePanel(name, { refocus: true }));
     GP_PANELS[name].addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;

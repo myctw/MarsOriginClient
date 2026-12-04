@@ -2,97 +2,16 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <!-- 舊網址:封測角色查詢已搬到 betaarmory.html,保留這頁讓舊連結 (含 ?name=) 自動轉過去 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>封測角色查詢 | 瑪爾斯群英傳：起源</title>
-    <meta name="description" content="查詢瑪爾斯群英傳：起源 2026/11/26 封閉測試的角色：等級、職業、裝備、熟練技能與戰績，並下載紀念圖。">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0b0807">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'none'">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <link rel="canonical" href="https://marsorigin.myctw.cc/armory.html">
-    <link rel="icon" type="image/png" href="./assets/images/MO_ICON2.png">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="zh_TW">
-    <meta property="og:title" content="封測角色查詢 | 瑪爾斯群英傳：起源">
-    <meta property="og:description" content="查詢 2026/11/26 封閉測試的角色，下載專屬紀念圖。">
-    <meta property="og:url" content="https://marsorigin.myctw.cc/armory.html">
-    <meta property="og:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
-    <link rel="stylesheet" href="./assets/css/static-page.css?v=20261130a">
-    <link rel="stylesheet" href="./assets/css/armory.css?v=20261130a">
+    <title>封測角色查詢已搬家 | 瑪爾斯群英傳：起源</title>
+    <meta name="robots" content="noindex, follow">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mmaHDwj+j0Z9vKKDg8Hb77PzTUAEK/BfziWn7OcX2To='; base-uri 'self'; form-action 'none'">
+    <link rel="canonical" href="https://marsorigin.myctw.cc/betaarmory.html">
+    <script>location.replace('./betaarmory.html' + location.search + location.hash);</script>
+    <meta http-equiv="refresh" content="0; url=./betaarmory.html">
 </head>
 <body>
-    <a class="skip-link" href="#content">跳到主要內容</a>
-    <header class="site-header">
-        <p class="site-title"><a href="./">瑪爾斯群英傳：起源</a></p>
-        <nav class="site-nav" aria-label="網站導覽">
-            <a href="./">開始遊戲</a>
-            <a href="./about.html">關於遊戲</a>
-            <a href="./armory.html" aria-current="page">封測角色</a>
-            <a href="./ios.html">加入主畫面</a>
-        </nav>
-    </header>
-    <main id="content" class="armory">
-        <h1>封測角色查詢</h1>
-        <p class="meta">2026/11/26 封閉測試結束時的角色資料・只收錄 10 級以上的角色</p>
-
-        <form id="armorySearch" class="armory-search" role="search">
-            <label for="armoryName">角色 ID</label>
-            <input id="armoryName" name="name" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="例如 bala" required>
-            <button type="submit">查詢</button>
-        </form>
-
-        <p id="armoryStatus" class="armory-status" role="status" aria-live="polite"></p>
-
-        <article id="armoryCard" class="armory-card" hidden aria-labelledby="armoryTitle">
-            <header class="armory-hero">
-                <p class="armory-badge">Mars: Origin 封閉測試角色</p>
-                <h2 id="armoryTitle"><span id="armoryCnName"></span><small id="armoryId"></small></h2>
-                <p class="armory-sub"><span id="armoryLevel"></span> <span id="armoryClass"></span></p>
-                <p class="armory-created" id="armoryCreated"></p>
-            </header>
-
-            <section class="armory-gear" aria-label="裝備">
-                <ul class="armory-column" id="armoryGearLeft"></ul>
-                <div class="armory-emblem" aria-hidden="true"><span id="armoryEmblemLevel"></span><small>LEVEL</small></div>
-                <ul class="armory-column" id="armoryGearRight"></ul>
-                <ul class="armory-weapons" id="armoryGearWeapons"></ul>
-            </section>
-
-            <div class="armory-panels">
-                <section aria-labelledby="armoryStatsTitle">
-                    <h3 id="armoryStatsTitle">裝備加成</h3>
-                    <dl id="armoryStats" class="armory-stats"></dl>
-                </section>
-                <section aria-labelledby="armoryRecordTitle">
-                    <h3 id="armoryRecordTitle">戰績</h3>
-                    <dl id="armoryRecord" class="armory-stats"></dl>
-                </section>
-                <section aria-labelledby="armorySpellsTitle">
-                    <h3 id="armorySpellsTitle">熟練技能</h3>
-                    <ol id="armorySpells" class="armory-spells"></ol>
-                </section>
-            </div>
-
-            <div class="armory-actions">
-                <button id="armoryCopy" type="button">複製連結</button>
-                <button id="armoryDownload" type="button" class="is-primary">下載紀念圖</button>
-            </div>
-            <figure id="armoryPreview" class="armory-preview" hidden>
-                <img id="armoryPreviewImage" alt="封測角色紀念圖">
-                <figcaption>手機可以長按圖片儲存到相簿</figcaption>
-            </figure>
-        </article>
-    </main>
-    <footer class="site-footer">
-        <nav aria-label="頁尾">
-            <a href="./">開始遊戲</a>
-            <a href="./about.html">關於遊戲</a>
-            <a href="./armory.html">封測角色</a>
-            <a href="./ios.html">加入主畫面</a>
-            <a href="./privacy.html">隱私權政策</a>
-        </nav>
-        <p>瑪爾斯群英傳：起源 (Mars: Origin) &middot; 由 Eplis 獨立開發與營運 &middot; 自 2025 年起</p>
-    </footer>
-    <script src="./assets/js/armory.js?v=20261130a"></script>
+    <p>封測角色查詢已搬到 <a href="./betaarmory.html">betaarmory.html</a>。</p>
 </body>
 </html>

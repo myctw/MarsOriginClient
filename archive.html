@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars:Origin 檔案館 | 職業、王國、冒險者公會與大事紀</title>
+    <meta name="description" content="瑪爾斯群英傳：起源 (Mars: Origin) 的檔案館：七大職業、七座王國、冒險者公會的聲望與全服等級，以及遊戲的大事紀。這個世界由所有冒險者一起改變。">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0b0807">
+    <!-- connect-src:遊戲伺服器的公開資料 GET /api/archive (src/service/archiveApi.js);本機開發連 localhost:9999 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://wssmo.myctw.cc http://localhost:9999; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://marsorigin.myctw.cc/archive.html">
+    <link rel="icon" type="image/png" href="./assets/images/MO_ICON2.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="Mars:Origin 檔案館">
+    <meta property="og:description" content="七大職業、七座王國、冒險者公會與大事紀：這個世界由所有冒險者一起改變。">
+    <meta property="og:url" content="https://marsorigin.myctw.cc/archive.html">
+    <meta property="og:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
+    <link rel="stylesheet" href="./assets/css/static-page.css?v=20261130a">
+    <link rel="stylesheet" href="./assets/css/archive.css?v=20261204c">
+</head>
+<body>
+    <a class="skip-link" href="#content">跳到主要內容</a>
+    <!-- 單頁:四個分頁用網址 # 切換 (#classes、#kingdoms、#kingdom-<王國>、#guild、#history),沒有 JS 時全部依序顯示 -->
+    <header class="site-header archive-header">
+        <p class="site-title"><a href="./archive.html">Mars:Origin 檔案館</a></p>
+        <nav class="site-nav archive-nav" aria-label="檔案館導覽">
+            <a href="./newbie.html">新手專區</a>
+            <a href="#classes" data-view-link="classes">職業</a>
+            <a href="#kingdoms" data-view-link="kingdoms">王國</a>
+            <a href="#guild" data-view-link="guild">冒險者公會</a>
+            <a href="#history" data-view-link="history">歷史</a>
+            <a href="./betaarmory.html">封測角色紀念</a>
+            <a href="./" class="archive-play">回到遊戲</a>
+        </nav>
+    </header>
+
+    <main id="content" class="archive">
+        <!-- 職業 -->
+        <section id="classes" class="archive-view" data-view="classes" aria-labelledby="classesTitle">
+            <h1 id="classesTitle">七大職業</h1>
+            <p class="lead">每位冒險者都是人類，從七個職業之中選擇自己的道路。每個職業都有自己的故鄉王國、擅長的武器與定位，6 級之後天神瑪爾斯會把你送回職業的王國主城。</p>
+            <ul class="class-grid">
+                <li class="class-card" data-color="mage">
+                    <h2>法師 <small>Mage</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-phoenix">菲尼克斯城</a></dd>
+                        <dt>武器</dt><dd>法杖、魔杖</dd>
+                        <dt>定位</dt><dd>治療、輸出</dd>
+                        <dt>主要屬性</dt><dd>智慧、學識</dd>
+                    </dl>
+                    <p>操控元素與法力的學者。擅長先掛上持續恢復的奧術回春，再用法力脈動一口氣結算，攻守兼備。</p>
+                </li>
+                <li class="class-card" data-color="paladin">
+                    <h2>騎士 <small>Paladin</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-albert">亞伯特城</a></dd>
+                        <dt>武器</dt><dd>長槍、矛</dd>
+                        <dt>定位</dt><dd>輸出、坦克</dd>
+                        <dt>主要屬性</dt><dd>力量，或智慧與學識</dd>
+                    </dl>
+                    <p>守護沙漠綠洲的聖騎士。站在隊伍最前方承受攻擊，治療技能會依隊友缺少的生命調整，最適合救急。</p>
+                </li>
+                <li class="class-card" data-color="thief">
+                    <h2>盜賊 <small>Thief</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-thief">賊村</a></dd>
+                        <dt>武器</dt><dd>匕首 (可以雙持)</dd>
+                        <dt>定位</dt><dd>輸出</dd>
+                        <dt>主要屬性</dt><dd>敏捷</dd>
+                    </dl>
+                    <p>出身山區賊窩的身手矯健者。雙手各持一把匕首，以速度與技巧在對手察覺之前結束戰鬥。</p>
+                </li>
+                <li class="class-card" data-color="warrior">
+                    <h2>戰士 <small>Warrior</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-haliya">哈里亞城</a></dd>
+                        <dt>武器</dt><dd>斧、盾</dd>
+                        <dt>定位</dt><dd>輸出、坦克</dd>
+                        <dt>主要屬性</dt><dd>力量</dd>
+                    </dl>
+                    <p>大陸最富饒王國的守護者。可以單手斧配盾穩穩扛住敵人，也可以雙手持斧全力劈砍。</p>
+                </li>
+                <li class="class-card" data-color="swordman">
+                    <h2>魔法劍士 <small>Magic Swordman</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-novateria">諾瓦提利亞 (法蘭克王國)</a></dd>
+                        <dt>武器</dt><dd>劍與魔法</dd>
+                        <dt>定位</dt><dd>輸出</dd>
+                        <dt>主要屬性</dt><dd>智慧或敏捷</dd>
+                    </dl>
+                    <p>把劍術與魔法融為一體的戰士。能召喚魔法劍作戰，揮劍的同時自動施放法術。</p>
+                </li>
+                <li class="class-card" data-color="bard">
+                    <h2>走唱藝人 <small>Bard</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-music">音樂之都</a></dd>
+                        <dt>武器</dt><dd>樂器</dd>
+                        <dt>定位</dt><dd>輔助、輸出、治療</dd>
+                        <dt>主要屬性</dt><dd>智慧、學識、體格</dd>
+                    </dl>
+                    <p>以歌聲與旋律戰鬥的旅人。攻擊與治療互相強化，是能在關鍵時刻爆發的補師。</p>
+                </li>
+                <li class="class-card" data-color="fighter">
+                    <h2>格鬥家 <small>Bare Fighter</small></h2>
+                    <dl>
+                        <dt>故鄉</dt><dd><a href="#kingdom-athena">雅典娜城</a></dd>
+                        <dt>武器</dt><dd>拳爪、徒手</dd>
+                        <dt>定位</dt><dd>輸出</dd>
+                        <dt>主要屬性</dt><dd>力量</dd>
+                    </dl>
+                    <p>在女神照拂的高山上鍛鍊身心的武人。雙手戴上拳爪，以連綿不斷的拳腳壓制對手。</p>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 王國:七座王國在同一頁,用按鈕切換內容 -->
+        <section id="kingdoms" class="archive-view" data-view="kingdoms" aria-labelledby="kingdomsTitle">
+            <h1 id="kingdomsTitle">七座王國</h1>
+            <p class="lead">大陸由七座王國組成，每一座都是一個職業的故鄉。這片大陸不是一成不變的：每一位冒險者完成的委託、擊敗的怪物，都會留在這個世界上。冒險者公會的等級已經由全服玩家一起推動，未來七座王國也會隨著冒險者的貢獻繁榮、擴建。<strong>這個世界，由我們一起改變。</strong></p>
+            <div class="kingdom-picker" role="tablist" aria-label="選擇王國">
+                <button type="button" role="tab" data-kingdom-tab="haliya" aria-controls="kingdom-haliya">哈里亞城</button>
+                <button type="button" role="tab" data-kingdom-tab="phoenix" aria-controls="kingdom-phoenix">菲尼克斯城</button>
+                <button type="button" role="tab" data-kingdom-tab="novateria" aria-controls="kingdom-novateria">諾瓦提利亞</button>
+                <button type="button" role="tab" data-kingdom-tab="albert" aria-controls="kingdom-albert">亞伯特城</button>
+                <button type="button" role="tab" data-kingdom-tab="thief" aria-controls="kingdom-thief">賊村</button>
+                <button type="button" role="tab" data-kingdom-tab="athena" aria-controls="kingdom-athena">雅典娜城</button>
+                <button type="button" role="tab" data-kingdom-tab="music" aria-controls="kingdom-music">音樂之都</button>
+            </div>
+
+            <article id="kingdom-haliya" class="kingdom" role="tabpanel" data-kingdom="haliya" data-color="warrior">
+                <h2>哈里亞城 <small>Haliya City</small></h2>
+                <p class="kingdom-tags"><span>平原</span><span>戰士的故鄉</span></p>
+                <p>哈里亞王國的王都，大陸上最富饒的城市。華麗雄偉的城門訴說著王國的強盛，筆直的哈里亞大道一路向北通往皇宮，連民宅都比別處來得寬敞。</p>
+                <p>城中的噴水池是吟遊詩人與情人們最愛的地方；以服務冒險者聞名的玫瑰旅店、美食出名的薔薇餐廳，以及學習技能的訓練場，都在大道兩旁。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>哈里亞平原、哈里亞農地、哈里亞皇宮</dd>
+                    <dt>城內看點</dt><dd>城中噴水池、玫瑰旅店、訓練場、冒險者商會</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/110_haliya.svg" target="_blank" rel="noopener"><img src="./assets/maps/110_haliya.svg" alt="哈里亞城地圖" width="2838" height="2426" loading="lazy" decoding="async"></a>
+                    <figcaption>哈里亞城地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-phoenix" class="kingdom" role="tabpanel" data-kingdom="phoenix" data-color="mage">
+                <h2>菲尼克斯城 <small>Phoenix City</small></h2>
+                <p class="kingdom-tags"><span>島嶼</span><span>法師的故鄉</span></p>
+                <p>座落在島嶼上的魔法城。高聳的城柱上還留著修補的痕跡：這座城曾遭翼魔襲擊，許多民房至今仍是一片瓦礫，商店也是用木板倉促重建的。</p>
+                <p>即使如此，追尋法力的修行者仍然源源不絕。榕蔭大道筆直通往大長老的居所，水、火、雷、土四大結界的長老守護著這座肅穆的城市。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>月華島</dd>
+                    <dt>城內看點</dt><dd>榕蔭大道、四大結界長老、重建中的商店街</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/111_phoenix.svg" target="_blank" rel="noopener"><img src="./assets/maps/111_phoenix.svg" alt="菲尼克斯城地圖" width="3190" height="2322" loading="lazy" decoding="async"></a>
+                    <figcaption>菲尼克斯城地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-novateria" class="kingdom" role="tabpanel" data-kingdom="novateria" data-color="swordman">
+                <h2>諾瓦提利亞 <small>Novateria · Frank Kingdom</small></h2>
+                <p class="kingdom-tags"><span>平原</span><span>魔法劍士的故鄉</span><span>法蘭克王國首都</span></p>
+                <p>法蘭克王國的首都。法蘭克大道貫穿整座城市，兩旁盡是商店、旅店、酒館與餐廳；走到大道盡頭，空氣中會帶著一絲鹹味，遠處傳來海鷗的叫聲。</p>
+                <p>吵得像市集的酒吧裡擠滿劍士與披著斗篷的怪人，名為「貪婪之窟」的賭場裡龍蛇混雜，冒險者商會的鐵門上則刻著王國的徽記。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>法蘭克大道、暗黑森林、遷徙漁村、霜風凍原</dd>
+                    <dt>城內看點</dt><dd>法蘭克大道、酒吧、貪婪之窟賭場、冒險者商會</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/112_novateria.svg" target="_blank" rel="noopener"><img src="./assets/maps/112_novateria.svg" alt="諾瓦提利亞地圖" width="3366" height="2426" loading="lazy" decoding="async"></a>
+                    <figcaption>諾瓦提利亞地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-albert" class="kingdom" role="tabpanel" data-kingdom="albert" data-color="paladin">
+                <h2>亞伯特城 <small>Albert City</small></h2>
+                <p class="kingdom-tags"><span>沙漠</span><span>騎士的故鄉</span></p>
+                <p>建在沙漠中最大綠洲裡的城市，城牆高聳，是這一帶最大也最繁榮的地方。貫穿全城的亞伯特大道，是為了紀念戰神亞伯特而命名，一路向北通往亞伯特宮殿。</p>
+                <p>十字路口西邊是商人雲集的商業區，東邊是軍營與訓練場；廣場中央的噴水池，對長年住在沙漠的人來說簡直不可思議。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>沙漠、亞伯特宮殿</dd>
+                    <dt>城內看點</dt><dd>亞伯特廣場噴水池、軍營與訓練場、武器製造工廠、維娜酒吧</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/113_albert.svg" target="_blank" rel="noopener"><img src="./assets/maps/113_albert.svg" alt="亞伯特城地圖" width="2662" height="2010" loading="lazy" decoding="async"></a>
+                    <figcaption>亞伯特城地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-thief" class="kingdom" role="tabpanel" data-kingdom="thief" data-color="thief">
+                <h2>賊村 <small>Thief Village</small></h2>
+                <p class="kingdom-tags"><span>沙漠</span><span>盜賊的故鄉</span></p>
+                <p>位在沙漠裡、靠近艾爾菲斯山的小聚落。市集裡瀰漫著鋼鐵與錢幣的氣味，熙來攘往的人群與你擦肩而過，一不留神錢包就不見了。</p>
+                <p>神祕的統治者很少露面，據說和亞伯特處得很不好；村裡的「警察」管事的方法也跟別處不太一樣，最好別惹麻煩。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>沙漠、盜賊宅邸</dd>
+                    <dt>城內看點</dt><dd>小市集、警長之家、路邊的陷阱 (小心腳下)</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/114_rogue_village.svg" target="_blank" rel="noopener"><img src="./assets/maps/114_rogue_village.svg" alt="賊村地圖" width="2310" height="1802" loading="lazy" decoding="async"></a>
+                    <figcaption>賊村地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-athena" class="kingdom" role="tabpanel" data-kingdom="athena" data-color="fighter">
+                <h2>雅典娜城 <small>Athena City</small></h2>
+                <p class="kingdom-tags"><span>高山</span><span>格鬥家的故鄉</span></p>
+                <p>在女神雅典娜照拂下的高山城市，充滿生氣卻不失莊嚴，走在城裡會自然升起一股肅穆的精神。女神像周圍的泉水和天空一樣清澈。</p>
+                <p>依山而建的冒險者商會裡，木樁與沙袋布滿拳印；仿照古代圓形鬥技場建成的競技場，是格鬥家們切磋的地方。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>格鬥家訓練區、亞洛帕古山</dd>
+                    <dt>城內看點</dt><dd>雅典娜女神像、女神廣場、競技場、女神事務所</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/116_athena.svg" target="_blank" rel="noopener"><img src="./assets/maps/116_athena.svg" alt="雅典娜城地圖" width="1782" height="1178" loading="lazy" decoding="async"></a>
+                    <figcaption>雅典娜城地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+
+            <article id="kingdom-music" class="kingdom" role="tabpanel" data-kingdom="music" data-color="bard">
+                <h2>音樂之都 <small>Music Town</small></h2>
+                <p class="kingdom-tags"><span>冰原</span><span>走唱藝人的故鄉</span></p>
+                <p>傳聞中只有走唱藝人才能到訪的城市，就連守門的都是傳說中的歌手與舞者。玉磚砌成的音樂噴泉旁，到處都是研習樂器、舞蹈和歌唱的人。</p>
+                <p>冰原的寒風被擋在門外，冒險者商會裡的壁爐暖烘烘的，寄物櫃的每一格都畫著一個音符當編號；商店街上還有許多個性十足的店家。</p>
+                <dl class="kingdom-facts">
+                    <dt>周邊區域</dt><dd>霜風凍原</dd>
+                    <dt>城內看點</dt><dd>音樂噴泉、樂器街、商店街、冒險者商會</dd>
+                </dl>
+                <figure class="kingdom-map">
+                    <a href="./assets/maps/121_music.svg" target="_blank" rel="noopener"><img src="./assets/maps/121_music.svg" alt="音樂之都地圖" width="2486" height="1906" loading="lazy" decoding="async"></a>
+                    <figcaption>音樂之都地圖 (點圖片開啟大圖)</figcaption>
+                </figure>
+            </article>
+        </section>
+
+        <!-- 冒險者公會:資料來自遊戲伺服器 (archive.js);連不上時用 assets/data/archive.json -->
+        <section id="guild" class="archive-view" data-view="guild" aria-labelledby="guildTitle">
+            <h1 id="guildTitle">冒險者公會</h1>
+            <p class="lead">七座王國的冒險者商會共同組成冒險者公會。公會的等級不屬於任何一個人：每一位玩家完成公會任務累積的貢獻，都會推動全服的公會升級，替所有冒險者開放新的服務。<strong>這個世界，由我們一起改變。</strong></p>
+            <p id="guildStatus" class="archive-status" role="status" aria-live="polite">正在讀取最新資料…</p>
+
+            <div class="guild-summary card" id="guildSummary" hidden>
+                <div class="guild-level"><span id="guildLevel">0</span><small>LEVEL</small></div>
+                <div class="guild-progress">
+                    <p class="guild-progress-title"><strong id="guildLevelName"></strong> <span id="guildNext"></span></p>
+                    <div class="archive-bar" role="progressbar" aria-labelledby="guildLevelName" aria-valuemin="0" id="guildBar"><span id="guildBarFill"></span></div>
+                    <p class="meta" id="guildProgressText"></p>
+                </div>
+            </div>
+
+            <h2>全服公會等級</h2>
+            <p>公會等級由全服玩家一起累積，每升一級都會為所有人開放新的好處，並寫進<a href="#history">大事紀</a>。</p>
+            <ol class="guild-levels" id="guildLevels"></ol>
+
+            <h2>個人聲望</h2>
+            <p>完成公會任務也會提升冒險者公會的個人聲望。聲望由同一個帳號 (冒險者商會的帳號角色) 裡的角色共享，每個帳號每天只有第一則完成的公會任務會給聲望；全服的建設點則每一則都算。聲望到達每一個階級，都能得到專屬的好處。在遊戲裡輸入 <code>guild</code>，或點快捷列的「聲望」，就能看到自己的聲望。</p>
+            <table class="rep-tiers">
+                <thead><tr><th scope="col">階級</th><th scope="col">需要聲望</th><th scope="col">好處</th></tr></thead>
+                <tbody id="repTiers"></tbody>
+            </table>
+
+            <h2>貢獻排行</h2>
+            <p id="rankNote">完成公會任務得到的貢獻 pt 會列入排行。</p>
+            <ol class="guild-rank" id="guildRank"></ol>
+        </section>
+
+        <!-- 歷史 -->
+        <section id="history" class="archive-view" data-view="history" aria-labelledby="historyTitle">
+            <h1 id="historyTitle">大事紀</h1>
+            <p class="lead">Mars:Origin 從開發到營運的重要時刻，以及全服冒險者一起寫下的歷史。在遊戲裡輸入 <code>history</code> 也能查看。</p>
+            <p id="historyStatus" class="archive-status" role="status" aria-live="polite"></p>
+            <ol class="timeline" id="historyList"></ol>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <nav aria-label="頁尾">
+            <a href="./">開始遊戲</a>
+            <a href="./about.html">關於遊戲</a>
+            <a href="./newbie.html" title="職業與屬性說明">新手專區</a>
+            <a href="./archive.html">檔案館</a>
+            <a href="./ios.html">加入主畫面</a>
+            <a href="./privacy.html">隱私權政策</a>
+        </nav>
+        <p>瑪爾斯群英傳：起源 (Mars: Origin) &middot; 由 Eplis 獨立開發與營運 &middot; 自 2025 年起</p>
+    </footer>
+    <script src="./assets/js/archive.js?v=20261204b"></script>
+</body>
+</html>

@@ -6,7 +6,9 @@
 - 遊戲介紹與聯絡方式: https://marsorigin.myctw.cc/about.html
 - 隱私權政策: https://marsorigin.myctw.cc/privacy.html
 - iPhone / iPad 加入主畫面教學: https://marsorigin.myctw.cc/ios.html
-- 封測角色查詢 (2026/11/26 封閉測試): https://marsorigin.myctw.cc/armory.html
+- 新手專區 (七大職業怎麼選、五項屬性的作用與分配建議): https://marsorigin.myctw.cc/newbie.html
+- 檔案館 (職業、王國、冒險者公會的聲望與全服等級、大事紀): https://marsorigin.myctw.cc/archive.html
+- 封測角色查詢 (2026/11/26 封閉測試): https://marsorigin.myctw.cc/betaarmory
 - 類型: MUD (Multi-User Dungeon)、文字角色扮演、多人線上、組隊合作
 - 平台: 電腦與手機瀏覽器 (需啟用 JavaScript;手機版有方向九宮格按鈕)
 - 費用: 免費,不需安裝
@@ -32,7 +34,7 @@
 - 菲尼克斯城 (Phoenix City): 島嶼,法師之鄉
 - 哈里亞城 (Haliya City): 平原,戰士之鄉
 - 音樂之都 (Music Town): 冰原,吟遊詩人之鄉
-- 賊村 (Thief Village): 平原,盜賊之鄉
+- 賊村 (Thief Village): 沙漠,盜賊之鄉
 - 雅典娜城 (Athena City): 高山,格鬥家之鄉
 - 亞伯特城 (Albert City): 沙漠,聖騎士之鄉
 - 法蘭克王國 (Frank Kingdom): 平原,魔法劍士之鄉

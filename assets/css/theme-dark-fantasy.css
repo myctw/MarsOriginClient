@@ -277,8 +277,7 @@ body.theme-dark-fantasy .mobile-numpad {
 }
 body.theme-dark-fantasy .numpad-row { gap: 3px; }
 body.theme-dark-fantasy .numpad-btn {
-    width: 42px;
-    height: 42px;
+    --numpad-btn-size: 42px;
     color: var(--df-gold-highlight);
     background: #20232bdd;
     font-size: 16px;

@@ -2,6 +2,8 @@
 // 伺服器資料見 src/service/hotbar.js:{ type: 'hotbar', tickMs, skills, potions, potionCooldown, potionChoices }
 //   技能冷卻以回合 (tick) 計:remaining 剩幾回合、cooldown 總回合;藥水共用冷卻以毫秒計,兩格一起轉
 // 點按鈕隨時可用 (送 cast / interact 指令,會回顯);鍵盤 1~7 只在戰鬥中有效
+// 同一組從第一格連續擺放 (伺服器強制):技能畫面裡,前一格是空的格子不能放 (按鈕停用);移除一格時後面的往前補
+// 網頁版與手機版都只顯示有擺技能或藥水的格子;全部都空時整個快捷鍵不顯示,要設定請開技能畫面
 // 技能畫面 (charpanels.js renderSpellPanel) 上方的快捷鍵設定與每個技能右邊的 1~5 按鈕也在這個檔案 (renderHotbarEditor、hotbarAssignButtons)
 // 使用 game.js 的 $、makeDraggable、sendMessage、appendOutput、escapeHtml、quickBar、outputDiv、bottomContainer、
 // inputBox、isTextMode、playerInCombat;gamepanels.js 的 gpEl、gpSend、GP_PANELS;charpanels.js 的 openSpellPanel
@@ -13,7 +15,8 @@ const HOTBAR_GROUPS = {
     potion: { key: 'potions', container: $('hotbarPotions'), keys: ['6', '7'] }
 };
 // data:最後收到的伺服器資料;skillCd[i] = { id, end, total } (performance.now() 的毫秒);potionCd = { end, total }
-const hotbarState = { data: null, skillCd: [], potionCd: null, frame: 0, visible: false };
+// hasAny:有沒有任何一格擺了技能或藥水 (全空時整個快捷鍵不顯示)
+const hotbarState = { data: null, skillCd: [], potionCd: null, frame: 0, visible: false, hasAny: false };
 
 // 網頁版:浮在輸出區左下角 (快捷指令列在右下角),以下緣定位,可拖曳。
 // 手機版:固定在底部區塊 left-panel (狀態列、輸入列) 下方的 #hotbarSlot,不能拖曳;
@@ -37,7 +40,9 @@ function placeHotbar() {
         hotbarHome.parent.insertBefore(hotbarEl, hotbarHome.next);
     }
     hotbarEl.classList.toggle('is-docked', docked);
-    hotbarSlot.hidden = !(docked && hotbarState.visible);
+    const shown = hotbarState.visible && hotbarState.hasAny;
+    hotbarEl.hidden = !shown;
+    hotbarSlot.hidden = !(docked && shown);
 }
 
 // ===== 按鈕 (固定 7 顆,收到資料時只更新內容,不重建) =====
@@ -72,7 +77,12 @@ function setHotbarLabel(label, text) {
 
 function renderHotbarButtons() {
     const data = hotbarState.data;
-    for (const [group, { key, keys }] of Object.entries(HOTBAR_GROUPS)) {
+    let hasAny = false;
+    for (const [group, { key, keys, container }] of Object.entries(HOTBAR_GROUPS)) {
+        // 整組都空 (手機版整組不顯示,不留組與組之間的間距)
+        const groupHasAny = (data?.[key] || []).some(Boolean);
+        container.classList.toggle('is-empty', !groupHasAny);
+        if (groupHasAny) hasAny = true;
         hotbarButtons(group).forEach((button, index) => {
             const slot = data?.[key]?.[index] || null;
             const [label, count] = button.children;
@@ -88,6 +98,15 @@ function renderHotbarButtons() {
             button.title = `[${keys[index]}] ${name}（${tip}）`;
             button.setAttribute('aria-label', button.title);
         });
+    }
+    // 從全空變成有東西 (或反過來) 時顯示 / 隱藏;手機版底部區塊的高度改變,要重新排版
+    if (hasAny !== hotbarState.hasAny) {
+        hotbarState.hasAny = hasAny;
+        if (hotbarState.visible) {
+            placeHotbar();
+            if (isMobileLayout()) relayout();
+            else layoutHotbar();
+        }
     }
 }
 
@@ -159,7 +178,6 @@ function refreshHotbarVisible() {
     const visible = !quickBar.hidden && !isTextMode;
     if (visible === hotbarState.visible) return;
     hotbarState.visible = visible;
-    hotbarEl.hidden = !visible;
     if (quickBar.hidden) clearHotbar(); // 登出 / 斷線:下一個角色的資料由伺服器重新送
     // 手機的固定區域跟著顯示 / 隱藏,底部區塊與輸出區的高度要重新計算
     placeHotbar();
@@ -205,23 +223,32 @@ function useHotbarSlot(group, index, { fromKey }) {
 
 // 鍵盤 1~7 (主鍵盤的數字,數字鍵盤是方向):只在戰鬥中有效。
 // 輸入框有打到一半的指令時照常輸入數字;輸入框是空的或整段被選取 (送出指令後會自動全選) 時才當成快捷鍵。
-// 商店 / 鐵匠的數字選單 (game.js DIGIT_MODES) 已經處理過的按鍵不再處理
+// 戰鬥優先:同時在商店 / 鐵匠的數字選單 (game.js DIGIT_MODES) 時,戰鬥中的 1~7 一律當成快捷鍵
+// (game.js 先用 hotbarKeySlot 判斷,是快捷鍵就不送數字選單)
 const HOTBAR_KEY_CODES = {
     Digit1: ['skill', 0], Digit2: ['skill', 1], Digit3: ['skill', 2], Digit4: ['skill', 3], Digit5: ['skill', 4],
     Digit6: ['potion', 0], Digit7: ['potion', 1]
 };
-document.addEventListener('keydown', event => {
+// 這個按鍵是不是快捷鍵:是的話回傳 [group, index],否則 null
+function hotbarKeySlot(event) {
     const slot = HOTBAR_KEY_CODES[event.code];
-    if (!slot || event.defaultPrevented || event.repeat) return;
-    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    if (!hotbarState.visible || !playerInCombat || !$('authPanel').hidden) return;
+    if (!slot) return null;
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return null;
+    if (!hotbarState.visible || !playerInCombat || !$('authPanel').hidden) return null;
     const target = event.target;
     if (target === inputBox) {
         const { value, selectionStart, selectionEnd } = inputBox;
-        if (value && !(selectionStart === 0 && selectionEnd === value.length)) return;
+        if (value && !(selectionStart === 0 && selectionEnd === value.length)) return null;
     } else if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) {
-        return;
+        return null;
     }
+    return slot;
+}
+document.addEventListener('keydown', event => {
+    // 按住不放的連續按鍵不重複施放 (game.js 也不會把它當成數字選單)
+    if (event.defaultPrevented || event.repeat) return;
+    const slot = hotbarKeySlot(event);
+    if (!slot) return;
     event.preventDefault();
     useHotbarSlot(slot[0], slot[1], { fromKey: true });
 });
@@ -232,9 +259,18 @@ function sendHotbarEdit(payload) {
     appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
 }
 
-// 一格:[鍵] 名稱 ×(清除)
+// 這一組已擺的格數 (連續擺放,也就是下一個可以放的格子)
+function hotbarFilledCount(group) {
+    const slots = hotbarState.data?.[HOTBAR_GROUPS[group].key] || [];
+    const index = slots.findIndex(slot => !slot);
+    return index < 0 ? slots.length : index;
+}
+
+// 一格:[鍵] 名稱 ×(清除);前一格是空的格子 (還不能放) 顯示停用
 function hotbarEditorChip(group, index, key, slot) {
-    const chip = gpEl('span', `hb-chip${slot ? '' : ' is-empty'}`);
+    const locked = !slot && index > hotbarFilledCount(group);
+    const chip = gpEl('span', `hb-chip${slot ? '' : ' is-empty'}${locked ? ' is-disabled' : ''}`);
+    if (locked) chip.title = `先設定快捷鍵 ${HOTBAR_GROUPS[group].keys[index - 1]}`;
     chip.append(gpEl('span', 'hb-chip-key', key), gpEl('span', 'hb-chip-name', slot ? slot.cnName : '空'));
     if (slot && group === 'potion') chip.append(gpEl('span', 'hb-chip-count', `×${slot.count}`));
     if (slot) {
@@ -248,13 +284,16 @@ function hotbarEditorChip(group, index, key, slot) {
     return chip;
 }
 
-// 放進某一格的按鈕:已經在這一格時再按一次移除;同一組裡已經在別格的,伺服器會移過來 (不重複)
+// 放進某一格的按鈕:已經在這一格時再按一次移除;同一組裡已經在別格的,伺服器會交換 / 移過來 (不重複)
+// 只能放進已擺的格子或下一個空格:前一格是空的按鈕停用
 function hotbarSlotButton(group, index, id) {
     const { key, keys } = HOTBAR_GROUPS[group];
     const active = hotbarState.data?.[key]?.[index]?.id === id;
+    const locked = !active && index > hotbarFilledCount(group);
     const button = gpEl('button', `gp-btn hb-slot-btn${active ? ' is-active' : ''}`, keys[index]);
     button.type = 'button';
-    button.title = active ? `從快捷鍵 ${keys[index]} 移除` : `放入快捷鍵 ${keys[index]}`;
+    button.disabled = locked;
+    button.title = active ? `從快捷鍵 ${keys[index]} 移除` : locked ? `先設定快捷鍵 ${keys[index - 1]}` : `放入快捷鍵 ${keys[index]}`;
     button.setAttribute('aria-pressed', String(active));
     button.addEventListener('click', () => sendHotbarEdit(active
         ? { action: 'clear', group, index }

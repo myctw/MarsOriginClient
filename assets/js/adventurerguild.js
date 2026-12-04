@@ -250,6 +250,14 @@ function adventurerGuildDate(ms) {
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+// 訂閱說明裡「基本」數量包含的加成 (冒險者公會等級、帳號的公會聲望崇拜)
+function adventurerGuildBonusText(d) {
+    const parts = [];
+    if (d.guildBonus) parts.push(`冒險者公會等級 +${d.guildBonus}`);
+    if (d.repBonus) parts.push(`公會聲望崇拜 +${d.repBonus}`);
+    return parts.length ? `，含${parts.join('、')}` : '';
+}
+
 function renderAdventurerGuildSubscription() {
     const sub = adventurerGuild.data.subscription;
     const box = $('adventurerGuildSubBox');
@@ -266,7 +274,7 @@ function renderAdventurerGuildSubscription() {
         ? `目前 Lv${sub.level} (+${sub.level * sub.perLevel} ${sub.unit})，已付費到 ${adventurerGuildDate(sub.paidUntil)}`
         : '未訂閱';
     $('adventurerGuildSubRule').textContent =
-        `每一級增加 ${sub.perLevel} ${sub.unit} (基本 ${base}，最多 Lv${sub.maxLevel})。訂閱時立即從寄物櫃存款扣除一期費用，`
+        `每一級增加 ${sub.perLevel} ${sub.unit} (基本 ${base}${adventurerGuildBonusText(adventurerGuild.data)}，最多 Lv${sub.maxLevel})。訂閱時立即從寄物櫃存款扣除一期費用，`
         + `之後每 ${sub.periodDays} 天從寄物櫃存款扣款一次。不會自動扣款：帳號內的角色使用寄物櫃、存款或帳號角色功能時，才一次補扣已到期的期數。`
         + `存款不足時暫停冒險者商會的所有功能，帳號被處以罰金 (觸發角色的等級 × ${adventurerGuildFormat(sub.penaltyPerLevel)});`
         + '罰金綁定帳號，帳號角色前往冒險者商會時自動從身上扣除，直到繳清。暫停中只能存入存款 (自動補繳訂閱費) 或取消訂閱 (已到期未付的費用仍要繳);'

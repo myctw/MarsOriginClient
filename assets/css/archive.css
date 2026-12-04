@@ -1,0 +1,123 @@
+/* 檔案館 (archive.html):疊在 static-page.css 之上;四個分頁 (職業、王國、冒險者公會、歷史) 由 archive.js 切換 */
+.archive-header, .archive, .site-footer { width: min(980px, 100% - 32px); }
+.archive-nav { align-items: center; }
+.archive-nav [aria-current="page"] { color: #fff; font-weight: 700; text-decoration: none; border-bottom: 2px solid #f0c87a; }
+.archive-nav .archive-play { padding: 4px 12px; color: #2a1c0c; font-weight: 700; text-decoration: none; background: linear-gradient(180deg, #f0d79b, #c8a25a); border-radius: 999px; }
+.archive-nav .archive-play:hover { color: #2a1c0c; filter: brightness(1.08); }
+.archive p, .archive li { max-width: none; }
+.archive .lead { max-width: 75ch; }
+.archive-view[hidden] { display: none; }
+.archive-status { min-height: 1.5em; margin: 6px 0; color: #b9a98a; font-size: 14px; }
+.archive-status.is-error { color: #ffb38a; }
+/* Cinzel / Georgia 預設是舊式數字 (0 看起來像 o),改成等高數字 */
+.gl-level, .guild-level span, .tl-date { font-variant-numeric: lining-nums tabular-nums; }
+
+/* 職業顏色 (與遊戲內職業名稱的顏色一致) */
+[data-color="mage"] { --class-color: #69ccf0; }
+[data-color="paladin"] { --class-color: #f58cba; }
+[data-color="thief"] { --class-color: #fff569; }
+[data-color="warrior"] { --class-color: #c79c6e; }
+[data-color="swordman"] { --class-color: #ff7d0a; }
+[data-color="bard"] { --class-color: #b56cff; }
+[data-color="fighter"] { --class-color: #abd473; }
+
+/* 職業 */
+.class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.class-card { margin: 0; padding: 14px 16px; background: #1b140e; border: 1px solid #3a2c1f; border-top: 3px solid var(--class-color, #8a6d3b); border-radius: 10px; }
+.class-card h2 { margin: 0 0 8px; padding: 0; color: var(--class-color, #f3dc9b); font-size: 21px; border: 0; }
+.class-card h2 small, .kingdom h2 small { margin-left: 6px; color: #b9a98a; font-size: 14px; font-weight: 400; }
+.class-card dl, .kingdom-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 8px; font-size: 14px; }
+.class-card dt, .kingdom-facts dt { color: #9c8a6a; }
+.class-card dd, .kingdom-facts dd { margin: 0; }
+.class-card p { margin: 0; color: #d8ccb2; font-size: 15px; line-height: 1.7; }
+
+/* 王國 */
+.kingdom-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+.kingdom-picker button { min-height: 40px; padding: 6px 14px; color: #eadfc8; font: inherit; font-size: 15px; cursor: pointer; background: #1b140e; border: 1px solid #5c4a26; border-radius: 999px; }
+.kingdom-picker button:hover { border-color: #f0c87a; }
+.kingdom-picker button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+.kingdom-picker button[aria-selected="true"] { color: #2a1c0c; font-weight: 700; background: linear-gradient(180deg, #f0d79b, #c8a25a); border-color: #f0d79b; }
+.kingdom { margin: 0 0 18px; padding: 16px 20px; background: #1b140e; border: 1px solid #3a2c1f; border-left: 4px solid var(--class-color, #8a6d3b); border-radius: 10px; }
+.kingdom[hidden] { display: none; }
+.kingdom h2 { margin: 0; padding: 0; border: 0; font-size: 24px; }
+.kingdom-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.kingdom-tags span { padding: 1px 10px; color: var(--class-color, #f3dc9b); font-size: 13px; border: 1px solid currentColor; border-radius: 999px; }
+.kingdom-facts { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3a2c1f; }
+
+/* 冒險者公會 */
+.guild-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.guild-summary[hidden] { display: none; }
+.guild-level { display: grid; place-items: center; width: 110px; height: 110px; color: #f3dc9b; background: radial-gradient(circle, #3a2412, #120d09); border: 2px solid #c8a25a; border-radius: 50%; }
+.guild-level span { font-family: Cinzel, Georgia, serif; font-size: 44px; font-weight: 700; line-height: 1; }
+.guild-level small { margin-top: -18px; color: #b9a98a; font-size: 11px; letter-spacing: .2em; }
+.guild-progress { flex: 1 1 260px; min-width: 0; }
+.guild-progress-title { margin: 0 0 6px; font-size: 17px; }
+.guild-progress-title strong { color: #f3dc9b; }
+.guild-progress .meta { margin: 4px 0 0; }
+.archive-bar { height: 12px; overflow: hidden; background: #0b0807; border: 1px solid #5c4a26; border-radius: 999px; }
+.archive-bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #c8a25a, #f0d79b); }
+.guild-levels { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.guild-levels li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; margin: 0; padding: 10px 14px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 8px; }
+.guild-levels li.is-locked { opacity: .65; }
+.guild-levels li.is-current { border-color: #c8a25a; box-shadow: 0 0 0 1px #c8a25a55; }
+.guild-levels li.is-next { border-style: dashed; border-color: #8a6d3b; opacity: 1; }
+.gl-level { color: #f3dc9b; font-family: Cinzel, Georgia, serif; font-weight: 700; }
+.gl-name { font-weight: 700; }
+.gl-perk { grid-column: 2 / 3; color: #d8ccb2; font-size: 14px; }
+.gl-status { grid-row: 1 / 3; grid-column: 3; color: #9c8a6a; font-size: 13px; text-align: right; white-space: nowrap; }
+.guild-levels li:not(.is-locked) .gl-status { color: #9fd38a; }
+.rep-tiers td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guild-rank { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 10px 0 0; padding: 0; list-style: none; }
+.guild-rank li { display: flex; gap: 8px; align-items: baseline; margin: 0; padding: 6px 10px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 6px; }
+.guild-rank .gr-rank { min-width: 2.2em; color: #9c8a6a; font-variant-numeric: tabular-nums; text-align: right; }
+.guild-rank li:nth-child(-n+3) .gr-rank { color: #f3dc9b; font-weight: 700; }
+.guild-rank .gr-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.guild-rank .gr-points { color: #cbbd9f; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 歷史:日期在前的時間軸 */
+.timeline { margin: 14px 0 0; padding: 0 0 0 18px; list-style: none; border-left: 2px solid #5c4a26; }
+.timeline li { position: relative; margin: 0 0 16px; padding-left: 14px; }
+.timeline li::before { content: ""; position: absolute; left: -25px; top: .55em; width: 12px; height: 12px; background: #120d09; border: 2px solid #c8a25a; border-radius: 50%; }
+.timeline li.is-guild::before { background: #c8a25a; }
+.tl-date { display: block; color: #f0c87a; font-family: Cinzel, Georgia, serif; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tl-badge { display: inline-block; margin-right: 6px; padding: 0 8px; color: #2a1c0c; font-size: 12px; font-weight: 700; background: #c8a25a; border-radius: 999px; vertical-align: 1px; }
+.tl-link { margin-left: 6px; font-size: 14px; }
+
+@media (max-width: 600px) {
+    .archive-nav { gap: 2px 12px; }
+    .guild-levels li { grid-template-columns: 48px minmax(0, 1fr); }
+    .gl-status { grid-row: auto; grid-column: 2; text-align: left; }
+    .guild-level { width: 88px; height: 88px; }
+    .guild-level span { font-size: 36px; }
+}
+
+/* 新手專區 (newbie.html) */
+.newbie-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.newbie-toc a { padding: 4px 14px; font-size: 14px; text-decoration: none; border: 1px solid #5c4a26; border-radius: 999px; }
+.newbie-toc a:hover { border-color: #f0c87a; }
+.attr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.attr-card { padding: 12px 16px; background: #1b140e; border: 1px solid #3a2c1f; border-top: 3px solid var(--attr-color, #8a6d3b); border-radius: 10px; }
+.attr-card h3 { margin: 0 0 6px; color: var(--attr-color, #f3dc9b); font-size: 19px; }
+.attr-card h3 small { margin-left: 6px; color: #9c8a6a; font-family: Cinzel, Georgia, serif; font-size: 13px; letter-spacing: .1em; }
+.attr-card ul { margin: 0; padding-left: 1.2em; font-size: 15px; }
+[data-attr="str"] { --attr-color: #ff8a6a; }
+[data-attr="int"] { --attr-color: #69ccf0; }
+[data-attr="wis"] { --attr-color: #b9a2ff; }
+[data-attr="dex"] { --attr-color: #9fd38a; }
+[data-attr="con"] { --attr-color: #f0c87a; }
+.newbie-pick { padding-left: 1.2em; }
+.newbie-classes { margin-top: 10px; }
+.newbie-classes th[scope="row"], .newbie-tips dt { color: var(--class-color, #e8d3a0); }
+.newbie-tips { margin: 8px 0 0; }
+.newbie-tips dt { margin-top: 10px; font-weight: 700; }
+.newbie-tips dd { margin: 2px 0 0; color: #d8ccb2; }
+@media (max-width: 600px) {
+    .newbie-classes { display: block; overflow-x: auto; }
+}
+
+/* 王國分頁的主城地圖 (assets/maps/*.svg,tools/build_area_maps.js 產生) */
+.kingdom-map { margin: 14px 0 0; }
+.kingdom-map a { display: block; overflow: hidden; border: 1px solid #5c4a26; border-radius: 8px; }
+.kingdom-map img { display: block; width: 100%; height: auto; }
+.kingdom-map a:hover { border-color: #f0c87a; }
+.kingdom-map figcaption { margin-top: 4px; color: #9c8a6a; font-size: 13px; text-align: center; }

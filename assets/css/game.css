@@ -525,6 +525,44 @@ body.theme-diablo #settingsPanel .password-change-status.is-ok { color: #8fe3a0;
     .combat-end { animation: none; }
 }
 
+/* ===== 斷線提示 (game.js scheduleReconnect):畫面上方中央,蓋在登入畫面與所有面板之上 ===== */
+.reconnect-notice {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 1400;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    max-width: calc(100vw - 24px);
+    padding: 10px 14px;
+    color: #f3e6c8;
+    font-size: 15px;
+    background: #1d1712f2;
+    border: 1px solid #c8a96ab3;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px #000c;
+    transform: translateX(-50%);
+}
+.reconnect-notice[hidden] { display: none; }
+.reconnect-notice #reconnectText { text-align: center; }
+.reconnect-notice #reconnectText > span { display: inline-block; white-space: nowrap; }
+.reconnect-btn {
+    padding: 4px 12px;
+    color: #1d1712;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #e0c27a;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.reconnect-btn:hover:not(:disabled) { background: #f3d68f; }
+.reconnect-btn:disabled { cursor: wait; opacity: .6; }
+
 /* ===== 九宮格方向按鈕:只在手機顯示,樣式在 layout-mobile.css ===== */
 .mobile-numpad { display: none; }
 
@@ -573,6 +611,7 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .quick-items > :nth-child(4) { grid-area: 4 / 1; }
 .quick-items > :nth-child(5) { grid-area: 3 / 1; }
 .quick-items > :nth-child(6) { grid-area: 2 / 1; }
+.quick-items > :nth-child(8) { grid-area: 1 / 1; }
 .quick-items[hidden] { display: none; }
 .quick-btn {
     position: static;
@@ -622,7 +661,8 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 }
 /* ===== 技能 / 藥水快捷鍵 (hotbar.js) =====
    沿用 .quick-bar 的顏色變數、定位與拖曳 (外層透明不接點擊),按鈕沿用 .quick-btn;預設在輸出區左下角。
-   網頁版技能 (1~5) 與藥水 (6、7) 排成一列;手機版固定在底部區塊 (layout-mobile.css .hotbar.is-docked) */
+   網頁版技能 (1~5) 與藥水 (6、7) 排成一列;手機版固定在底部區塊 (layout-mobile.css .hotbar.is-docked)
+   網頁版與手機版都只顯示有擺技能或藥水的格子:空格 (.is-empty) 與整組都空的組不顯示 (全部都空時 hotbar.js 隱藏整個快捷鍵) */
 /* 與快捷指令列拖到重疊時,快捷指令列在上面 */
 .hotbar { z-index: 1000; flex-direction: row; align-items: flex-end; gap: 14px; }
 .hotbar-group { display: flex; gap: 8px; }
@@ -651,7 +691,8 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .hotbar-key { right: -4px; bottom: -4px; }
 .hotbar-count { left: -4px; top: -4px; color: #fff; }
 .hotbar-count[hidden] { display: none; }
-.hotbar-btn.is-empty { color: #f3e6c880; background: #1d171299; border-style: dashed; box-shadow: none; }
+.hotbar-group.is-empty,
+.hotbar-btn.is-empty { display: none; }
 .hotbar-btn.is-disabled { opacity: .55; }
 /* 冷卻:整顆蓋上灰色,--cd (0~1turn) 是已經過的比例;遮罩從 12 點方向順時鐘挖空,轉過的部分露出原本的彩色 */
 .hotbar-btn::after {

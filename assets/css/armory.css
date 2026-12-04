@@ -1,4 +1,4 @@
-/* 封測角色查詢頁 (armory.html):疊在 static-page.css 之上;版面參考英雄榜 (左右兩排裝備、中間徽章) */
+/* 封測角色查詢頁 (betaarmory.html):疊在 static-page.css 之上;版面參考英雄榜 (左右兩排裝備、中間徽章) */
 main.armory { width: min(980px, 100% - 32px); }
 .armory-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 18px 0 6px; }
 .armory-search label { color: #e8d3a0; font-weight: 700; }

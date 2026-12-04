@@ -374,6 +374,7 @@ function questCard(quest, kind) {
     const head = gpEl('div', 'gp-quest-head');
     head.append(gpEl('h3', 'gp-quest-title', quest.title));
     const period = QUEST_PERIOD[quest.period];
+    if (quest.badge) head.append(gpEl('span', 'gp-badge is-hero', quest.badge));
     if (period) head.append(gpEl('span', `gp-badge ${period[1]}`, period[0]));
     if (quest.level) head.append(gpEl('span', 'gp-badge', `Lv${quest.level}`));
     if (kind === 'active' && quest.stageCount) head.append(gpEl('span', 'gp-item-meta', `階段 ${Math.min(quest.stageIndex, quest.stageCount)}/${quest.stageCount}`));
@@ -392,17 +393,19 @@ function questCard(quest, kind) {
         // 一個階段有多個目標 (例如兩種怪,不限順序) 時每個目標一條進度
         const progressList = Array.isArray(quest.objectives) && quest.objectives.length ? quest.objectives : [o];
         for (const item of progressList) {
-            if (!item || (item.type !== 'kill' && item.type !== 'give')) continue;
+            // count:冒險者公會任務的進度 (伺服器給好文字 label)
+            if (!item || !['kill', 'give', 'count'].includes(item.type)) continue;
             const progress = gpEl('div', 'gp-progress');
             const bar = gpEl('span', 'gp-progress-bar');
             const fill = gpEl('i');
             fill.style.width = `${Math.round((item.progress / Math.max(1, item.required)) * 100)}%`;
             bar.append(fill);
-            const label = item.type === 'kill' ? `擊殺 ${item.target} ${item.progress}/${item.required}` : `交出 ${item.item} ${item.progress}/${item.required}（身上 ${item.owned}）`;
+            const label = item.type === 'count' ? item.label
+                : item.type === 'kill' ? `擊殺 ${item.target} ${item.progress}/${item.required}` : `交出 ${item.item} ${item.progress}/${item.required}（身上 ${item.owned}）`;
             progress.append(gpEl('span', '', label), bar);
             card.append(progress);
         }
-        if (!quest.action && o && o.type !== 'kill') {
+        if (!quest.action && o && (o.type === 'whisper' || o.type === 'give')) {
             const where = o.type === 'whisper' ? `${o.target} 不在這裡` : (o.type === 'give' && !o.owned ? `身上還沒有${o.item}` : '收件人不在這裡');
             card.append(gpEl('p', 'gp-quest-hint', where));
         }
@@ -420,6 +423,7 @@ function renderQuestPanel() {
     $('questCountActive').textContent = d.active.length ? `(${d.active.length})` : '';
     $('questCountDone').textContent = d.done.length ? `(${d.done.length})` : '';
     gpSetTab(GP_PANELS.quest, questState.tab);
+    $('questDoneNote').hidden = questState.tab !== 'done';
     const list = d[questState.tab] || [];
     $('questList').replaceChildren(...list.map(quest => questCard(quest, questState.tab)));
     const empty = { available: '這裡沒有可以接的任務', active: '目前沒有進行中的任務', done: '還沒有完成過任務' };
@@ -449,11 +453,11 @@ gpOnClose.quest = () => gpSend('quest', { action: 'close' });
 // ============================================================
 // 事件
 // ============================================================
-// 快捷列的「狀態」「物品」「任務」「技能」「稱號」「名單」「貨幣」(狀態與後四個的面板在 charpanels.js,點擊時才查找);
+// 快捷列的「狀態」「物品」「任務」「技能」「稱號」「名單」「貨幣」「聲望」(狀態與後五個的面板在 charpanels.js,點擊時才查找);
 // 「狀態」只有手機版打開角色狀態畫面,網頁版照舊送出 score 指令 (會回顯);
 // 裝備在「物品」打開的行囊裡切換分頁
-// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,貨幣送 exchange
-const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], currency: ['exchange'] };
+// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,貨幣送 exchange,聲望送 guild
+const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], currency: ['exchange'], reputation: ['guild'] };
 const QUICK_PANEL_OPEN = {
     inventory: () => openInventoryPanel('bag'),
     equipment: () => openInventoryPanel('equip'),
@@ -462,6 +466,7 @@ const QUICK_PANEL_OPEN = {
     title: () => openTitlePanel(),
     who: () => openWhoPanel(),
     currency: () => openCurrencyPanel(),
+    reputation: () => openReputationPanel(),
     score: () => (isMobileLayout() ? openStatusPanel() : sendMessage('score'))
 };
 document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
