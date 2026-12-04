@@ -252,6 +252,7 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .auth-field label, .auth-label { font-size: calc(15px + var(--font-delta, 0px)); }
 .auth-field input { font-size: calc(16px + var(--font-delta, 0px)); }
 .auth-hint { font-size: calc(13px + var(--font-delta, 0px)); }
+.auth-newbie { font-size: calc(13px + var(--font-delta, 0px)); }
 .auth-check { font-size: calc(15px + var(--font-delta, 0px)); }
 .auth-error { font-size: calc(14px + var(--font-delta, 0px)); }
 .auth-notice { font-size: calc(14px + var(--font-delta, 0px)); }

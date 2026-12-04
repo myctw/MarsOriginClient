@@ -1,8 +1,11 @@
 // 冒險者商會的畫面 (各王國主城的服務生,adventurerGuild 指令)。由 index.html 在 game.js 之後載入
 // 使用 game.js 的 $、ws、isOpen、getClientView、resetInactivityTimer
 // 伺服器送 { type: 'adventurerGuild', action }:
-//   account { mail, limit, removeFee, gold, members: [角色], others: [角色], message? }   帳號角色畫面
-//   locker  { capacity, withdrawFee, gold, inventoryMax, locker: [物品], inventory: [物品], message? }  寄物櫃畫面
+//   account { mail, limit, baseLimit, guildBonus, expansionBonus, removeFee, gold, storedGold, isMember, members: [角色], others: [角色],
+//             expansion: { bought, max, steps: [{ step, fee }] } | null, message? }   帳號角色畫面 (expansion:帳號角色擴充,一次性購買)
+//   locker  { capacity, baseCapacity, guildBonus, repBonus, subBonus, overCapacity, withdrawFee, gold, storedGold, inventoryMax, locker: [物品], inventory: [物品],
+//             subscription: { level, paidUntil, renew, periodDays, levels: [{ level, slots, fee }] } | null, message?, warn? }  寄物櫃畫面
+//             warn:message 是超過格數的警告 (紅色)
 //   bag     { tier, maxTier, gold, inventoryMax, bonus, tiers: [{ tier, slots, total, fee }], title, message? }  背包擴充畫面
 //           購買送 { adventurerGuild: { action: 'buyBag', tier } } (按兩次確認)
 //   error   { message, close }
@@ -10,13 +13,12 @@
 //   confirmAccount:文字指令 adventurerguild account ok,等同按「儲存」
 //   暫存 (left / right) 只在畫面上,關閉畫面就放棄;送出後由伺服器逐一檢查,不符合就全部退回
 //   角色 { name, cnName, level, className, online, self };物品 { uid, label, count, locked?, reason? }
-//   兩種畫面另外帶 storedGold (寄物櫃存款)、subscription (訂閱擴充:level、fees[1~10]、paidUntil…)、suspended (欠費暫停中)
 // 點選名稱 / 物品在兩區之間移動 (只改畫面),按儲存 / 確認才送出結構化訊息:
 //   { adventurerGuild: { action: 'saveAccount', members: [name] } }
 //   { adventurerGuild: { action: 'applyLocker', deposit: [uid], withdraw: [uid] } }
-// 存款與訂閱立即送出 (訂閱 / 取消要按兩次確認):
+// 存款、訂閱與購買立即送出 (訂閱 / 取消續訂 / 購買要按兩次確認):
 //   { adventurerGuild: { action: 'depositGold' | 'withdrawGold', amount } }
-//   { adventurerGuild: { action: 'subscribe', kind, level } }、{ adventurerGuild: { action: 'cancelSubscription', kind } }
+//   { adventurerGuild: { action: 'subscribe', level } }、{ adventurerGuild: { action: 'cancelSubscription' } }、{ adventurerGuild: { action: 'buyRoster', step } }
 const adventurerGuildPanel = $('adventurerGuildPanel');
 const adventurerGuildConfirm = $('adventurerGuildConfirm');
 const adventurerGuildBanner = $('adventurerGuildBanner');
@@ -165,19 +167,18 @@ function renderAdventurerGuild() {
     $('adventurerGuildLeftCount').textContent = `${adventurerGuild.left.length}/${isAccount ? d.limit : d.capacity}`;
     $('adventurerGuildRightCount').textContent = isAccount ? `${adventurerGuild.right.length}` : `${adventurerGuild.right.length}/${d.inventoryMax ?? '-'}`;
     $('adventurerGuildNote').textContent = isAccount
-        ? `點選角色名稱即可在兩區之間移動，按「儲存」才生效。帳號最多 ${d.limit} 個角色；每移出一個角色需要 ${adventurerGuildFormat(d.removeFee)} 金幣，移入免費。`
+        ? `點選角色名稱即可在兩區之間移動，按「儲存」才生效。帳號最多 ${d.limit} 個角色 (${adventurerGuildLimitText(d)})；每移出一個角色需要 ${adventurerGuildFormat(d.removeFee)} 金幣，移入免費。`
         : `點選物品即可在寄物櫃與背包之間移動，按「確認」才生效。存入免費；取出每件需要 ${adventurerGuildFormat(d.withdrawFee)} 金幣 (等級 × 100)。已綁定的物品不能存入。`;
     renderAdventurerGuildList($('adventurerGuildLeftList'), adventurerGuild.left, 'left');
     renderAdventurerGuildList($('adventurerGuildRightList'), adventurerGuild.right, 'right');
 
     const cost = adventurerGuildCost();
     const enough = (d.gold || 0) >= cost;
-    const suspended = Boolean(d.suspended);
     $('adventurerGuildCost').textContent = adventurerGuildFormat(cost);
     $('adventurerGuildCost').classList.toggle('is-short', !enough);
     $('adventurerGuildGold').textContent = adventurerGuildFormat(d.gold);
     adventurerGuildConfirm.textContent = adventurerGuild.pending ? '處理中…' : (isAccount ? '儲存' : '確認');
-    adventurerGuildConfirm.disabled = adventurerGuild.pending || suspended || !adventurerGuildChanged() || !enough;
+    adventurerGuildConfirm.disabled = adventurerGuild.pending || !adventurerGuildChanged() || !enough;
     $('adventurerGuildReset').disabled = adventurerGuild.pending || !adventurerGuildChanged();
     if (adventurerGuildChanged() && !enough) setAdventurerGuildBanner(`金幣不足，需要 ${adventurerGuildFormat(cost)} 金幣`, 'error');
     renderAdventurerGuildGold();
@@ -191,8 +192,7 @@ function renderAdventurerGuildGold() {
     if (box.hidden) return;
     $('adventurerGuildStored').textContent = adventurerGuildFormat(adventurerGuild.data.storedGold);
     $('adventurerGuildGoldIn').disabled = adventurerGuild.pending;
-    // 暫停中只能存入 (補繳),不能提領
-    $('adventurerGuildGoldOut').disabled = adventurerGuild.pending || Boolean(adventurerGuild.data.suspended);
+    $('adventurerGuildGoldOut').disabled = adventurerGuild.pending;
 }
 
 function sendAdventurerGuildGold(action) {
@@ -250,7 +250,15 @@ function adventurerGuildDate(ms) {
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// 訂閱說明裡「基本」數量包含的加成 (冒險者公會等級、帳號的公會聲望崇拜)
+// 帳號角色上限的組成 (基本、冒險者公會等級、帳號角色擴充)
+function adventurerGuildLimitText(d) {
+    const parts = [`基本 ${(d.baseLimit || 0) - (d.guildBonus || 0)}`];
+    if (d.guildBonus) parts.push(`冒險者公會等級 +${d.guildBonus}`);
+    if (d.expansionBonus) parts.push(`擴充 +${d.expansionBonus}`);
+    return parts.join('、');
+}
+
+// 寄物櫃格數的組成 (基本、冒險者公會等級、公會聲望崇拜)
 function adventurerGuildBonusText(d) {
     const parts = [];
     if (d.guildBonus) parts.push(`冒險者公會等級 +${d.guildBonus}`);
@@ -258,59 +266,119 @@ function adventurerGuildBonusText(d) {
     return parts.length ? `，含${parts.join('、')}` : '';
 }
 
+function adventurerGuildSubHead(labels) {
+    const head = $('adventurerGuildSubHead');
+    head.textContent = '';
+    [...labels, ''].forEach(text => {
+        const th = document.createElement('th');
+        th.textContent = text;
+        head.appendChild(th);
+    });
+}
+
+// 一列:文字欄位 + 按鈕 (按兩次確認)
+function adventurerGuildSubRow(tbody, { cells, rowClass, label, disabled, title, ariaLabel, armKey, payload }) {
+    const tr = document.createElement('tr');
+    if (rowClass) tr.className = rowClass;
+    cells.forEach(text => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+    });
+    const td = document.createElement('td');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'adventurerguild-mini';
+    button.textContent = label;
+    button.disabled = disabled;
+    if (title) button.title = title;
+    button.setAttribute('aria-label', ariaLabel);
+    button.addEventListener('click', () => armAdventurerGuild(armKey, button, label, () => sendAdventurerGuildSub(payload)));
+    td.appendChild(button);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+}
+
 function renderAdventurerGuildSubscription() {
-    const sub = adventurerGuild.data.subscription;
+    const d = adventurerGuild.data;
+    const isLocker = adventurerGuild.mode === 'locker';
+    const info = isLocker ? d.subscription : d.expansion;
     const box = $('adventurerGuildSubBox');
-    box.hidden = !sub;
-    if (!sub) return;
+    box.hidden = !info;
+    if (!info) return;
     if (adventurerGuildArmed) {
         clearTimeout(adventurerGuildArmed.timer);
         adventurerGuildArmed = null;
     }
-    const canManage = adventurerGuild.mode === 'locker' || adventurerGuild.data.isMember;
-    const base = adventurerGuild.mode === 'locker' ? adventurerGuild.data.baseCapacity : adventurerGuild.data.baseLimit;
-    $('adventurerGuildSubTitle').textContent = `訂閱${sub.title}`;
-    $('adventurerGuildSubState').textContent = sub.level
-        ? `目前 Lv${sub.level} (+${sub.level * sub.perLevel} ${sub.unit})，已付費到 ${adventurerGuildDate(sub.paidUntil)}`
-        : '未訂閱';
-    $('adventurerGuildSubRule').textContent =
-        `每一級增加 ${sub.perLevel} ${sub.unit} (基本 ${base}${adventurerGuildBonusText(adventurerGuild.data)}，最多 Lv${sub.maxLevel})。訂閱時立即從寄物櫃存款扣除一期費用，`
-        + `之後每 ${sub.periodDays} 天從寄物櫃存款扣款一次。不會自動扣款：帳號內的角色使用寄物櫃、存款或帳號角色功能時，才一次補扣已到期的期數。`
-        + `存款不足時暫停冒險者商會的所有功能，帳號被處以罰金 (觸發角色的等級 × ${adventurerGuildFormat(sub.penaltyPerLevel)});`
-        + '罰金綁定帳號，帳號角色前往冒險者商會時自動從身上扣除，直到繳清。暫停中只能存入存款 (自動補繳訂閱費) 或取消訂閱 (已到期未付的費用仍要繳);'
-        + '訂閱費與罰金都繳清才恢復，恢復前不能再訂閱。變更等級從當下重新起算，取消與變更都不退還剩餘天數的費用。'
-        + (canManage ? '' : ' (只有帳號內的角色可以變更訂閱)');
-
     const tbody = $('adventurerGuildSubTable');
     tbody.textContent = '';
-    sub.fees.forEach(({ level, fee }) => {
-        const tr = document.createElement('tr');
-        if (level === sub.level) tr.className = 'is-current';
-        const cells = [`Lv${level}`, `+${level * sub.perLevel} ${sub.unit}`, `${adventurerGuildFormat(fee)} 金幣`];
-        cells.forEach(text => {
-            const td = document.createElement('td');
-            td.textContent = text;
-            tr.appendChild(td);
-        });
-        const td = document.createElement('td');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'adventurerguild-mini';
-        const label = level === sub.level ? '目前等級' : (sub.level ? '變更' : '訂閱');
-        button.textContent = label;
-        button.disabled = !canManage || adventurerGuild.pending || level === sub.level || Boolean(adventurerGuild.data.suspended);
-        button.setAttribute('aria-label', `${label}${sub.title} Lv${level}，每 ${sub.periodDays} 天 ${adventurerGuildFormat(fee)} 金幣`);
-        button.addEventListener('click', () => armAdventurerGuild(`sub-${level}`, button, label, () => sendAdventurerGuildSub({ action: 'subscribe', kind: sub.kind, level })));
-        td.appendChild(button);
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-    });
     const cancel = $('adventurerGuildSubCancel');
-    cancel.textContent = '取消訂閱';
+    cancel.textContent = '取消續訂';
     cancel.classList.remove('is-armed');
-    cancel.hidden = !sub.level;
-    cancel.disabled = !canManage || adventurerGuild.pending;
-    cancel.onclick = () => armAdventurerGuild('cancel', cancel, '取消訂閱', () => sendAdventurerGuildSub({ action: 'cancelSubscription', kind: sub.kind }));
+    if (isLocker) renderAdventurerGuildLockerSub(info, tbody, cancel);
+    else renderAdventurerGuildRosterExpansion(info, tbody, cancel);
+}
+
+// 寄物櫃擴充訂閱 (1~3 級,每期從寄物櫃存款扣款)
+function renderAdventurerGuildLockerSub(sub, tbody, cancel) {
+    const d = adventurerGuild.data;
+    const current = sub.levels.find(l => l.level === sub.level);
+    $('adventurerGuildSubTitle').textContent = '寄物櫃擴充訂閱';
+    $('adventurerGuildSubState').textContent = current
+        ? `目前 Lv${sub.level} (+${current.slots} 格)，已付費到 ${adventurerGuildDate(sub.paidUntil)}${sub.renew ? '' : '・已取消續訂'}`
+        : '未訂閱';
+    $('adventurerGuildSubRule').textContent =
+        `基本 ${d.baseCapacity} 格${adventurerGuildBonusText(d)}。訂閱或變更等級時立即從寄物櫃存款扣除一期 (${sub.periodDays} 天) 的費用，從當下起算；`
+        + `到期後，帳號內的角色登入時自動從寄物櫃存款續扣一期，存款不足就結束訂閱。`
+        + '取消續訂後已付費的期間照常有效，到期前可以恢復續訂。訂閱結束後，超過格數的物品只能取出，直到回到格數以內或重新訂閱。變更等級不退還剩餘天數的費用。';
+    adventurerGuildSubHead(['等級', '效果', `費用 / ${sub.periodDays} 天`]);
+    sub.levels.forEach(({ level, slots, fee }) => {
+        const isCurrent = level === sub.level;
+        const label = isCurrent ? (sub.renew ? '目前等級' : '恢復續訂') : (sub.level ? '變更' : '訂閱');
+        const needGold = !(isCurrent && !sub.renew);
+        const short = needGold && (d.storedGold || 0) < fee;
+        adventurerGuildSubRow(tbody, {
+            cells: [`Lv${level}`, `+${slots} 格`, `${adventurerGuildFormat(fee)} 金幣`],
+            rowClass: isCurrent ? 'is-current' : '',
+            label,
+            disabled: adventurerGuild.pending || (isCurrent && sub.renew) || short,
+            title: short ? '寄物櫃存款不足' : '',
+            ariaLabel: `${label}寄物櫃擴充 Lv${level}，+${slots} 格，每 ${sub.periodDays} 天 ${adventurerGuildFormat(fee)} 金幣`,
+            armKey: `sub-${level}`,
+            payload: { action: 'subscribe', level }
+        });
+    });
+    cancel.hidden = !(sub.level && sub.renew);
+    cancel.disabled = adventurerGuild.pending;
+    cancel.onclick = () => armAdventurerGuild('cancel', cancel, '取消續訂', () => sendAdventurerGuildSub({ action: 'cancelSubscription' }));
+}
+
+// 帳號角色擴充 (依序購買,每次 +1,永久有效,從寄物櫃存款扣)
+function renderAdventurerGuildRosterExpansion(exp, tbody, cancel) {
+    const d = adventurerGuild.data;
+    $('adventurerGuildSubTitle').textContent = '帳號角色擴充';
+    $('adventurerGuildSubState').textContent = `已購買 ${exp.bought}/${exp.max} 次・寄物櫃存款 ${adventurerGuildFormat(d.storedGold)} 金幣`;
+    $('adventurerGuildSubRule').textContent =
+        `依序購買，每次帳號角色上限 +1，永久有效。費用從寄物櫃存款扣除 (在寄物櫃畫面存入)。`
+        + (d.isMember ? '' : ' (只有帳號內的角色可以購買)');
+    adventurerGuildSubHead(['次數', '效果', '費用']);
+    exp.steps.forEach(({ step, fee }) => {
+        const bought = step <= exp.bought;
+        const next = step === exp.bought + 1;
+        const short = next && (d.storedGold || 0) < fee;
+        const label = bought ? '已購買' : '購買';
+        adventurerGuildSubRow(tbody, {
+            cells: [`第 ${step} 次`, '+1 角色', `${adventurerGuildFormat(fee)} 金幣`],
+            rowClass: bought ? 'is-bought' : (next ? 'is-current' : ''),
+            label,
+            disabled: !next || !d.isMember || adventurerGuild.pending || short,
+            title: short ? '寄物櫃存款不足' : '',
+            ariaLabel: `${label}第 ${step} 次帳號角色擴充，+1 角色，${adventurerGuildFormat(fee)} 金幣`,
+            armKey: `roster-${step}`,
+            payload: { action: 'buyRoster', step }
+        });
+    });
+    cancel.hidden = true;
 }
 
 // ---------- 背包擴充 ----------
@@ -385,7 +453,7 @@ function openAdventurerGuildPanel(mode, data) {
         adventurerGuild.right = [...(data.inventory || [])];
     }
     adventurerGuildPanel.dataset.mode = mode;
-    setAdventurerGuildBanner(data.message || '', data.suspended ? 'error' : (data.message ? 'ok' : ''));
+    setAdventurerGuildBanner(data.message || '', data.warn ? 'error' : (data.message ? 'ok' : ''));
     if (data.message) $('adventurerGuildGoldInput').value = '';
     renderAdventurerGuild();
     adventurerGuildPanel.hidden = false;

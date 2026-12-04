@@ -171,10 +171,10 @@
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
     <link rel="stylesheet" href="./assets/css/gamepanels.css?v=2a7db96611">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
-    <link rel="stylesheet" href="./assets/css/auth.css?v=236ed93abc">
+    <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=a1602d3ac7">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=5510dc071c">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -632,15 +632,15 @@
                 <button id="adventurerGuildGoldOut" class="adventurerguild-mini" type="button">提領</button>
             </div>
         </div>
-        <!-- 訂閱擴充 (寄物櫃畫面:寄物櫃格數;帳號角色畫面:角色數) -->
+        <!-- 付費擴充 (寄物櫃畫面:寄物櫃擴充訂閱;帳號角色畫面:帳號角色擴充,一次性購買) -->
         <details id="adventurerGuildSubBox" class="adventurerguild-subbox">
             <summary><span id="adventurerGuildSubTitle">訂閱擴充</span> <span id="adventurerGuildSubState" class="adventurerguild-sub-state"></span></summary>
             <p id="adventurerGuildSubRule" class="adventurerguild-sub-rule"></p>
             <table class="adventurerguild-sub-table">
-                <thead><tr><th>等級</th><th>效果</th><th>每期費用</th><th></th></tr></thead>
+                <thead><tr id="adventurerGuildSubHead"><th>等級</th><th>效果</th><th>費用</th><th></th></tr></thead>
                 <tbody id="adventurerGuildSubTable"></tbody>
             </table>
-            <button id="adventurerGuildSubCancel" class="adventurerguild-mini" type="button">取消訂閱</button>
+            <button id="adventurerGuildSubCancel" class="adventurerguild-mini" type="button">取消續訂</button>
         </details>
         <div id="adventurerGuildBanner" class="adventurerguild-banner" role="status" aria-live="polite" hidden></div>
         <div class="adventurerguild-footer">
@@ -988,6 +988,7 @@
                     <li data-step="4">屬性</li>
                     <li data-step="5">確認</li>
                 </ol>
+                <p class="auth-newbie">第一次玩嗎？先看<a href="./newbie.html" target="_blank" rel="noopener">新手專區</a>：職業怎麼選、屬性怎麼分配。</p>
 
                 <fieldset class="auth-step" data-step="1">
                     <legend>帳號與密碼</legend>
@@ -1034,7 +1035,7 @@
                         <span>剩餘點數</span><strong id="authAttrRemain">30</strong><span>/ <span id="authAttrTotal">30</span></span>
                     </div>
                     <ul id="authAttrList" class="auth-attr-list"></ul>
-                    <p id="authAttrHint" class="auth-hint">每項基礎 8 點；49 級以前屬性最多 30 點。強烈建議體格至少 22 點。</p>
+                    <p id="authAttrHint" class="auth-hint">每項基礎 8 點；49 級以前屬性最多 30 點。強烈建議體格至少 24 點。</p>
                 </fieldset>
 
                 <fieldset class="auth-step" data-step="5" hidden>
@@ -1059,9 +1060,8 @@
             <footer class="auth-footer">
                 <p>免費、免下載的西方奇幻網頁文字 MUD。選擇七大職業之一，從七座王國出發，與夥伴組隊探索世界、挑戰龍族之王。</p>
                 <nav aria-label="遊戲資訊">
-                    <a href="./about.html">關於遊戲</a>
                     <a href="./newbie.html" title="職業與屬性說明">新手專區</a>
-                    <a href="./archive.html" title="職業、王國、冒險者公會與大事紀">檔案館</a>
+                    <a href="./archive.html" title="職業、地圖、世界設定與公會資料">檔案館</a>
                     <a href="./ios.html" title="iPhone / iPad 加入主畫面教學">加入主畫面</a>
                     <a href="./about.html#contact">聯絡我們</a>
                     <a href="./privacy.html">隱私權政策</a>
@@ -1128,7 +1128,7 @@
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
-    <script src="./assets/js/adventurerguild.js?v=6700c85fe8"></script>
+    <script src="./assets/js/adventurerguild.js?v=3c7d2e011d"></script>
     <script src="./assets/js/bulletin.js?v=2b69e3c90c"></script>
     <script src="./assets/js/gamepanels.js?v=51ec62b96f"></script>
     <script src="./assets/js/charpanels.js?v=cf04d976aa"></script>

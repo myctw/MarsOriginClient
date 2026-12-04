@@ -97,6 +97,10 @@
 .auth-field input[aria-invalid="true"] { border-color: var(--au-danger); }
 .auth-hint { min-height: 1.2em; margin: 0; color: var(--au-muted); font-size: 13px; line-height: 1.5; }
 .auth-hint:empty { min-height: 0; }
+/* 創角畫面上方的新手專區連結 (每個步驟都看得到) */
+.auth-newbie { margin: 0; padding: 8px 12px; border: 1px solid var(--au-line); border-radius: 8px; background: var(--au-surface); color: var(--au-muted); font-size: 13px; line-height: 1.5; }
+.auth-newbie a { margin: 0 2px; color: var(--au-accent); font-weight: 700; text-underline-offset: 3px; }
+.auth-newbie a:focus-visible { outline: 2px solid var(--au-gold); outline-offset: 1px; }
 .auth-hint.is-error { color: var(--au-danger); }
 .auth-hint.is-ok { color: var(--au-ok); }
 

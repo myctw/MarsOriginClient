@@ -152,6 +152,36 @@
                     : '完成公會任務得到的貢獻 pt 會列入排行。';
     }
 
+    // 冒險者商會的擴充:帳號角色上限、寄物櫃格數、背包擴充 (付費擴充沒開放時標示「尚未開放」)
+    function renderServices(data) {
+        const s = data.services;
+        if (!s) return;
+        const closed = s.enabled === false;
+        const paidNote = closed ? '尚未開放' : '';
+        const row = (cells, className) => {
+            const tr = el('tr', className);
+            cells.forEach((text, i) => tr.append(el(i ? 'td' : 'th', null, text)));
+            tr.firstChild.scope = 'row';
+            return tr;
+        };
+        const gold = n => `${fmt(n)} 金幣`;
+        $('serviceRoster').replaceChildren(
+            row(['基本', `${s.roster.base} 個角色`, '免費']),
+            ...s.roster.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 個`, '全服公會等級'], 'is-free')),
+            ...s.roster.expansion.map(e => row([`擴充第 ${e.step} 次`, '+1 個', paidNote || gold(e.fee)], closed ? 'is-closed' : 'is-paid'))
+        );
+        $('serviceLocker').replaceChildren(
+            row(['基本', `${s.locker.base} 格`, '免費']),
+            ...s.locker.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 格`, '全服公會等級'], 'is-free')),
+            row([`聲望「${s.locker.reputation.tier}」`, `+${s.locker.reputation.bonus} 格`, `帳號聲望 ${fmt(s.locker.reputation.min)}`], 'is-free'),
+            ...s.locker.subscription.levels.map(l => row([`訂閱 Lv${l.level}`, `+${l.slots} 格`, paidNote || `${gold(l.fee)} / ${s.locker.subscription.periodDays} 天`], closed ? 'is-closed' : 'is-paid'))
+        );
+        $('serviceBag').replaceChildren(...s.bag.map(b => row([`第 ${b.tier} 階`, `+${b.slots} 格`, gold(b.fee)])));
+        const status = $('servicesStatus');
+        status.hidden = !closed;
+        status.textContent = closed ? '帳號角色擴充與寄物櫃擴充訂閱尚未開放，開放時會在遊戲公告。' : '';
+    }
+
     function renderHistory(data) {
         const events = (data.history || []).map((event, index) => ({ ...event, index }))
             .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.index - a.index);
@@ -186,6 +216,7 @@
         try {
             const data = await fetchJson(API_URL, TIMEOUT_MS);
             renderGuild(data);
+            renderServices(data);
             renderHistory(data);
             const at = data.updatedAt ? new Date(data.updatedAt) : null;
             setStatus(at && !Number.isNaN(at.getTime())
@@ -195,6 +226,7 @@
             try {
                 const data = await fetchJson(FALLBACK_URL, TIMEOUT_MS);
                 renderGuild(data);
+                renderServices(data);
                 renderHistory(data);
                 setStatus('暫時連不上遊戲伺服器：下面是公會等級與聲望的說明，目前等級、排行與最新大事請稍後再來看。', true);
             } catch {

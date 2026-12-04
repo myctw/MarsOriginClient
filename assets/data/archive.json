@@ -131,6 +131,117 @@
    "contributors": 0
   }
  ],
+ "services": {
+  "enabled": null,
+  "roster": {
+   "base": 8,
+   "guild": [
+    {
+     "level": 3,
+     "bonus": 1
+    },
+    {
+     "level": 5,
+     "bonus": 1
+    },
+    {
+     "level": 7,
+     "bonus": 1
+    }
+   ],
+   "expansion": [
+    {
+     "step": 1,
+     "fee": 200000
+    },
+    {
+     "step": 2,
+     "fee": 500000
+    },
+    {
+     "step": 3,
+     "fee": 1000000
+    },
+    {
+     "step": 4,
+     "fee": 5000000
+    },
+    {
+     "step": 5,
+     "fee": 10000000
+    }
+   ]
+  },
+  "locker": {
+   "base": 20,
+   "guild": [
+    {
+     "level": 4,
+     "bonus": 2
+    },
+    {
+     "level": 6,
+     "bonus": 2
+    },
+    {
+     "level": 8,
+     "bonus": 2
+    }
+   ],
+   "reputation": {
+    "tier": "崇拜",
+    "min": 24000,
+    "bonus": 3
+   },
+   "subscription": {
+    "periodDays": 30,
+    "levels": [
+     {
+      "level": 1,
+      "slots": 5,
+      "fee": 300000
+     },
+     {
+      "level": 2,
+      "slots": 15,
+      "fee": 700000
+     },
+     {
+      "level": 3,
+      "slots": 25,
+      "fee": 1000000
+     }
+    ]
+   }
+  },
+  "bag": [
+   {
+    "tier": 1,
+    "slots": 2,
+    "fee": 1000
+   },
+   {
+    "tier": 2,
+    "slots": 2,
+    "fee": 10000
+   },
+   {
+    "tier": 3,
+    "slots": 2,
+    "fee": 100000
+   },
+   {
+    "tier": 4,
+    "slots": 2,
+    "fee": 1000000
+   },
+   {
+    "tier": 5,
+    "slots": 2,
+    "fee": 10000000
+   }
+  ]
+ },
  "history": [
   {
    "date": "2025/01/03",

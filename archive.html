@@ -18,8 +18,8 @@
     <meta property="og:description" content="七大職業、七座王國、冒險者公會與大事紀：這個世界由所有冒險者一起改變。">
     <meta property="og:url" content="https://marsorigin.myctw.cc/archive.html">
     <meta property="og:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
-    <link rel="stylesheet" href="./assets/css/static-page.css?v=20261130a">
-    <link rel="stylesheet" href="./assets/css/archive.css?v=20261204c">
+    <link rel="stylesheet" href="./assets/css/static-page.css?v=20261206a">
+    <link rel="stylesheet" href="./assets/css/archive.css?v=20261206c">
 </head>
 <body>
     <a class="skip-link" href="#content">跳到主要內容</a>
@@ -33,7 +33,7 @@
             <a href="#guild" data-view-link="guild">冒險者公會</a>
             <a href="#history" data-view-link="history">歷史</a>
             <a href="./betaarmory.html">封測角色紀念</a>
-            <a href="./" class="archive-play">回到遊戲</a>
+            <a href="./" class="nav-play">回到遊戲</a>
         </nav>
     </header>
 
@@ -262,6 +262,27 @@
                 <tbody id="repTiers"></tbody>
             </table>
 
+            <h2 id="services">冒險者商會的擴充</h2>
+            <p>七座主城的冒險者商會提供帳號共用的服務。全服公會等級與帳號的公會聲望會免費增加帳號角色上限與寄物櫃格數，也可以在商會付費擴充。付費擴充的費用都從<strong>寄物櫃存款</strong>扣除，需要先完成信箱驗證。在遊戲裡對商會服務生輸入 <code>adventurerguild</code> 查看。</p>
+            <p id="servicesStatus" class="archive-status" hidden></p>
+            <div class="service-grid">
+                <section class="card service-card" aria-labelledby="serviceRosterTitle">
+                    <h3 id="serviceRosterTitle">帳號角色上限</h3>
+                    <p class="meta">同一個已驗證信箱的角色是一個帳號，帳號內的角色共用寄物櫃與聲望。帳號角色擴充是一次性購買，永久有效，依序購買。</p>
+                    <table class="service-table"><thead><tr><th scope="col">來源</th><th scope="col">效果</th><th scope="col">條件 / 費用</th></tr></thead><tbody id="serviceRoster"></tbody></table>
+                </section>
+                <section class="card service-card" aria-labelledby="serviceLockerTitle">
+                    <h3 id="serviceLockerTitle">冒險者寄物櫃格數</h3>
+                    <p class="meta" id="serviceLockerNote">寄物櫃擴充是訂閱制，訂閱時立即扣一期；到期後帳號角色登入時自動續扣，存款不足就結束訂閱，超過格數的物品只能取出。</p>
+                    <table class="service-table"><thead><tr><th scope="col">來源</th><th scope="col">效果</th><th scope="col">條件 / 費用</th></tr></thead><tbody id="serviceLocker"></tbody></table>
+                </section>
+                <section class="card service-card" aria-labelledby="serviceBagTitle">
+                    <h3 id="serviceBagTitle">背包擴充</h3>
+                    <p class="meta">每個角色各自購買，永久有效，依序購買，不需要信箱驗證。費用從角色身上的金幣支付。</p>
+                    <table class="service-table"><thead><tr><th scope="col">階段</th><th scope="col">效果</th><th scope="col">費用</th></tr></thead><tbody id="serviceBag"></tbody></table>
+                </section>
+            </div>
+
             <h2>貢獻排行</h2>
             <p id="rankNote">完成公會任務得到的貢獻 pt 會列入排行。</p>
             <ol class="guild-rank" id="guildRank"></ol>
@@ -287,6 +308,6 @@
         </nav>
         <p>瑪爾斯群英傳：起源 (Mars: Origin) &middot; 由 Eplis 獨立開發與營運 &middot; 自 2025 年起</p>
     </footer>
-    <script src="./assets/js/archive.js?v=20261204b"></script>
+    <script src="./assets/js/archive.js?v=20261206b"></script>
 </body>
 </html>
