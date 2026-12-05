@@ -1584,7 +1584,7 @@ function renderConfigToggles(options) {
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1791,6 +1791,8 @@ const MESSAGE_HANDLERS = {
     // 貨幣兌換 (快捷列「貨幣」) 在 charpanels.js
     currency: data => updateCurrencyPanel(data),
     reputation: data => updateReputationPanel(data),
+    // 吟遊詩人的謎題 (charpanels.js)
+    riddle: data => updateRiddlePanel(data),
     // 技能 / 藥水快捷鍵在 hotbar.js
     hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)
@@ -1812,7 +1814,7 @@ function handleTextMessage(text) {
 }
 
 // ===== 斷線提示與重新連線 =====
-// 斷線 (或閒置登出) 時 RECONNECT_MS 後自動重連,畫面上方顯示倒數與「立即重新連線」按鈕;連上後隱藏
+// 斷線 (或閒置登出) 時 RECONNECT_MS 後自動重連,畫面正中央顯示倒數與「立即重新連線」按鈕;連上後隱藏
 const reconnectNotice = $('reconnectNotice');
 const reconnectText = $('reconnectText');
 const reconnectNowButton = $('reconnectNowButton');

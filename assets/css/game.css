@@ -525,10 +525,10 @@ body.theme-diablo #settingsPanel .password-change-status.is-ok { color: #8fe3a0;
     .combat-end { animation: none; }
 }
 
-/* ===== 斷線提示 (game.js scheduleReconnect):畫面上方中央,蓋在登入畫面與所有面板之上 ===== */
+/* ===== 斷線提示 (game.js scheduleReconnect):畫面正中央 (水平、垂直置中),蓋在登入畫面與所有面板之上 ===== */
 .reconnect-notice {
     position: fixed;
-    top: 12px;
+    top: 50%;
     left: 50%;
     z-index: 1400;
     display: flex;
@@ -544,7 +544,7 @@ body.theme-diablo #settingsPanel .password-change-status.is-ok { color: #8fe3a0;
     border: 1px solid #c8a96ab3;
     border-radius: 10px;
     box-shadow: 0 4px 16px #000c;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
 }
 .reconnect-notice[hidden] { display: none; }
 .reconnect-notice #reconnectText { text-align: center; }

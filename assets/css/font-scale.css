@@ -239,6 +239,11 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .hb-choices-empty { font-size: calc(12px + var(--font-delta, 0px)); }
 .gp-btn.hb-slot-btn { font-size: calc(13px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-item.is-empty .gp-item-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.rd-bard { font-size: calc(14px + var(--font-delta, 0px)); }
+.rd-question { font-size: calc(17px + var(--font-delta, 0px)); }
+.rd-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.rd-choice { font-size: calc(15px + var(--font-delta, 0px)); }
+.rd-key { font-size: calc(13px + var(--font-delta, 0px)); }
 
 /* assets/css/areamap.css */
 .am-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }

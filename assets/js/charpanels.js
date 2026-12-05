@@ -4,7 +4,7 @@
 // 按鈕送出的都是原本的文字指令 (會回顯);伺服器資料見 src/service/ui/trainUi.js、spellUi.js、titleUi.js、whoUi.js、currencyUi.js、reputationUi.js
 // 伺服器的文字一律以 textContent 顯示
 
-Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel'), reputation: $('reputationPanel') });
+Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel'), reputation: $('reputationPanel'), riddle: $('riddlePanel') });
 
 function cpRequest(key, action) {
     if (gpSend(key, { action })) return true;
@@ -663,7 +663,63 @@ GP_PANELS.reputation.querySelectorAll('.gp-tab[data-tab]').forEach(tab => tab.ad
 $('reputationRefresh').addEventListener('click', () => {
     if (cpRequest('reputation', 'refresh')) $('reputationRefresh').disabled = true;
 });
-for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency', 'reputation']) {
+// ------------------------------------------------------------
+// 吟遊詩人的謎題 (type 'riddle'):action 'open' 題目與 8 個選項;'result' 作答結果 (標出選的與正確答案)
+// 選項按鈕送出 whisper riddler <a~h>;送出後全部鎖住,等伺服器回覆
+// ------------------------------------------------------------
+const riddleState = { data: null, picked: null, result: null };
+
+function renderRiddlePanel() {
+    const d = riddleState.data;
+    if (!d) return;
+    $('riddleBard').textContent = `${d.bard || '吟遊詩人'}：「今天的謎語是——」`;
+    $('riddleQuestion').textContent = d.question || '';
+    const result = riddleState.result;
+    const locked = Boolean(result) || Boolean(riddleState.picked);
+    $('riddleChoices').replaceChildren(...(d.choices || []).map(choice => {
+        const li = gpEl('li');
+        const button = gpEl('button', 'rd-choice');
+        button.type = 'button';
+        button.append(gpEl('span', 'rd-key', choice.key.toUpperCase()), gpEl('span', 'rd-text', choice.text));
+        if (result && choice.key === result.answer) button.classList.add('is-correct');
+        if (result && !result.correct && choice.key === result.picked) button.classList.add('is-wrong');
+        if (!result && choice.key === riddleState.picked) button.classList.add('is-picked');
+        button.disabled = locked;
+        button.addEventListener('click', () => {
+            if (riddleState.picked || riddleState.result) return;
+            riddleState.picked = choice.key;
+            sendMessage(choice.cmd);
+            renderRiddlePanel();
+            // 伺服器沒有回覆結果 (例如等級不夠、輸入被擋) 時解除鎖定
+            setTimeout(() => {
+                if (riddleState.picked !== choice.key || riddleState.result) return;
+                riddleState.picked = null;
+                renderRiddlePanel();
+            }, 3000);
+        });
+        li.append(button);
+        return li;
+    }));
+    gpSetBanner($('riddleBanner'), result?.message || '', result ? (result.correct ? 'ok' : 'error') : '');
+}
+
+function updateRiddlePanel(data) {
+    if (data.action === 'open') {
+        riddleState.data = data;
+        riddleState.picked = null;
+        riddleState.result = null;
+        renderRiddlePanel();
+        gpOpenPanel('riddle');
+        return;
+    }
+    if (data.action === 'result' && riddleState.data) {
+        riddleState.result = data;
+        riddleState.picked = null;
+        renderRiddlePanel();
+    }
+}
+
+for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency', 'reputation', 'riddle']) {
     GP_PANELS[name].querySelector('.gp-close').addEventListener('click', () => gpClosePanel(name, { refocus: true }));
     GP_PANELS[name].addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
