@@ -453,7 +453,7 @@ gpOnClose.quest = () => gpSend('quest', { action: 'close' });
 // ============================================================
 // 事件
 // ============================================================
-// 快捷列的「狀態」「物品」「任務」「技能」「名單」「聲望」「留言」(狀態、技能、名單、聲望的面板在 charpanels.js,點擊時才查找;
+// 快捷列的「狀態」「物品」「任務」「技能」「名單」「聲望」「留言」「活動」(狀態、技能、名單、聲望、活動的面板在 charpanels.js,點擊時才查找;
 // 「留言」送 board 指令,看板由伺服器開啟,純文字模式下伺服器改列文字清單);
 // 「狀態」打開角色畫面 (網頁版與手機版相同),稱號、貨幣是角色畫面的子頁面 (charpanels.js 的 cp-char-nav);
 // 裝備在「物品」打開的行囊裡切換分頁
@@ -466,6 +466,7 @@ const QUICK_PANEL_OPEN = {
     spell: () => openSpellPanel(),
     who: () => openWhoPanel(),
     reputation: () => openReputationPanel(),
+    activity: () => openActivityPanel(),
     board: () => sendMessage('board'),
     score: () => openStatusPanel()
 };

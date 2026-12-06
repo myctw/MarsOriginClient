@@ -190,3 +190,6 @@ body.is-resizing-right-panel { cursor: col-resize; user-select: none; }
     .right-panel { display: none; }
     .left-panel, #chatArea { flex: 1 1 50%; width: 50%; }
 }
+
+/* ===== 快捷鍵 1~7 只有手機版有 (hotbar.js placeHotbar):技能畫面不顯示快捷鍵設定與技能右邊的 1~5 ===== */
+#hotbarEditor, #spellList .hb-slot-btns { display: none; }

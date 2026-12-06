@@ -1548,8 +1548,8 @@ const EMPTY_STATUS = {
 
 // 是否在戰鬥中 (status.fighting):快捷鍵 (hotbar.js) 的鍵盤 1~7 只在戰鬥中有效
 let playerInCombat = false;
-// 新手階段 (伺服器狀態的 newbie:在新手村或未滿 6 級):快捷列不顯示聲望、名單、留言 (指令照樣可以打)
-const NEWBIE_HIDDEN_PANELS = ['reputation', 'who', 'board'];
+// 新手階段 (伺服器狀態的 newbie:在新手村或未滿 6 級):快捷列不顯示聲望、名單、留言、活動 (指令照樣可以打)
+const NEWBIE_HIDDEN_PANELS = ['reputation', 'who', 'board', 'activity'];
 function applyNewbieQuickBar(newbie) {
     for (const panel of NEWBIE_HIDDEN_PANELS) {
         const button = quickBarItems.querySelector(`[data-panel="${panel}"]`);
@@ -1635,7 +1635,7 @@ function renderConfigToggles(options) {
 // 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 let isTextMode = false;
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1857,6 +1857,7 @@ const MESSAGE_HANDLERS = {
     reputation: data => updateReputationPanel(data),
     // 吟遊詩人的謎題 (charpanels.js)
     riddle: data => updateRiddlePanel(data),
+    activity: data => updateActivityPanel(data),
     // 技能 / 藥水快捷鍵在 hotbar.js
     hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)

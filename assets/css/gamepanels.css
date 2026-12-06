@@ -246,6 +246,18 @@
 .rp-toggle-row { list-style: none; text-align: center; }
 .rp-toggle { min-height: 30px; }
 .rp-link { display: inline-block; margin-top: 4px; font-size: 13px; color: #2e6fb0; overflow-wrap: anywhere; }
+/* 活動 (charpanels.js renderActivityPanel):建議冒險區域的標籤 (等級相同的標色)、每一列活動 / 任務;不能參加的活動變灰 */
+.ac-areas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ac-area { padding: 2px 8px; font-size: 13px; background: #efe1bd; border: 1px solid #0002; border-radius: 12px; }
+.ac-area.is-match { font-weight: 700; background: #f0d79b; border-color: var(--gp-brass); }
+.ac-rows { margin: 6px 0 0; padding: 0; list-style: none; }
+.ac-row { padding: 6px 2px; border-bottom: 1px dashed #0002; }
+.ac-row:last-child { border-bottom: 0; }
+.ac-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ac-row-name { font-weight: 700; overflow-wrap: anywhere; }
+.ac-row-text { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.ac-row.is-done .ac-row-name { color: var(--gp-ink-muted); }
+.ac-row.is-locked { opacity: .6; }
 .gp-item-name .gp-badge { margin-left: 6px; vertical-align: 2px; }
 .gp-title-chip { padding: 1px 6px; font-weight: 700; background: #2a1d10; border-radius: 4px; }
 .gp-quest-head .gp-title-chip { font-size: 15px; }

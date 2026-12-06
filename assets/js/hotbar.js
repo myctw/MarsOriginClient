@@ -3,7 +3,7 @@
 //   技能冷卻以回合 (tick) 計:remaining 剩幾回合、cooldown 總回合;藥水共用冷卻以毫秒計,兩格一起轉
 // 點按鈕隨時可用 (送 cast / interact 指令,會回顯);鍵盤 1~7 只在戰鬥中有效
 // 同一組從第一格連續擺放 (伺服器強制):技能畫面裡,前一格是空的格子不能放 (按鈕停用);移除一格時後面的往前補
-// 網頁版與手機版都只顯示有擺技能或藥水的格子;全部都空時整個快捷鍵不顯示,要設定請開技能畫面
+// 只有手機版有快捷鍵 (網頁版不顯示、鍵盤 1~7 無效,技能畫面也不顯示快捷鍵設定,layout-web.css);只顯示有擺技能或藥水的格子,要設定請開技能畫面
 // 技能畫面 (charpanels.js renderSpellPanel) 上方的快捷鍵設定與每個技能右邊的 1~5 按鈕也在這個檔案 (renderHotbarEditor、hotbarAssignButtons)
 // 使用 game.js 的 $、makeDraggable、sendMessage、appendOutput、escapeHtml、quickBar、outputDiv、bottomContainer、
 // inputBox、isTextMode、playerInCombat;gamepanels.js 的 gpEl、gpSend、GP_PANELS;charpanels.js 的 openSpellPanel
@@ -15,10 +15,10 @@ const HOTBAR_GROUPS = {
     potion: { key: 'potions', container: $('hotbarPotions'), keys: ['6', '7'] }
 };
 // data:最後收到的伺服器資料;skillCd[i] = { id, end, total } (performance.now() 的毫秒);potionCd = { end, total }
-// hasAny:有沒有任何一格擺了技能或藥水 (全空時整個快捷鍵不顯示)
+// hasAny:有沒有任何一格擺了技能或藥水 (改變時手機版底部區塊的高度跟著變,要重新排版)
 const hotbarState = { data: null, skillCd: [], potionCd: null, frame: 0, visible: false, hasAny: false };
 
-// 網頁版:浮在輸出區左下角 (快捷指令列在右下角),以下緣定位,可拖曳。
+// 網頁版:不顯示 (placeHotbar 一律隱藏)。
 // 手機版:固定在底部區塊 left-panel (狀態列、輸入列) 下方的 #hotbarSlot,不能拖曳;最左邊放快捷列的「攻擊」(game.js quickKillButton,
 //   移進來而不是複製,選單與點擊行為不變),所以手機版即使沒擺技能、藥水也會顯示;整組靠左 (攻擊、1~7);右手模式靠右、順序反過來 (7~1、攻擊,layout-mobile.css)。
 //   純文字模式沒有快捷鍵,攻擊留在快捷列;
@@ -49,9 +49,10 @@ function placeHotbar() {
     } else if (!killDocked && quickKillButton.parentNode !== quickKillHome) {
         quickKillHome.append(quickKillButton);
     }
-    const shown = hotbarState.visible && (hotbarState.hasAny || docked);
+    // 網頁版沒有快捷鍵;手機版即使沒擺技能、藥水也顯示 (最左邊有攻擊)
+    const shown = hotbarState.visible && docked;
     hotbarEl.hidden = !shown;
-    hotbarSlot.hidden = !(docked && shown);
+    hotbarSlot.hidden = !shown;
 }
 
 // ===== 按鈕 (固定 7 顆,收到資料時只更新內容,不重建) =====
@@ -243,7 +244,7 @@ function hotbarKeySlot(event) {
     const slot = HOTBAR_KEY_CODES[event.code];
     if (!slot) return null;
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return null;
-    if (!hotbarState.visible || !playerInCombat || !$('authPanel').hidden) return null;
+    if (!hotbarState.visible || !isMobileLayout() || !playerInCombat || !$('authPanel').hidden) return null;
     const target = event.target;
     if (target === inputBox) {
         const { value, selectionStart, selectionEnd } = inputBox;

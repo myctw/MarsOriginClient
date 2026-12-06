@@ -1,10 +1,10 @@
-// 角色面板:技能學習 (train)、技能 (spell)、稱號 (title)、線上名單 (who)、角色狀態 (score,手機版)、貨幣兌換 (currency)、聲望 (reputation)。由 index.html 在 gamepanels.js 之後載入
+// 角色面板:技能學習 (train)、技能 (spell)、稱號 (title)、線上名單 (who)、角色狀態 (score,手機版)、貨幣兌換 (currency)、聲望 (reputation)、活動 (activity)。由 index.html 在 gamepanels.js 之後載入
 // 使用 gamepanels.js 的 GP_PANELS、gpEl、gpSend、gpOpenPanel、gpClosePanel、gpSetTab、gpCommandButton、gpFormat
 // 與 game.js 的 $、inputBox、appendOutput。和其他遊戲面板共用「同時只開一個」的規則 (加進 GP_PANELS)
-// 按鈕送出的都是原本的文字指令 (會回顯);伺服器資料見 src/service/ui/trainUi.js、spellUi.js、titleUi.js、whoUi.js、currencyUi.js、reputationUi.js
+// 按鈕送出的都是原本的文字指令 (會回顯);伺服器資料見 src/service/ui/trainUi.js、spellUi.js、titleUi.js、whoUi.js、currencyUi.js、reputationUi.js、activityUi.js
 // 伺服器的文字一律以 textContent 顯示
 
-Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel'), reputation: $('reputationPanel'), riddle: $('riddlePanel') });
+Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title: $('titlePanel'), who: $('whoPanel'), score: $('statusPanel'), currency: $('currencyPanel'), reputation: $('reputationPanel'), riddle: $('riddlePanel'), activity: $('activityPanel') });
 
 function cpRequest(key, action) {
     if (gpSend(key, { action })) return true;
@@ -636,6 +636,88 @@ function openReputationPanel() {
 }
 
 // ============================================================
+// 活動 (快捷列「活動」,6 級以上;資料見 src/service/ui/activityUi.js、src/service/activityGuide.js)
+// 建議冒險區域 (49 級以下才有)、本日活動進度、可接任務、可參加的活動 (不能參加的變灰)
+// ============================================================
+const activityState = { data: null };
+
+function renderActivityAreas(areas) {
+    const box = gpEl('div', 'ac-areas');
+    box.append(...areas.map(area => gpEl('span', `ac-area${area.level === activityState.data.level ? ' is-match' : ''}`, `${area.name} Lv${area.level}`)));
+    return cpSection('建議冒險區域', gpEl('p', 'gp-quest-hint', '等級相近的區域,供你參考'), box);
+}
+
+function renderActivityToday(list) {
+    const ul = gpEl('ul', 'ac-rows');
+    for (const item of list) {
+        const li = gpEl('li', `ac-row${item.done ? ' is-done' : ''}`);
+        const head = gpEl('div', 'ac-row-head');
+        head.append(gpEl('span', 'ac-row-name', item.name), gpEl('span', `gp-badge${item.done ? ' is-done' : ''}`, item.done ? '完成' : '進行中'));
+        li.append(head, gpEl('p', 'ac-row-text', item.text));
+        if (item.hint) li.append(gpEl('p', 'gp-quest-hint', item.hint));
+        ul.append(li);
+    }
+    return cpSection('本日活動進度', ul);
+}
+
+function renderActivityQuests(list) {
+    if (!list.length) return cpSection('可接任務', gpEl('p', 'gp-quest-hint', '目前沒有可以接的任務'));
+    const ul = gpEl('ul', 'ac-rows');
+    for (const quest of list) {
+        const li = gpEl('li', 'ac-row');
+        const head = gpEl('div', 'ac-row-head');
+        head.append(gpEl('span', 'gp-badge', `Lv${quest.level}`), gpEl('span', 'ac-row-name', quest.title));
+        const period = { daily: '每日', weekly: '每週' }[quest.period];
+        if (period) head.append(gpEl('span', `gp-badge is-${quest.period}`, period));
+        li.append(head, gpEl('p', 'ac-row-text', `${quest.giver}・${quest.area} ${quest.room}`));
+        ul.append(li);
+    }
+    return cpSection('可接任務', ul);
+}
+
+function renderActivityEvents(list) {
+    if (!list.length) return cpSection('可參加的活動', gpEl('p', 'gp-quest-hint', '目前沒有活動'));
+    const ul = gpEl('ul', 'ac-rows');
+    for (const event of list) {
+        const li = gpEl('li', `ac-row${event.eligible ? '' : ' is-locked'}`);
+        const head = gpEl('div', 'ac-row-head');
+        head.append(gpEl('span', 'ac-row-name', event.name));
+        if (event.status) head.append(gpEl('span', `gp-badge${event.status === '進行中' ? ' is-done' : ''}`, event.status));
+        li.append(head, gpEl('p', 'ac-row-text', [event.time, event.where].filter(Boolean).join('・')));
+        if (event.note) li.append(gpEl('p', 'gp-quest-hint', event.note));
+        ul.append(li);
+    }
+    return cpSection('可參加的活動', ul);
+}
+
+function renderActivityPanel() {
+    const d = activityState.data;
+    const items = d ? [
+        d.areas ? renderActivityAreas(d.areas) : null,
+        renderActivityToday(d.today || []),
+        renderActivityQuests(d.quests || []),
+        renderActivityEvents(d.events || [])
+    ].filter(Boolean) : [];
+    $('activityList').replaceChildren(...items);
+    $('activityEmpty').hidden = items.length > 0;
+    $('activityEmpty').textContent = d ? '沒有資料' : '讀取中…';
+}
+
+function updateActivityPanel(data) {
+    if (data.action === 'update' && GP_PANELS.activity.hidden) return;
+    activityState.data = data;
+    renderActivityPanel();
+    $('activityRefresh').disabled = false;
+    if (data.action === 'open') gpOpenPanel('activity');
+}
+
+gpOnClose.activity = () => gpSend('activity', { action: 'close' });
+
+function openActivityPanel() {
+    cpRequest('activity', 'open');
+}
+
+// ============================================================
 // 事件
 // ============================================================
 // 角色畫面的子頁面 (角色 / 稱號 / 貨幣):目前這一頁不動作,其他頁向伺服器要資料後打開該面板
@@ -665,6 +747,9 @@ GP_PANELS.reputation.querySelectorAll('.gp-tab[data-tab]').forEach(tab => tab.ad
 }));
 $('reputationRefresh').addEventListener('click', () => {
     if (cpRequest('reputation', 'refresh')) $('reputationRefresh').disabled = true;
+});
+$('activityRefresh').addEventListener('click', () => {
+    if (cpRequest('activity', 'refresh')) $('activityRefresh').disabled = true;
 });
 // ------------------------------------------------------------
 // 吟遊詩人的謎題 (type 'riddle'):action 'open' 題目與 8 個選項;'result' 作答結果 (標出選的與正確答案)
@@ -722,7 +807,7 @@ function updateRiddlePanel(data) {
     }
 }
 
-for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency', 'reputation', 'riddle']) {
+for (const name of ['train', 'spell', 'title', 'who', 'score', 'currency', 'reputation', 'riddle', 'activity']) {
     GP_PANELS[name].querySelector('.gp-close').addEventListener('click', () => gpClosePanel(name, { refocus: true }));
     GP_PANELS[name].addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;

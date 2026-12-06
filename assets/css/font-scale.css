@@ -215,6 +215,8 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .rp-rank li { font-size: calc(13px + var(--font-delta, 0px)); }
 .rp-sub .gp-tab { font-size: calc(13px + var(--font-delta, 0px)); }
 .rp-link { font-size: calc(13px + var(--font-delta, 0px)); }
+.ac-area { font-size: calc(13px + var(--font-delta, 0px)); }
+.ac-row-text { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-quest-head .gp-title-chip { font-size: calc(15px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-slot { font-size: calc(12px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-item-name { font-size: calc(14px + var(--font-delta, 0px)); }
