@@ -158,9 +158,9 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=33d78e4d99">
+    <link rel="stylesheet" href="./assets/css/game.css?v=7b750a7cf0">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
-    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=949a1f7ef0" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=43566402fa" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=d9542a67e1" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=18ca0370c4">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
@@ -169,12 +169,12 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=727e31086b">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=a35aba6f68">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=0af03961d0">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=81bb16b8a8">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -308,7 +308,8 @@
                                 <button id="forgetAccount" class="btn btn-sm btn-outline-light" type="button" hidden>忘記帳號</button>
                             </div>
                         </fieldset>
-                        <div class="settings-option-row">
+                        <!-- 訊息提醒與持續傷害 / 治療動畫只在網頁版設定;手機版不顯示,固定用預設值 (不提醒、顯示動畫,game.js effectiveSetting) -->
+                        <div class="settings-option-row settings-web-only">
                             <label class="settings-notification-option">
                                 <input id="chatNotificationSetting" class="form-check-input m-0" type="checkbox">
                                 訊息提醒
@@ -322,9 +323,16 @@
                                 持續治療動畫
                             </label>
                         </div>
+                        <!-- 右手模式 (只有手機版):底部的快捷鍵 (攻擊、技能 1~5、藥水 6、7) 改靠右,順序反過來:由左至右 7 6 5 4 3 2 1 攻擊 -->
+                        <div class="settings-option-row settings-mobile-only">
+                            <label class="settings-notification-option">
+                                <input id="rightHandSetting" class="form-check-input m-0" type="checkbox">
+                                右手模式
+                            </label>
+                        </div>
                         <fieldset>
                             <legend>狀態列顯示</legend>
-                            <!-- 勾選框由 JS 依 STATUS_OPTIONS 產生 -->
+                            <!-- 勾選框由 JS 依 STATUS_OPTIONS 產生;手機版不顯示中毒、灼傷、流血 (狀態列也不顯示,layout-mobile.css / game.js MOBILE_HIDDEN_STATUS) -->
                             <div id="statusOptions" class="status-options"></div>
                         </fieldset>
                         <div class="settings-credential-row settings-theme-row">
@@ -354,15 +362,15 @@
                                 <input id="cnNameInput" name="cnName" class="form-control" type="text" maxlength="8" autocomplete="off">
                                 <button id="cnNameButton" class="settings-reset-button" type="button">發送</button>
                             </div>
-                            <!-- 信箱驗證完成後不再顯示 (game.js updateProfile) -->
+                            <!-- 信箱驗證完成後不再顯示 (game.js updateProfile)。創角不填信箱,在這裡輸入後寄出驗證信 (verifymail <信箱>);驗證前可以改 -->
                             <div id="mailRow" class="account-row">
-                                <label for="mailText">信箱</label>
-                                <output id="mailText" class="account-mail"></output>
+                                <label for="mailInput">信箱</label>
+                                <input id="mailInput" name="mail" class="form-control account-mail" type="email" spellcheck="false" autocapitalize="off" autocomplete="email" inputmode="email" maxlength="100" placeholder="用於找回 / 修改密碼">
                                 <span id="mailStatus" class="account-mail-status"></span>
+                                <button id="sendVerifyMailButton" class="settings-reset-button" type="button" title="寄 6 位數驗證碼到你的信箱 (15 分鐘內有效)">發送驗證信</button>
                             </div>
                             <div id="verifyRow" class="account-row">
                                 <input id="verifyCodeInput" name="verifyCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="信箱驗證碼">
-                                <button id="sendVerifyMailButton" class="settings-reset-button" type="button" title="寄 6 位數驗證碼到你的信箱 (15 分鐘內有效)">發送驗證信</button>
                                 <button id="submitVerifyCodeButton" class="settings-reset-button" type="button">送出檢驗</button>
                             </div>
                             <!-- 修改密碼 (信箱驗證後才顯示):輸入新密碼 → 寄 6 位數驗證碼 → 輸入驗證碼完成。走結構化訊息,密碼不會回顯在畫面上 -->
@@ -451,9 +459,11 @@
     <!-- 以下浮動面板放在 body 第一層:放在 .bottom-container 裡會被手機方向鍵盤蓋住 -->
     <!-- 快捷指令列:常用指令一鍵送出,減少打字。預設在輸出區右下角,整組可拖曳 (game.js 快捷指令列)
          最下面一列由左至右:[參加活動]、[互動]、攻擊 (前兩個沒有對象時保留空位,攻擊與開關的位置不會跳動);
-         攻擊上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單 / 聲望,位置在 game.css .quick-items;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
-         「攻擊」開啟房內可攻擊對象的選單;「狀態」在手機版打開角色狀態畫面 (含貨幣分頁),網頁版送出 score 指令 (會回顯,玩家順便學會指令怎麼打);
-         其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令 -->
+         手機版的攻擊移到底部的快捷鍵最左邊 (hotbar.js placeHotbar),這一列只剩 [參加活動]、[互動],開關在 [互動] 上方 (純文字模式沒有快捷鍵,攻擊留在這裡);
+         最右邊那顆上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 留言,左欄 技能 / 名單 / 聲望,位置在 game.css .quick-items;稱號、貨幣在「狀態」打開的角色畫面裡切換子頁面;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
+         「攻擊」開啟房內可攻擊對象的選單;「狀態」打開角色畫面 (子頁面 角色 / 稱號 / 貨幣);
+         其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令。
+         新手階段 (新手村或未滿 6 級) 不顯示聲望、名單、留言 (game.js applyNewbieQuickBar) -->
     <div id="quickBar" class="quick-bar" role="toolbar" aria-label="快捷指令" hidden>
         <div class="quick-row">
             <button id="bossEventButton" class="item-link quick-btn boss-event-button" type="button" data-cmd="" data-silent="true" hidden title="參加活動">
@@ -471,15 +481,15 @@
             <button class="quick-btn" type="button" data-panel="score" title="角色狀態 (score)" style="--i: 0">狀態</button>
             <button class="quick-btn" type="button" data-panel="inventory" title="背包與裝備 (inventory / equipment)" style="--i: 1">物品</button>
             <button class="quick-btn" type="button" data-panel="quest" title="任務日誌 (quest)" style="--i: 2">任務</button>
-            <button class="quick-btn" type="button" data-panel="spell" title="技能 (spell)" style="--i: 3">技能</button>
-            <button class="quick-btn" type="button" data-panel="title" title="稱號 (title)" style="--i: 4">稱號</button>
-            <button class="quick-btn" type="button" data-panel="who" title="名單 (who)" style="--i: 5">名單</button>
-            <button class="quick-btn" type="button" data-panel="currency" title="貨幣兌換 (exchange)" style="--i: 3">貨幣</button>
-            <button class="quick-btn" type="button" data-panel="reputation" title="聲望與公會等級 (guild)" style="--i: 6">聲望</button>
+            <button class="quick-btn" type="button" data-panel="spell" title="技能 (spell)" style="--i: 0">技能</button>
+            <button class="quick-btn" type="button" data-panel="who" title="名單 (who)" style="--i: 1">名單</button>
+            <button class="quick-btn" type="button" data-panel="reputation" title="聲望與公會等級 (guild)" style="--i: 2">聲望</button>
+            <button class="quick-btn" type="button" data-panel="board" title="留言板 (board),戰鬥中不能用" style="--i: 3">留言</button>
         </div>
     </div>
     <!-- 快捷鍵 (hotbar.js):技能 5 格 (鍵盤 1~5)、藥水 2 格 (鍵盤 6、7),樣式沿用快捷列的按鈕。
-         網頁版預設在輸出區左下角,整組可拖曳;手機版移到底部區塊的 #hotbarSlot (game-main.html),固定在狀態列、輸入列下方,不能拖曳。
+         網頁版預設在輸出區左下角,整組可拖曳;手機版移到底部區塊的 #hotbarSlot (game-main.html),固定在狀態列、輸入列下方,不能拖曳,
+         最左邊多一顆快捷列的「攻擊」(#quickKill 移進來),整組靠左;設定的「右手模式」改靠右,由左至右 7~1、攻擊。
          藥水顯示縮寫 (紅、限紅、祝藍、限祝橘…)。
          技能放什麼在快捷列「技能」打開的畫面裡設定:同一組從第一格連續擺放 (前一格空的不能放,移除時後面的往前補);沒設定的格子不顯示,全部沒設定時整個不顯示。點按鈕隨時都能用,鍵盤只在戰鬥中有效。
          冷卻中的按鈕整個變灰,從 12 點方向順時鐘轉一圈,轉過的部分恢復彩色。純文字模式不顯示 (改打 cast / interact 指令) -->
@@ -817,17 +827,24 @@
         <ul id="spellList" class="gp-list gp-spells gp-compact"></ul>
         <p id="spellEmpty" class="gp-empty" hidden>你還沒有學會任何技能，去找導師輸入 train 學習吧</p>
     </section>
-    <!-- 稱號:快捷列的「稱號」打開 (charpanels.js)。「我的稱號」可佩戴 (title <編號>);
-         佩戴中時標題列有「不使用稱號」(title off);「所有稱號」列出取得方式 (等於 title all) -->
+    <!-- 稱號:角色畫面的子頁面「稱號」(charpanels.js;也可以用 title 指令打開)。「我的稱號」可佩戴 (title <編號>);
+         佩戴中時標題列有「不使用稱號」(title off,手機版改放在清單最下面);「所有稱號」列出取得方式 (等於 title all) -->
     <section id="titlePanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="titlePanelTitle" hidden>
         <header class="gp-header">
-            <h2 id="titlePanelTitle">稱號</h2>
+            <h2 id="titlePanelTitle">角色</h2>
             <div class="gp-header-actions">
                 <span id="titleOffSlot"></span>
                 <button id="titlePanelClose" class="gp-close" type="button" aria-label="關閉稱號">×</button>
             </div>
         </header>
-        <nav class="gp-tabs is-always" role="tablist" aria-label="稱號分類">
+        <!-- 角色畫面的子頁面:角色 / 稱號 / 貨幣 (三個面板共用,點了切換到對應的面板,charpanels.js) -->
+        <nav class="gp-tabs is-always cp-char-nav" role="tablist" aria-label="角色">
+            <button class="gp-tab" type="button" role="tab" data-char="status" aria-selected="false">角色</button>
+            <button class="gp-tab" type="button" role="tab" data-char="title" aria-selected="true">稱號</button>
+            <button class="gp-tab" type="button" role="tab" data-char="currency" aria-selected="false">貨幣</button>
+        </nav>
+        <!-- 子分類 (cp-sub-nav):手機版改成底線樣式,與上方的角色 / 稱號 / 貨幣區隔 (layout-mobile.css) -->
+        <nav class="gp-tabs is-always cp-sub-nav" role="tablist" aria-label="稱號分類">
             <button class="gp-tab" type="button" role="tab" data-tab="owned" aria-controls="titleList">我的稱號 <span id="titleCountOwned" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="all" aria-controls="titleList">所有稱號</button>
         </nav>
@@ -854,34 +871,42 @@
         <ul id="whoList" class="gp-list gp-who" role="tabpanel"></ul>
         <p id="whoEmpty" class="gp-empty" hidden>讀取中…</p>
     </section>
-    <!-- 角色狀態:手機版快捷列的「狀態」打開 (charpanels.js;網頁版與純文字模式照舊送 score 指令)。內容與 score 相同 (src/service/ui/statusUi.js)。
-         分頁「狀態」(預設) 與「貨幣」(賭場代幣、任務點數 QP、活動點數 AP 與取得方式) -->
+    <!-- 角色:快捷列的「狀態」打開 (charpanels.js;純文字模式照舊送 score 指令)。內容與 score 相同 (src/service/ui/statusUi.js)。
+         上方的子頁面「角色」(這裡)、「稱號」(title.html)、「貨幣」(currency.html,含兌換) -->
     <section id="statusPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="statusPanelTitle" hidden>
         <header class="gp-header">
             <div>
-                <h2 id="statusPanelTitle">角色狀態</h2>
+                <h2 id="statusPanelTitle">角色</h2>
                 <p id="statusPanelSub" class="gp-sub"></p>
             </div>
             <div class="gp-header-actions">
                 <button id="statusRefresh" class="gp-btn" type="button">重新整理</button>
-                <button id="statusPanelClose" class="gp-close" type="button" aria-label="關閉角色狀態">×</button>
+                <button id="statusPanelClose" class="gp-close" type="button" aria-label="關閉角色">×</button>
             </div>
         </header>
-        <nav class="gp-tabs is-always" role="tablist" aria-label="角色狀態分類">
-            <button class="gp-tab" type="button" role="tab" data-tab="status" aria-controls="statusList">狀態</button>
-            <button class="gp-tab" type="button" role="tab" data-tab="currency" aria-controls="statusList">貨幣</button>
+        <!-- 角色畫面的子頁面:角色 / 稱號 / 貨幣 (三個面板共用,點了切換到對應的面板,charpanels.js) -->
+        <nav class="gp-tabs is-always cp-char-nav" role="tablist" aria-label="角色">
+            <button class="gp-tab" type="button" role="tab" data-char="status" aria-selected="true">角色</button>
+            <button class="gp-tab" type="button" role="tab" data-char="title" aria-selected="false">稱號</button>
+            <button class="gp-tab" type="button" role="tab" data-char="currency" aria-selected="false">貨幣</button>
         </nav>
         <ul id="statusList" class="gp-list gp-compact gp-status" role="tabpanel"></ul>
         <p id="statusEmpty" class="gp-empty" hidden>讀取中…</p>
     </section>
-    <!-- 貨幣:快捷列的「貨幣」打開 (charpanels.js;伺服器資料 src/service/ui/currencyUi.js)。
-         左側列出所有貨幣,點選貨幣切換右側可兌換的商品 (預設賭場代幣),點「兌換」直接買下
+    <!-- 貨幣:角色畫面的子頁面「貨幣」(charpanels.js;伺服器資料 src/service/ui/currencyUi.js)。
+         左側列出所有貨幣 (可展開取得方式),點選貨幣切換右側可兌換的商品 (預設賭場代幣),點「兌換」直接買下
          (送出文字指令 exchange <分頁> <編號>,會回顯)。分頁與價格定義在 game.js 的 CURRENCY_EXCHANGE;純文字模式改送 exchange -->
     <section id="currencyPanel" class="gp-panel" role="dialog" aria-labelledby="currencyPanelTitle" hidden>
         <header class="gp-header">
-            <h2 id="currencyPanelTitle">貨幣</h2>
+            <h2 id="currencyPanelTitle">角色</h2>
             <button id="currencyPanelClose" class="gp-close" type="button" aria-label="關閉貨幣">×</button>
         </header>
+        <!-- 角色畫面的子頁面:角色 / 稱號 / 貨幣 (三個面板共用,點了切換到對應的面板,charpanels.js) -->
+        <nav class="gp-tabs is-always cp-char-nav" role="tablist" aria-label="角色">
+            <button class="gp-tab" type="button" role="tab" data-char="status" aria-selected="false">角色</button>
+            <button class="gp-tab" type="button" role="tab" data-char="title" aria-selected="false">稱號</button>
+            <button class="gp-tab" type="button" role="tab" data-char="currency" aria-selected="true">貨幣</button>
+        </nav>
         <div class="cx-body">
             <section class="cx-wallet" aria-label="持有貨幣">
                 <ul id="currencyWallet" class="gp-list gp-compact" role="tablist" aria-orientation="vertical" aria-label="選擇兌換用的貨幣"></ul>
@@ -1053,13 +1078,9 @@
                 </fieldset>
 
                 <fieldset class="auth-step" data-step="5" hidden>
-                    <legend>信箱與確認</legend>
-                    <div class="auth-field">
-                        <label for="authMail">信箱</label>
-                        <input id="authMail" type="email" autocomplete="email" inputmode="email" aria-describedby="authMailHint">
-                        <p id="authMailHint" class="auth-hint"></p>
-                    </div>
+                    <legend>確認</legend>
                     <dl id="authSummary" class="auth-summary"></dl>
+                    <p class="auth-hint">信箱於遊戲中「設定 → 角色資料」驗證時再填寫 (也可以用指令 verifymail &lt;信箱&gt;)；驗證後才能找回或修改密碼。</p>
                     <label class="auth-check"><input id="authCreateRemember" type="checkbox">記住我 (下次自動登入)</label>
                 </fieldset>
 
@@ -1137,17 +1158,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=e3b1975371"></script>
+    <script src="./assets/js/game.js?v=d818ac0f7c"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
     <script src="./assets/js/adventurerguild.js?v=3c7d2e011d"></script>
     <script src="./assets/js/bulletin.js?v=2b69e3c90c"></script>
-    <script src="./assets/js/gamepanels.js?v=51ec62b96f"></script>
-    <script src="./assets/js/charpanels.js?v=ebb6710cbb"></script>
-    <script src="./assets/js/hotbar.js?v=a84555b36a"></script>
-    <script src="./assets/js/auth.js?v=4d1633f6a3"></script>
+    <script src="./assets/js/gamepanels.js?v=b712b8f39c"></script>
+    <script src="./assets/js/charpanels.js?v=e553926360"></script>
+    <script src="./assets/js/hotbar.js?v=cbed23474c"></script>
+    <script src="./assets/js/auth.js?v=dadcf5301d"></script>
     <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>

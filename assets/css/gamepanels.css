@@ -303,7 +303,9 @@ div.gp-who-main { cursor: default; }
 .gp-stat dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* 貨幣頁:點整列展開 / 收合取得方式的條列 */
 .gp-currency.is-expandable .gp-quest-head { cursor: pointer; }
-.gp-currency-toggle { color: var(--gp-ink-muted); font-size: 12px; text-decoration: underline; }
+.gp-currency-toggle { margin-left: auto; padding: 0 2px; color: var(--gp-ink-muted); font-size: 12px; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+/* 角色畫面的子頁面 (角色 / 稱號 / 貨幣,charpanels.js):下面緊接的分頁或內容不再留上方間距 */
+.cp-char-nav + .gp-tabs, .cp-char-nav + .cx-body { margin-top: 0; }
 .gp-currency-details { margin: 6px 0 0; padding-left: 18px; color: var(--gp-ink); font-size: 13px; line-height: 1.7; }
 .gp-currency-details[hidden] { display: none; }
 

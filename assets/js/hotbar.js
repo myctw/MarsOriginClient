@@ -19,10 +19,13 @@ const HOTBAR_GROUPS = {
 const hotbarState = { data: null, skillCd: [], potionCd: null, frame: 0, visible: false, hasAny: false };
 
 // 網頁版:浮在輸出區左下角 (快捷指令列在右下角),以下緣定位,可拖曳。
-// 手機版:固定在底部區塊 left-panel (狀態列、輸入列) 下方的 #hotbarSlot,不能拖曳;
+// 手機版:固定在底部區塊 left-panel (狀態列、輸入列) 下方的 #hotbarSlot,不能拖曳;最左邊放快捷列的「攻擊」(game.js quickKillButton,
+//   移進來而不是複製,選單與點擊行為不變),所以手機版即使沒擺技能、藥水也會顯示;整組靠左 (攻擊、1~7);右手模式靠右、順序反過來 (7~1、攻擊,layout-mobile.css)。
+//   純文字模式沒有快捷鍵,攻擊留在快捷列;
 //   底部區塊因此變高,輸出區跟著變矮 (game.js setChatAreaHeight 先呼叫 placeHotbar 再量高度)
 const hotbarSlot = $('hotbarSlot');
 const hotbarHome = { parent: hotbarEl.parentNode, next: hotbarEl.nextSibling };
+const quickKillHome = quickKillButton.parentNode;
 const hotbarDrag = makeDraggable(hotbarEl, 'marsII.hotbarPos', () => ({
     left: Math.max(HOTBAR_MARGIN, outputDiv.getBoundingClientRect().left + HOTBAR_MARGIN),
     bottom: Math.max(HOTBAR_MARGIN, window.innerHeight - bottomContainer.getBoundingClientRect().top + HOTBAR_MARGIN)
@@ -31,7 +34,7 @@ function layoutHotbar() {
     hotbarDrag.layout();
 }
 
-// 依版面把快捷鍵放進手機的固定區域,或放回原本的位置 (網頁版浮動)
+// 依版面把快捷鍵放進手機的固定區域,或放回原本的位置 (網頁版浮動);手機版的攻擊移到快捷鍵最左邊
 function placeHotbar() {
     const docked = isMobileLayout();
     if (docked && hotbarEl.parentNode !== hotbarSlot) {
@@ -40,7 +43,13 @@ function placeHotbar() {
         hotbarHome.parent.insertBefore(hotbarEl, hotbarHome.next);
     }
     hotbarEl.classList.toggle('is-docked', docked);
-    const shown = hotbarState.visible && hotbarState.hasAny;
+    const killDocked = docked && hotbarState.visible;
+    if (killDocked && quickKillButton.parentNode !== hotbarEl) {
+        hotbarEl.prepend(quickKillButton);
+    } else if (!killDocked && quickKillButton.parentNode !== quickKillHome) {
+        quickKillHome.append(quickKillButton);
+    }
+    const shown = hotbarState.visible && (hotbarState.hasAny || docked);
     hotbarEl.hidden = !shown;
     hotbarSlot.hidden = !(docked && shown);
 }

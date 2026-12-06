@@ -11,9 +11,11 @@
 .dot-float { animation-duration: 1.5s; }
 
 /* 技能 / 藥水快捷鍵 (game.css):固定在底部區塊 left-panel 下方的 #hotbarSlot (hotbar.js placeHotbar),不浮動、不能拖曳。
-   技能 1~5 與藥水 6、7 排成一列置中;按鈕 48.4px (原本 40px 放大兩次 10%),字體放大放不下時換行。
-   空格與整組都空的組不顯示 (game.css);全部都空時 #hotbarSlot 隱藏 (hotbar.js) */
-.hotbar-slot { order: 1; flex: 0 0 auto; display: flex; justify-content: center; width: 100%; padding: 2px 0; }
+   由左至右:攻擊 (快捷列的 #quickKill 移進來)、技能 1~5、藥水 6、7,整組靠左;
+   右手模式 (body.is-right-hand) 整組靠右、順序反過來:由左至右 7 6 5 4 3 2 1 攻擊 (row-reverse,主軸起點在右邊)。
+   按鈕 48.4px (原本 40px 放大兩次 10%),字體放大放不下時換行。空格與整組都空的組不顯示 (game.css);攻擊一直都在 */
+.hotbar-slot { order: 1; flex: 0 0 auto; display: flex; justify-content: flex-start; width: 100%; padding: 2px 0; }
+body.is-right-hand .hotbar-slot { justify-content: flex-end; }
 .hotbar-slot[hidden] { display: none; }
 .hotbar.is-docked {
     position: static;
@@ -21,20 +23,24 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 7px 13px;
     transform: none;
     pointer-events: auto;
     cursor: default;
 }
+body.is-right-hand .hotbar.is-docked { flex-direction: row-reverse; justify-content: flex-start; }
+body.is-right-hand .hotbar.is-docked .hotbar-group { flex-direction: row-reverse; }
 .hotbar.is-docked .hotbar-group { gap: 8px; }
-.hotbar.is-docked .hotbar-btn {
+.hotbar.is-docked .hotbar-btn,
+.hotbar.is-docked #quickKill {
     width: calc(48.4px + 2.42 * var(--font-delta, 0px));
     height: calc(48.4px + 2.42 * var(--font-delta, 0px));
     box-shadow: none;
 }
 /* 按鈕裡的字跟著放大 (game.css 的 14 / 12 / 11 / 10px × 1.21;字體大小設定的增量由 font-scale.css 加上) */
-.hotbar.is-docked .hotbar-label { font-size: 16.94px; }
+.hotbar.is-docked .hotbar-label,
+.hotbar.is-docked #quickKill { font-size: 16.94px; }
 .hotbar.is-docked .hotbar-label.is-mid { font-size: 14.52px; }
 .hotbar.is-docked .hotbar-label.is-long { font-size: 13.31px; }
 .hotbar.is-docked .hotbar-key,
@@ -141,6 +147,28 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
 /* 生命 / 法力 / 體力:只勾選一項時顯示圖示與「生命：」;勾選兩項以上 (game.js 加上 is-compact-resources) 只留圖示與資源條 */
 .status-label { display: inline !important; }
 #statusBar.is-compact-resources .status-label-text { display: none; }
+
+/* 角色畫面的子分類 (稱號的「我的稱號 / 所有稱號」,.cp-sub-nav):改成底線分頁,和上方的角色 / 稱號 / 貨幣 (實心按鈕) 區隔 */
+.cp-sub-nav { gap: 0; margin: 2px 0 10px; border-bottom: 1px solid var(--gp-brass-lo); }
+.cp-sub-nav .gp-tab {
+    min-height: 34px;
+    color: var(--gp-muted);
+    font-size: 14px;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+}
+.cp-sub-nav .gp-tab[aria-selected="true"] { color: var(--gp-brass-hi); background: transparent; border-bottom-color: var(--gp-brass); }
+/* 「不使用稱號」在清單最下面 (charpanels.js renderTitlePanel) */
+.cp-title-off { display: flex; justify-content: center; padding: 6px 0 2px; list-style: none; }
+/* 貨幣:點卡片展開取得方式 (沒有「取得方式」按鈕) */
+.gp-currency.is-expandable { cursor: pointer; }
+
+/* 設定:手機版不顯示訊息提醒、持續傷害 / 治療動畫 (.settings-web-only) 與狀態列的中毒、灼傷、流血;右手模式只在手機版 */
+#settingsPanel .settings-web-only { display: none; }
+#settingsPanel .settings-mobile-only { display: flex; }
+#statusOptions :is([data-status-option="poison"], [data-status-option="burn"], [data-status-option="bleed"]) { display: none; }
 
 @media (max-width: 576px) {
     /* 勾選的項目多時換行 (與網頁版相同)。原本強制單行 (nowrap) 且生命 / 法力 / 體力可以縮到 0 寬:

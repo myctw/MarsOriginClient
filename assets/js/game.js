@@ -86,6 +86,11 @@ let inputMode = null;
 let isPasswordInput = false;
 let inactivityTimer;
 let reconnectTimer = null;
+// 斷線恢復 (伺服器 src/service/sessionResume.js):進入遊戲時伺服器送 { type: 'session', name, token };
+// 連線異常中斷 (1006,手機切到其他 App 時作業系統直接切斷) 時不顯示斷線、不重置畫面,回到前景就重新連線並用 token 接回角色。
+// resumeState:恢復中 { stash: 伺服器在回覆前送來的訊息 (登入提示、登入畫面資料),失敗時照常顯示 }
+let session = null;
+let resumeState = null;
 const commandHistory = [];
 let currentHistoryIndex = -1;
 
@@ -95,7 +100,8 @@ const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ESC[c]);
 const isMobileLayout = () => window.matchMedia(MOBILE_QUERY).matches;
 // 回傳給 server 的顯示模式,依視窗寬度判斷 (與 mobile layout 斷點一致)
 const getClientView = () => isMobileLayout() ? 'mobile' : 'web';
-const isOpen = () => ws && ws.readyState === WebSocket.OPEN;
+// 斷線恢復中 (還沒接回角色) 視為尚未連線:指令與畫面操作先不送,避免被伺服器當成登入流程的輸入
+const isOpen = () => ws && ws.readyState === WebSocket.OPEN && !resumeState;
 // 輸出區自動置底:手機九宮格的鎖頭 (layout-mobile.js setOutputAutoScroll) 打開時不自動捲動;網頁版一律自動置底
 let outputAutoScroll = true;
 const shouldAutoScrollOutput = () => outputAutoScroll || !isMobileLayout();
@@ -235,6 +241,8 @@ function diagOnPong(data) {
 }
 
 document.addEventListener('visibilitychange', () => {
+    // 斷線恢復:回到前景時才重新連線 (背景時瀏覽器會凍結頁面,連了也會被切斷)
+    if (document.visibilityState === 'visible' && resumeState && !ws) connect();
     const now = Date.now();
     if (document.visibilityState === 'hidden') diag.hiddenSince = now;
     else if (diag.hiddenSince) { diag.hiddenTotalMs += now - diag.hiddenSince; diag.hiddenSince = null; }
@@ -325,6 +333,8 @@ const rightPanelResizer = $('rightPanelResizer');
 function setChatAreaHeight() {
     reserveSelfNameWidth(); // 主題 / 寬度改變會影響字型大小
     const mobile = isMobileLayout();
+    // 狀態列的項目手機版與網頁版不同 (中毒、灼傷、流血),先決定再量高度
+    applyStatusVisibility();
     // 手機版的技能 / 藥水快捷鍵固定在 left-panel 下方 (hotbar.js):先放好位置再量高度
     if (typeof placeHotbar === 'function') placeHotbar();
     const leftContentHeight = $('inputArea').offsetHeight + $('statusBar').offsetHeight + $('targetInfoBar').offsetHeight;
@@ -481,7 +491,7 @@ function resetDraggablePositions() {
 
 
 // ===== 快捷指令列 =====
-// 最下面一列由左至右:[參加活動]、[互動]、攻擊;攻擊上方是開關,展開時狀態 / 物品 / 裝備 / 任務從開關上方往上長出來,再點開關收回。
+// 最下面一列由左至右:[參加活動]、[互動]、攻擊 (手機版的攻擊在底部的快捷鍵最左邊,hotbar.js placeHotbar);最右邊那顆上方是開關,展開時狀態 / 物品 / 裝備 / 任務從開關上方往上長出來,再點開關收回。
 // 預設收合,在輸出區右下角;整組一起拖曳,以下緣定位 (展開、收合時最下面一列不會移動)。
 // 「攻擊」開啟房內可攻擊對象的卷軸選單 (資料來自 [互動] 的 roomInteract 清單),其他按鈕直接送出 data-cmd
 const quickBar = $('quickBar');
@@ -547,6 +557,8 @@ const STATUS_OPTIONS = [
 ];
 const STATUS_KEYS = STATUS_OPTIONS.map(([key]) => key);
 const EFFECT_KEYS = ['poison', 'burn', 'bleed'];
+// 手機版不顯示的狀態列項目 (設定裡也沒有勾選框,layout-mobile.css)
+const MOBILE_HIDDEN_STATUS = EFFECT_KEYS;
 const RESOURCE_KEYS = ['hp', 'mana', 'move'];
 const COMBAT_KEYS = ['armor', 'damroll', 'hitroll', 'str', 'int', 'dex', 'wis', 'con'];
 // 主題 → 輸出區文字顏色 (null:由主題 CSS 決定)。奇幻2 (diablo)、古典 (classic) 都疊加在奇幻1 (dark-fantasy) 的版面上;
@@ -557,9 +569,20 @@ const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green' };
 const DEFAULT_STATUS_KEYS = ['hp', 'mana', 'move', 'level'];
 const defaultStatusVisible = () => Object.fromEntries(STATUS_KEYS.map(key => [key, DEFAULT_STATUS_KEYS.includes(key)]));
 const currentSettings = {
-    account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true,
+    account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true, rightHand: false,
     status: defaultStatusVisible(), theme: DEFAULT_THEME, fontDelta: 0
 };
+// 手機版沒有這些設定 (設定面板不顯示):一律用預設值 (不提醒、顯示持續傷害 / 治療動畫)
+const MOBILE_FIXED_SETTINGS = { notifyChat: false, dotAnim: true, hotAnim: true };
+const effectiveSetting = key => (isMobileLayout() && Object.hasOwn(MOBILE_FIXED_SETTINGS, key)
+    ? MOBILE_FIXED_SETTINGS[key] : currentSettings[key]);
+// 右手模式 (只有手機版):底部的快捷鍵靠右,由左至右 7~1、攻擊 (layout-mobile.css body.is-right-hand)
+const rightHandSetting = $('rightHandSetting');
+function applyRightHand(enabled) {
+    currentSettings.rightHand = enabled === true;
+    rightHandSetting.checked = currentSettings.rightHand;
+    document.body.classList.toggle('is-right-hand', currentSettings.rightHand);
+}
 // 持續傷害 / 持續治療動畫開關 (預設開啟)
 const ANIM_SETTINGS = { dotAnim: $('dotAnimSetting'), hotAnim: $('hotAnimSetting') };
 // 「記住我」的帳號 / 密碼由登入畫面 (auth.js) 透過 saveCredentials 存入;設定面板只顯示與清除
@@ -583,6 +606,7 @@ for (const [key, label] of STATUS_OPTIONS) {
         queueSettingsSave();
     });
     statusCheckboxes[key] = box;
+    row.dataset.statusOption = key;
     row.append(box, label);
     $('statusOptions').append(row);
 }
@@ -676,16 +700,24 @@ function setStatusCheckboxes(status) {
 }
 
 function applyStatusSettings() {
+    STATUS_KEYS.forEach(key => { currentSettings.status[key] = statusCheckboxes[key].checked; });
+    applyStatusVisibility();
+    relayout();
+}
+
+// 依勾選顯示狀態列的項目;手機版不顯示中毒、灼傷、流血 (MOBILE_HIDDEN_STATUS)。
+// 版面切換 (視窗寬度跨過斷點) 時 setChatAreaHeight 也會呼叫,所以這裡不能再 relayout
+function applyStatusVisibility() {
     const status = currentSettings.status;
+    const mobile = isMobileLayout();
+    const shown = key => status[key] && !(mobile && MOBILE_HIDDEN_STATUS.includes(key));
     STATUS_KEYS.forEach(key => {
-        status[key] = statusCheckboxes[key].checked;
-        document.querySelector(`[data-status-key="${key}"]`).hidden = !status[key];
+        document.querySelector(`[data-status-key="${key}"]`).hidden = !shown(key);
     });
-    document.querySelector('.status-effects').hidden = !EFFECT_KEYS.some(key => status[key]);
-    document.querySelector('.status-combat').hidden = !COMBAT_KEYS.some(key => status[key]);
+    document.querySelector('.status-effects').hidden = !EFFECT_KEYS.some(shown);
+    document.querySelector('.status-combat').hidden = !COMBAT_KEYS.some(shown);
     // 生命 / 法力 / 體力勾選兩項以上:手機版只留圖示與資源條,不顯示「生命：」這類文字 (layout-mobile.css)
     $('statusBar').classList.toggle('is-compact-resources', RESOURCE_KEYS.filter(key => status[key]).length >= 2);
-    relayout();
 }
 
 // 密碼以 AES-GCM 加密後存在 localStorage,金鑰 (不可匯出) 存在 IndexedDB
@@ -758,6 +790,7 @@ function queueSettingsSave() {
                 dotAnim: ANIM_SETTINGS.dotAnim.checked,
                 hotAnim: ANIM_SETTINGS.hotAnim.checked,
                 status: { ...currentSettings.status },
+                rightHand: currentSettings.rightHand,
                 theme: themeSelect.value,
                 fontDelta: currentSettings.fontDelta
             };
@@ -825,6 +858,7 @@ async function initializeSettings() {
             key, typeof stored.status?.[key] === 'boolean' ? stored.status[key] : DEFAULT_STATUS_KEYS.includes(key)
         ]));
         notifySetting.checked = currentSettings.notifyChat;
+        applyRightHand(stored.rightHand === true);
         applyTheme(stored.theme);
         if (stored.fontDelta) applyFontDelta(stored.fontDelta);
     } else {
@@ -876,6 +910,10 @@ for (const [key, box] of Object.entries(ANIM_SETTINGS)) {
 }
 themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
+    queueSettingsSave();
+});
+rightHandSetting.addEventListener('change', () => {
+    applyRightHand(rightHandSetting.checked);
     queueSettingsSave();
 });
 fontSizeRange.addEventListener('input', () => applyFontDelta(fontSizeRange.value));
@@ -932,6 +970,7 @@ $('settingsReset').addEventListener('click', () => {
     notifySetting.checked = false;
     currentSettings.notifyChat = false;
     for (const [key, box] of Object.entries(ANIM_SETTINGS)) currentSettings[key] = box.checked = true;
+    applyRightHand(false);
     currentSettings.account = '';
     currentSettings.password = '';
     passwordChanged = true;
@@ -1017,12 +1056,12 @@ function showFloat(laneId, className, icon, text) {
 
 function showDotFloat(data) {
     const icon = DOT_ICONS[data.dotType];
-    if (!icon || !currentSettings.dotAnim) return;
+    if (!icon || !effectiveSetting('dotAnim')) return;
     showFloat(data.onSelf ? 'selfDotLane' : 'targetDotLane', data.dotType, icon, `-${data.damage}`);
 }
 
 function showHotFloat(data) {
-    if (currentSettings.hotAnim) showFloat('selfHotLane', 'heal', HEAL_ICON, `+${data.value}`);
+    if (effectiveSetting('hotAnim')) showFloat('selfHotLane', 'heal', HEAL_ICON, `+${data.value}`);
 }
 
 // ===== 戰鬥極簡模式 (config 16 combatMini,純文字模式不使用) =====
@@ -1149,7 +1188,7 @@ function updateChat(data) {
     // 原本停在底部 (或內容還沒超出) 才自動捲到最新;玩家往上捲動看舊訊息時不打斷
     const stickToBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 40;
     chatArea.insertAdjacentHTML('beforeend', `<p>${data.msg}</p>`);
-    if (currentSettings.notifyChat && 'Notification' in window && Notification.permission === 'granted') {
+    if (effectiveSetting('notifyChat') && 'Notification' in window && Notification.permission === 'granted') {
         const message = chatArea.lastElementChild?.textContent?.trim();
         if (message) {
             try {
@@ -1370,7 +1409,9 @@ function positionActionMenu() {
     const gap = 10;
     // 快捷列 ([互動]、攻擊) 開的選單:貼在整個快捷列的左側、下緣對齊按鈕往上長,不蓋住快捷列的其他按鈕
     // (快捷列的圖層在選單之上,蓋住的話按鈕會壓在選單文字上);左側放不下時改放在整個快捷列的上方或下方
-    const barRect = isQuickBarMenuOwner(actionMenuAnchor.owner) ? quickBar.getBoundingClientRect() : null;
+    // 手機版的攻擊在底部的快捷鍵 (hotbar.js),不在快捷列裡:照一般按鈕開在它的上方
+    const owner = actionMenuAnchor.owner;
+    const barRect = isQuickBarMenuOwner(owner) && quickBar.contains(owner) ? quickBar.getBoundingClientRect() : null;
     if (barRect && barRect.left - gap - menuW >= margin) {
         const sideTop = Math.min(Math.max(margin, rect.bottom - menuH), window.innerHeight - menuH - margin);
         actionMenu.style.left = `${barRect.left - gap - menuW}px`;
@@ -1507,7 +1548,17 @@ const EMPTY_STATUS = {
 
 // 是否在戰鬥中 (status.fighting):快捷鍵 (hotbar.js) 的鍵盤 1~7 只在戰鬥中有效
 let playerInCombat = false;
+// 新手階段 (伺服器狀態的 newbie:在新手村或未滿 6 級):快捷列不顯示聲望、名單、留言 (指令照樣可以打)
+const NEWBIE_HIDDEN_PANELS = ['reputation', 'who', 'board'];
+function applyNewbieQuickBar(newbie) {
+    for (const panel of NEWBIE_HIDDEN_PANELS) {
+        const button = quickBarItems.querySelector(`[data-panel="${panel}"]`);
+        if (button) button.hidden = newbie === true;
+    }
+}
+
 function updateStatus(data) {
+    applyNewbieQuickBar(data.newbie);
     playerInCombat = data.fighting === true;
     syncCombatMini(data);
     EFFECT_KEYS.forEach(key => {
@@ -1609,15 +1660,16 @@ function updateProfile(p) {
     accountSection.hidden = !p.loggedIn;
     setQuickBarVisible(p.loggedIn === true);
     if (!p.loggedIn) {
+        session = null;
         isTextMode = false; // 登出:下一個角色的設定由它的 profile 決定
         combatMiniSetting = null;
         setCombatMiniEnabled(false);
         return;
     }
     if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
-    $('mailText').textContent = p.mail || '(未設定)';
-    $('mailStatus').textContent = p.mailVerified ? '已驗證' : '未驗證';
-    // 信箱已驗證:信箱列與驗證列都不再顯示
+    if (document.activeElement !== $('mailInput')) $('mailInput').value = p.mail || '';
+    $('mailStatus').textContent = p.mailVerified ? '已驗證' : p.mail ? '未驗證' : '未設定';
+    // 信箱已驗證:信箱列與驗證列都不再顯示;還沒設定信箱時先不顯示驗證碼欄
     $('mailRow').hidden = p.mailVerified === true;
     $('verifyRow').hidden = p.mailVerified || !p.mail;
     // 已經寄過驗證碼:按鈕改成「再次發送」(伺服器的訊息會說明還要等多久)
@@ -1646,7 +1698,18 @@ $('cnNameButton').addEventListener('click', () => {
     const name = cnNameInput.value.trim();
     if (name) sendMessage(`config + 0 ${name}`);
 });
-$('sendVerifyMailButton').addEventListener('click', () => sendMessage('verifymail send'));
+// 送出輸入框的信箱 (伺服器設定 / 更改信箱後寄出驗證信);輸入框空白時沿用已登記的信箱
+const sendVerifyMail = () => {
+    const mail = $('mailInput').value.trim();
+    sendMessage(mail ? `verifymail ${mail}` : 'verifymail send');
+};
+$('sendVerifyMailButton').addEventListener('click', sendVerifyMail);
+$('mailInput').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        sendVerifyMail();
+    }
+});
 const submitVerifyCode = () => submitInput($('verifyCodeInput'), code => `verifymail ${code}`);
 $('submitVerifyCodeButton').addEventListener('click', submitVerifyCode);
 $('verifyCodeInput').addEventListener('keydown', event => {
@@ -1759,6 +1822,7 @@ const MESSAGE_HANDLERS = {
     eqinv: data => { updateEqInv(data); updateInventoryPanel(data); },
     chat: updateChat,
     mode: data => { inputMode = data.mode || null; },
+    session: data => { session = data?.token ? { name: data.name, token: data.token } : null; },
     // 地圖在 layout-web.js:呼叫時才查找,game.js 本身不依賴載入順序
     map: data => updateMap(data),
     profile: updateProfile,
@@ -1868,8 +1932,12 @@ function connect() {
     socket.onopen = () => {
         hideReconnectNotice();
         diagOnOpen(socket);
-        // 原本指向不存在的 logo.jpg (404);改用與登入畫面、分享預覽相同的 og-image.jpg,相對路徑本機也看得到
-        appendOutput('<p><img class="welcome-banner" src="./assets/images/og-image.jpg" width="1200" height="630" alt="瑪爾斯群英傳：起源 Mars: Origin"></p>');
+        if (resumeState) {
+            // 斷線恢復:不顯示歡迎圖,直接用 token 接回角色
+            socket.send(JSON.stringify({ auth: { action: 'resume', name: session.name, token: session.token }, view: getClientView() }));
+        } else {
+            appendWelcomeBanner();
+        }
         resetInactivityTimer();
     };
 
@@ -1881,6 +1949,7 @@ function connect() {
 
         let data;
         try { data = JSON.parse(text); } catch (e) { data = undefined; }
+        if (resumeState && handleResumeMessage(text, data)) return;
         if (data === undefined) {
             await handleTextMessage(text);
         } else {
@@ -1899,6 +1968,18 @@ function connect() {
         // 已被新連線取代的舊 socket:不可影響目前的 ws
         if (socket !== ws) return;
         ws = null;
+        // 恢復中的連線也斷了:放棄恢復,照一般斷線處理
+        if (resumeState) {
+            failResume({ replay: false });
+            scheduleReconnect();
+            return;
+        }
+        // 遊戲中連線異常中斷 (沒有收到 close frame):先試著接回角色,畫面維持原樣
+        if (session && event.code === 1006) {
+            beginResume();
+            return;
+        }
+        session = null;
         inputMode = null;
         appendOutput('<span style="color: red;">與伺服器中斷連線。</span>');
         clearTimeout(inactivityTimer);
@@ -1910,6 +1991,50 @@ function connect() {
         diagEvent('error');
         console.error('WebSocket 錯誤：', error);
     };
+}
+
+function appendWelcomeBanner() {
+    // 原本指向不存在的 logo.jpg (404);改用與登入畫面、分享預覽相同的 og-image.jpg,相對路徑本機也看得到
+    appendOutput('<p><img class="welcome-banner" src="./assets/images/og-image.jpg" width="1200" height="630" alt="瑪爾斯群英傳：起源 Mars: Origin"></p>');
+}
+
+// 斷線恢復:畫面在前景就立刻重新連線,在背景就等回到前景 (visibilitychange)
+function beginResume() {
+    resumeState = { stash: [] };
+    clearTimeout(inactivityTimer);
+    if (document.visibilityState === 'visible') connect();
+}
+
+// 恢復中收到的訊息:接回成功 / 失敗的回覆,其餘先暫存 (成功就丟掉,失敗再照常顯示)。回傳 true 表示已處理
+function handleResumeMessage(text, data) {
+    if (data?.type === 'auth' && data.action === 'resumed') {
+        resumeState = null;
+        appendOutput('<span style="color: yellow;">已重新連線。</span>');
+        return true;
+    }
+    if (data?.type === 'auth' && data.action === 'resumeFailed') {
+        failResume({ replay: true });
+        return true;
+    }
+    resumeState.stash.push({ text, data });
+    return true;
+}
+
+// 接不回去 (超過 30 秒、角色已離開遊戲、被其他裝置登入):照一般斷線處理;
+// replay:新的連線還開著,把暫存的登入提示與登入畫面照常顯示 (有記住帳密時會自動登入)
+function failResume({ replay }) {
+    const stash = resumeState?.stash || [];
+    resumeState = null;
+    session = null;
+    inputMode = null;
+    appendOutput('<span style="color: red;">與伺服器中斷連線。</span>');
+    resetUI();
+    if (!replay) return;
+    appendWelcomeBanner();
+    for (const { text, data } of stash) {
+        if (data === undefined) handleTextMessage(text);
+        else dispatchServerMessage(data);
+    }
 }
 
 function sendRaw(command) {
@@ -1959,6 +2084,8 @@ function resetInactivityTimer() {
         // 超過 300 秒沒有動作:登出並在 10 秒後自動重連
         if (isOpen()) appendOutput('<span style="color: yellow;">超過300秒沒有動作，系統已自動登出</span>');
         inputMode = null;
+        session = null;
+        resumeState = null;
         const old = ws;
         ws = null; // 先清空,避免舊 socket 的 onclose 影響之後的新連線
         if (old) {

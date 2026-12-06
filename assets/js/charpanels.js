@@ -121,8 +121,9 @@ function renderTitlePanel() {
     const d = titleState.data || { owned: [], all: [], off: null };
     gpSetTab(GP_PANELS.title, titleState.tab);
     $('titleCountOwned').textContent = d.owned.length ? `(${d.owned.length})` : '';
-    // 佩戴中時,標題列 (關閉按鈕左邊) 放「不使用稱號」
-    $('titleOffSlot').replaceChildren(...(d.off ? [gpCommandButton(d.off, 'is-danger')] : []));
+    // 佩戴中時放「不使用稱號」:網頁版在標題列 (關閉按鈕左邊),手機版在清單最下面 (兩個分頁都有)
+    const offAtBottom = isMobileLayout();
+    $('titleOffSlot').replaceChildren(...(d.off && !offAtBottom ? [gpCommandButton(d.off, 'is-danger')] : []));
 
     // 每個稱號兩行:稱號 + 標記 + 靠右的佩戴按鈕,下一行效果 (所有稱號另有取得方式)
     const list = titleState.tab === 'owned' ? d.owned : d.all;
@@ -133,6 +134,11 @@ function renderTitlePanel() {
         lines: [[`效果：${title.stats}`], titleState.tab === 'all' ? [`取得方式：${title.description}`, 'gp-quest-hint'] : null],
         className: title.active ? 'is-active' : ''
     })));
+    if (d.off && offAtBottom) {
+        const row = gpEl('li', 'cp-title-off');
+        row.append(gpCommandButton(d.off, 'is-danger'));
+        $('titleList').append(row);
+    }
     const empty = { owned: '你還沒有任何稱號，看看「所有稱號」的取得方式吧', all: '目前沒有任何稱號' };
     $('titleEmpty').hidden = list.length > 0;
     $('titleEmpty').textContent = titleState.data ? empty[titleState.tab] : '讀取中…';
@@ -244,10 +250,12 @@ function openWhoPanel() {
 }
 
 // ============================================================
-// 角色狀態 (手機版快捷列「狀態」;資料見 src/service/ui/statusUi.js)
+// 角色 (快捷列「狀態」;資料見 src/service/ui/statusUi.js)
+// 子頁面「角色」「稱號」「貨幣」是三個面板,上方共用 .cp-char-nav,點了打開對應的面板 (同時只開一個)
 // ============================================================
-// tab:'status' 狀態 (預設)、'currency' 貨幣;expanded:貨幣頁展開取得方式的貨幣 key (預設全部收合,重新整理保留)
-const statusState = { data: null, tab: 'status', expanded: new Set() };
+const statusState = { data: null };
+const CHAR_SUBPAGE_OPEN = { status: () => openStatusPanel(), title: () => openTitlePanel(), currency: () => openCurrencyPanel() };
+const CHAR_SUBPAGE_PANEL = { status: 'score', title: 'title', currency: 'currency' };
 
 // 一組「名稱:數值」的格子 (items: [{ label, value, note? }]);className 'is-wide' 讓每格寬一點 (金幣要放得下百萬位數)
 function cpStatGrid(items, className = '') {
@@ -297,9 +305,9 @@ function renderStatusSections(d) {
     growth.push(cpStatGrid([
         ...(d.exp ? [{ label: '休息狀態', value: `${d.rest}%` }] : [{ label: '技能熟練點數', value: gpFormat(d.skillPoint) }]),
         { label: '金幣', value: gpFormat(d.gold) },
-        { label: '貢獻值', value: gpFormat(d.diamond) },
         { label: '飽食度', value: `${d.hunger}%` },
-        { label: '口渴值', value: `${d.thirst}%` }
+        { label: '口渴值', value: `${d.thirst}%` },
+        { label: '貢獻值', value: gpFormat(d.diamond) }
     ], 'is-wide'));
     sections.push(cpSection('成長與補給', ...growth));
     if (d.affects.length) {
@@ -310,56 +318,15 @@ function renderStatusSections(d) {
     return sections;
 }
 
-// 每種貨幣一張卡片:名稱 + 數量 + 一句說明;有條列的取得方式 (details) 時整列可以點,展開 / 收合條列
-function renderCurrencySections(d) {
-    return d.currencies.map(c => {
-        const details = c.details || [];
-        const card = cpCard({
-            title: c.name,
-            headRight: [gpEl('span', 'gp-price', gpFormat(c.amount))],
-            lines: [c.hint ? [c.hint, 'gp-quest-hint'] : null],
-            className: details.length ? 'gp-currency is-expandable' : 'gp-currency'
-        });
-        if (!details.length) return card;
-        const list = gpEl('ul', 'gp-currency-details');
-        list.append(...details.map(text => gpEl('li', '', text)));
-        const open = statusState.expanded.has(c.key);
-        list.hidden = !open;
-        const head = card.querySelector('.gp-quest-head');
-        head.setAttribute('role', 'button');
-        head.tabIndex = 0;
-        head.setAttribute('aria-expanded', String(open));
-        head.append(gpEl('span', 'gp-currency-toggle', open ? '收合' : '取得方式'));
-        const toggle = () => {
-            if (statusState.expanded.has(c.key)) statusState.expanded.delete(c.key);
-            else statusState.expanded.add(c.key);
-            renderStatusPanel();
-        };
-        head.addEventListener('click', toggle);
-        head.addEventListener('keydown', event => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            toggle();
-        });
-        card.append(list);
-        return card;
-    });
-}
-
 function renderStatusPanel() {
     const d = statusState.data;
-    gpSetTab(GP_PANELS.score, statusState.tab);
     $('statusPanelSub').textContent = d ? `${d.cnName}(${d.name}) · Lv${d.level} ${d.className}${d.hero ? ' · 英雄' : ''}` : '';
-    $('statusList').replaceChildren(...(d ? (statusState.tab === 'currency' ? renderCurrencySections(d) : renderStatusSections(d)) : []));
+    $('statusList').replaceChildren(...(d ? renderStatusSections(d) : []));
     $('statusEmpty').hidden = Boolean(d);
 }
 
 function updateStatusPanel(data) {
     if (data.action === 'update' && GP_PANELS.score.hidden) return;
-    if (data.action === 'open') {
-        statusState.tab = 'status';
-        statusState.expanded.clear();
-    }
     statusState.data = data;
     renderStatusPanel();
     $('statusRefresh').disabled = false;
@@ -376,7 +343,8 @@ function openStatusPanel() {
 // 貨幣:左側所有貨幣 (點選切換),右側是該貨幣可兌換的商品 (game.js CURRENCY_EXCHANGE)
 // 「兌換」送出文字指令 exchange <分頁> <編號> (會回顯);伺服器兌換後推送 update
 // ============================================================
-const currencyState = { data: null, tab: CURRENCY_EXCHANGE[0]?.tab || '', pending: false, pendingTimer: null, expanded: new Set() };
+// expanded:展開說明的商品;walletExpanded:展開取得方式的貨幣 key (預設收合,重新整理保留)
+const currencyState = { data: null, tab: CURRENCY_EXCHANGE[0]?.tab || '', pending: false, pendingTimer: null, expanded: new Set(), walletExpanded: new Set() };
 
 function setCurrencyPending(pending) {
     currencyState.pending = pending;
@@ -420,6 +388,7 @@ function renderCurrencyPanel() {
             lines: [c.hint ? [c.hint, 'gp-quest-hint'] : null],
             className: `gp-currency${tab ? ' cx-pick' : ''}${selected ? ' is-active' : ''}`
         });
+        appendCurrencyDetails(card, c);
         if (!tab) return card;
         card.setAttribute('role', 'tab');
         card.setAttribute('aria-selected', String(selected));
@@ -447,6 +416,38 @@ function renderCurrencyPanel() {
     })));
     $('currencyEmpty').hidden = items.length > 0;
     $('currencyEmpty').textContent = d ? '這種貨幣目前沒有可兌換的商品' : '讀取中…';
+}
+
+// 貨幣的取得方式 (details):網頁版用「取得方式」按鈕展開 / 收合條列 (不會切換右側的商品);
+// 手機版沒有按鈕,點貨幣卡片就展開 / 收合 (有兌換商品的貨幣同時切換商品)
+function appendCurrencyDetails(card, c) {
+    const details = c.details || [];
+    if (!details.length) return;
+    const open = currencyState.walletExpanded.has(c.key);
+    const toggleDetails = () => {
+        if (currencyState.walletExpanded.has(c.key)) currencyState.walletExpanded.delete(c.key);
+        else currencyState.walletExpanded.add(c.key);
+        renderCurrencyPanel();
+    };
+    if (isMobileLayout()) {
+        card.classList.add('is-expandable');
+        card.setAttribute('aria-expanded', String(open));
+        card.addEventListener('click', toggleDetails);
+    } else {
+        const toggle = gpEl('button', 'gp-currency-toggle', open ? '收合' : '取得方式');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.addEventListener('click', event => {
+            event.stopPropagation();
+            toggleDetails();
+        });
+        toggle.addEventListener('keydown', event => event.stopPropagation());
+        card.querySelector('.gp-quest-head').append(toggle);
+    }
+    const list = gpEl('ul', 'gp-currency-details');
+    list.append(...details.map(text => gpEl('li', '', text)));
+    list.hidden = !open;
+    card.append(list);
 }
 
 function updateCurrencyPanel(data) {
@@ -637,9 +638,11 @@ function openReputationPanel() {
 // ============================================================
 // 事件
 // ============================================================
-GP_PANELS.score.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => {
-    statusState.tab = tab.dataset.tab;
-    renderStatusPanel();
+// 角色畫面的子頁面 (角色 / 稱號 / 貨幣):目前這一頁不動作,其他頁向伺服器要資料後打開該面板
+document.querySelectorAll('.cp-char-nav .gp-tab[data-char]').forEach(tab => tab.addEventListener('click', () => {
+    const key = tab.dataset.char;
+    if (!GP_PANELS[CHAR_SUBPAGE_PANEL[key]].hidden) return;
+    CHAR_SUBPAGE_OPEN[key]?.();
 }));
 $('statusRefresh').addEventListener('click', () => {
     if (cpRequest('score', 'refresh')) $('statusRefresh').disabled = true;

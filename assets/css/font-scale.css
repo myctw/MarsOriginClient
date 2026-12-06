@@ -29,12 +29,13 @@
 
 /* assets/css/layout-mobile.css */
 @media (max-width: 768px) {
-    .hotbar.is-docked .hotbar-label { font-size: calc(16.94px + var(--font-delta, 0px)); }
+    .hotbar.is-docked .hotbar-label, .hotbar.is-docked #quickKill { font-size: calc(16.94px + var(--font-delta, 0px)); }
     .hotbar.is-docked .hotbar-label.is-mid { font-size: calc(14.52px + var(--font-delta, 0px)); }
     .hotbar.is-docked .hotbar-label.is-long { font-size: calc(13.31px + var(--font-delta, 0px)); }
     .hotbar.is-docked .hotbar-key, .hotbar.is-docked .hotbar-count { font-size: calc(12.1px + var(--font-delta, 0px)); }
     .numpad-btn { font-size: calc(1.4rem + var(--font-delta, 0px)); }
     .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
+    .cp-sub-nav .gp-tab { font-size: calc(14px + var(--font-delta, 0px)); }
     @media (max-width: 480px) {
         .status-options label { font-size: calc(12px + var(--font-delta, 0px)); }
     }

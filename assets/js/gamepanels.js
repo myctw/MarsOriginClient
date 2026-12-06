@@ -453,21 +453,21 @@ gpOnClose.quest = () => gpSend('quest', { action: 'close' });
 // ============================================================
 // 事件
 // ============================================================
-// 快捷列的「狀態」「物品」「任務」「技能」「稱號」「名單」「貨幣」「聲望」(狀態與後五個的面板在 charpanels.js,點擊時才查找);
-// 「狀態」只有手機版打開角色狀態畫面,網頁版照舊送出 score 指令 (會回顯);
+// 快捷列的「狀態」「物品」「任務」「技能」「名單」「聲望」「留言」(狀態、技能、名單、聲望的面板在 charpanels.js,點擊時才查找;
+// 「留言」送 board 指令,看板由伺服器開啟,純文字模式下伺服器改列文字清單);
+// 「狀態」打開角色畫面 (網頁版與手機版相同),稱號、貨幣是角色畫面的子頁面 (charpanels.js 的 cp-char-nav);
 // 裝備在「物品」打開的行囊裡切換分頁
-// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,貨幣送 exchange,聲望送 guild
-const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], currency: ['exchange'], reputation: ['guild'] };
+// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,聲望送 guild
+const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], reputation: ['guild'] };
 const QUICK_PANEL_OPEN = {
     inventory: () => openInventoryPanel('bag'),
     equipment: () => openInventoryPanel('equip'),
     quest: () => openQuestPanel(),
     spell: () => openSpellPanel(),
-    title: () => openTitlePanel(),
     who: () => openWhoPanel(),
-    currency: () => openCurrencyPanel(),
     reputation: () => openReputationPanel(),
-    score: () => (isMobileLayout() ? openStatusPanel() : sendMessage('score'))
+    board: () => sendMessage('board'),
+    score: () => openStatusPanel()
 };
 document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
     button.addEventListener('click', () => {

@@ -17,12 +17,12 @@ const AUTH_RULES = {
 const AUTH_NAME_CHECK_DELAY_MS = 400;
 const AUTH_STEP_COUNT = 5;
 // 伺服器回傳的錯誤欄位 → 所在步驟與提示元素
-const AUTH_FIELD_STEPS = { name: 1, password: 1, password2: 1, cnName: 2, gender: 2, classId: 3, attrs: 4, mail: 5 };
+const AUTH_FIELD_STEPS = { name: 1, password: 1, password2: 1, cnName: 2, gender: 2, classId: 3, attrs: 4 };
 const AUTH_FIELD_HINTS = {
     name: 'authNameHint', password: 'authPasswordHint', password2: 'authPassword2Hint', cnName: 'authCnNameHint',
-    gender: 'authGenderHint', classId: 'authClassHint', attrs: 'authAttrHint', mail: 'authMailHint'
+    gender: 'authGenderHint', classId: 'authClassHint', attrs: 'authAttrHint'
 };
-const AUTH_FIELD_INPUTS = { name: 'authName', password: 'authPassword', password2: 'authPassword2', cnName: 'authCnName', mail: 'authMail' };
+const AUTH_FIELD_INPUTS = { name: 'authName', password: 'authPassword', password2: 'authPassword2', cnName: 'authCnName' };
 
 const authPanel = $('authPanel');
 const authLoginForm = $('authLoginForm');
@@ -240,11 +240,6 @@ function validateAuthStep(step) {
         setFieldError('attrs', remaining === 0 ? null : `還有 ${remaining} 點沒有分配`);
         return remaining === 0;
     }
-    if (step === 5) {
-        const ok = AUTH_RULES.mail.test($('authMail').value.trim());
-        setFieldError('mail', ok ? null : '信箱格式不符');
-        return ok;
-    }
     return true;
 }
 
@@ -267,8 +262,7 @@ function onAuthCreateSubmit(event) {
         cnName: $('authCnName').value.trim(),
         gender: getCheckedValue('authGender'),
         classId: getCheckedValue('authClass'),
-        attrs: { ...auth.attrs },
-        mail: $('authMail').value.trim()
+        attrs: { ...auth.attrs }
     };
     if (!sendAuthOrFail(payload, $('authCreateError'))) return;
     auth.pending = { form: 'create', name: payload.name, password: payload.password, remember: $('authCreateRemember').checked };
@@ -414,7 +408,6 @@ function openAuthPanel(data) {
         authNameHint: `格式：${auth.config.rules.name || ''}`,
         authPasswordHint: `格式：${auth.config.rules.password || ''}`,
         authCnNameHint: `格式：${auth.config.rules.cnName || ''}`,
-        authMailHint: auth.config.rules.mail || '',
         authAttrHint: $('authAttrHint').dataset.default || $('authAttrHint').textContent
     };
     $('authAttrHint').dataset.default = auth.defaultHints.authAttrHint;

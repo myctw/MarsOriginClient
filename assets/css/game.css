@@ -319,6 +319,8 @@ body.theme-dark-fantasy .status-combat[hidden] {
 }
 #settingsPanel label, #settingsPanel legend { color: #382719; font-weight: 600; }
 #settingsPanel .settings-option-row { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+/* 只在手機版顯示的設定 (右手模式);layout-mobile.css 反過來隱藏 .settings-web-only */
+#settingsPanel .settings-mobile-only { display: none; }
 #settingsPanel .settings-notification-option {
     display: flex;
     align-items: center;
@@ -390,7 +392,7 @@ body.theme-dark-fantasy .status-combat[hidden] {
 #settingsPanel .account-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 #settingsPanel .account-row label { flex: 0 0 auto; margin: 0; }
 #settingsPanel .account-row .form-control { flex: 1 1 auto; min-width: 0; height: 30px; }
-#settingsPanel .account-mail { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#settingsPanel .account-mail { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #settingsPanel .account-mail-status { flex: 0 0 auto; }
 /* 信箱驗證列:輸入框與按鈕同高 */
 #settingsPanel #verifyRow .form-control,
@@ -603,6 +605,7 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .quick-row { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 /* 展開的指令由下往上:右欄 (開關正上方) 狀態 / 物品 / 任務 / 貨幣,左欄 技能 / 稱號 / 名單 (與右欄的前三個同一列)
    DOM 順序:貨幣排在最後 (第 7 個),位置由這裡指定;新增按鈕時要在這裡補位置 */
+/* 右欄由下往上:狀態、物品、任務、留言 (DOM 第 1、2、3、7 個);左欄:技能、名單、聲望 (第 4、5、6 個) */
 .quick-items { display: grid; grid-template-rows: repeat(4, auto); justify-items: center; gap: 8px; }
 .quick-items > :nth-child(1) { grid-area: 4 / 2; }
 .quick-items > :nth-child(2) { grid-area: 3 / 2; }
@@ -611,8 +614,9 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .quick-items > :nth-child(4) { grid-area: 4 / 1; }
 .quick-items > :nth-child(5) { grid-area: 3 / 1; }
 .quick-items > :nth-child(6) { grid-area: 2 / 1; }
-.quick-items > :nth-child(8) { grid-area: 1 / 1; }
 .quick-items[hidden] { display: none; }
+/* 新手階段不顯示的按鈕 (game.js applyNewbieQuickBar):空出的格子不補位,其他按鈕的位置不變 */
+.quick-items > .quick-btn[hidden] { display: none; }
 .quick-btn {
     position: static;
     flex: 0 0 auto;
