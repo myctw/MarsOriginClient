@@ -26,6 +26,15 @@
 .hotbar-label.is-mid { font-size: calc(12px + var(--font-delta, 0px)); }
 .hotbar-label.is-long { font-size: calc(11px + var(--font-delta, 0px)); }
 .hotbar-key, .hotbar-count { font-size: calc(10px + var(--font-delta, 0px)); }
+.guide-card { font-size: calc(calc(14px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.guide-badge { font-size: calc(calc(12px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.guide-step { font-size: calc(calc(12px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.guide-toggle { font-size: calc(16px + var(--font-delta, 0px)); }
+.guide-btn { font-size: calc(calc(14px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.welcome-page-no { font-size: calc(calc(12px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.welcome-title { font-size: calc(calc(20px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.welcome-text { font-size: calc(calc(15px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.welcome-skip { font-size: calc(calc(13px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
 
 /* assets/css/layout-mobile.css */
 @media (max-width: 768px) {
@@ -171,27 +180,18 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .adventurerguild-bag-state { font-size: calc(14px + var(--font-delta, 0px)); }
 
 /* assets/css/bulletin.css */
-.bb-sign h2 { font-size: calc(24px + var(--font-delta, 0px)); }
-.bb-sign-sub { font-size: calc(12px + var(--font-delta, 0px)); }
-.bb-close { font-size: calc(24px + var(--font-delta, 0px)); }
-.bb-tab, .bb-btn, .bb-back, .bb-link { font-size: calc(15px + var(--font-delta, 0px)); }
-.bb-banner { font-size: calc(14px + var(--font-delta, 0px)); }
 .bb-note-id { font-size: calc(12px + var(--font-delta, 0px)); }
-.bb-note-title { font-size: calc(17px + var(--font-delta, 0px)); }
+.bb-note-title { font-size: calc(15px + var(--font-delta, 0px)); }
 .bb-note-meta { font-size: calc(12px + var(--font-delta, 0px)); }
-.bb-note.is-draft::after { font-size: calc(12px + var(--font-delta, 0px)); }
-.bb-paper-title { font-size: calc(22px + var(--font-delta, 0px)); }
-.bb-paper-meta { font-size: calc(13px + var(--font-delta, 0px)); }
-.bb-paper-body { font-size: calc(16px + var(--font-delta, 0px)); }
-.bb-replies h4 { font-size: calc(15px + var(--font-delta, 0px)); }
+.bb-article-title { font-size: calc(17px + var(--font-delta, 0px)); }
+.bb-article-body { font-size: calc(14px + var(--font-delta, 0px)); }
+.bb-replies h4 { font-size: calc(14px + var(--font-delta, 0px)); }
 .bb-reply-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.bb-reply-body { font-size: calc(14px + var(--font-delta, 0px)); }
 .bb-compose-info { font-size: calc(13px + var(--font-delta, 0px)); }
 .bb-field { font-size: calc(14px + var(--font-delta, 0px)); }
 .bb-field input, .bb-field textarea { font-size: calc(16px + var(--font-delta, 0px)); }
 .bb-count { font-size: calc(12px + var(--font-delta, 0px)); }
-@media (max-width: 600px) {
-    .bb-sign h2 { font-size: calc(20px + var(--font-delta, 0px)); }
-}
 
 /* assets/css/gamepanels.css */
 .gp-header h2 { font-size: calc(22px + var(--font-delta, 0px)); }
@@ -207,6 +207,10 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-item-detail { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-btn { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-activity-row { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-activity-chest { font-size: calc(14px + var(--font-delta, 0px)); }
+.gp-activity-title { font-size: calc(13px + var(--font-delta, 0px)); }
+.gp-activity-list { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-quest-title { font-size: calc(16px + var(--font-delta, 0px)); }
 .gp-badge { font-size: calc(11px + var(--font-delta, 0px)); }
 .gp-quest-content { font-size: calc(14px + var(--font-delta, 0px)); }

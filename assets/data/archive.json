@@ -36,7 +36,7 @@
    "level": 0,
    "maxLevel": 10,
    "progress": 0,
-   "need": 1750,
+   "need": 1050,
    "levels": [
     {
      "level": 0,
@@ -50,7 +50,7 @@
      "level": 1,
      "name": "全天候行軍",
      "perk": "下雨時移動不再額外消耗移動力",
-     "need": 1750,
+     "need": 1050,
      "unlocked": false,
      "reachedAt": null
     },
@@ -58,7 +58,7 @@
      "level": 2,
      "name": "航運改良",
      "perk": "航行時間 4 → 3 小時",
-     "need": 5250,
+     "need": 3150,
      "unlocked": false,
      "reachedAt": null
     },
@@ -66,7 +66,7 @@
      "level": 3,
      "name": "每日補給",
      "perk": "每天可在商會領一份補給 (食物、紅藥水,當天限用);休息經驗上限 25% → 50%;帳號角色上限 +1",
-     "need": 8750,
+     "need": 5250,
      "unlocked": false,
      "reachedAt": null
     },
@@ -74,7 +74,7 @@
      "level": 4,
      "name": "公會收購站",
      "perk": "商會收購戰利品,不因同款太多而打折;寄物櫃取物手續費 -10%;冒險者寄物櫃 +2 格",
-     "need": 12250,
+     "need": 7350,
      "unlocked": false,
      "reachedAt": null
     },
@@ -82,7 +82,7 @@
      "level": 5,
      "name": "旅人補給",
      "perk": "飢餓、口渴、移動力消耗 -10%;帳號角色上限再 +1",
-     "need": 15750,
+     "need": 9450,
      "unlocked": false,
      "reachedAt": null
     },
@@ -90,7 +90,7 @@
      "level": 6,
      "name": "公會傳送陣",
      "perk": "七國商會之間互相傳送 (角色等級 × 1,000 金幣);寄物櫃取物手續費再 -25%;冒險者寄物櫃再 +2 格",
-     "need": 19250,
+     "need": 11550,
      "unlocked": false,
      "reachedAt": null
     },
@@ -98,7 +98,7 @@
      "level": 7,
      "name": "新手護航",
      "perk": "死亡不扣耐久的等級 1~10 → 1~25;休息經驗上限 50% → 100%;帳號角色上限再 +1",
-     "need": 22750,
+     "need": 13650,
      "unlocked": false,
      "reachedAt": null
     },
@@ -106,7 +106,7 @@
      "level": 8,
      "name": "活動加碼",
      "perk": "每日活動 (謎題、精靈龍蛋) 的金幣、經驗 +25%;冒險者寄物櫃再 +2 格",
-     "need": 26250,
+     "need": 15750,
      "unlocked": false,
      "reachedAt": null
     },
@@ -114,7 +114,7 @@
      "level": 9,
      "name": "冒險者情報網",
      "perk": "在商會用 guild find 查怪物 / NPC 在哪個區域",
-     "need": 29750,
+     "need": 17850,
      "unlocked": false,
      "reachedAt": null
     },
@@ -122,7 +122,7 @@
      "level": 10,
      "name": "限定區域",
      "perk": "開放公會限定區域 (籌備中)",
-     "need": 33250,
+     "need": 19950,
      "unlocked": false,
      "reachedAt": null
     }

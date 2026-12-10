@@ -125,141 +125,12 @@ function makeActivatable(element, label, action) {
     });
 }
 
-// ---- 連線診斷:回報給 server 的 db/log/conn_diag 日誌 ----
-const DIAG_PING_MS = 30000;
-const diag = {
-    sessionId: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
-    events: [], socket: null, openedAt: 0, lastServerMsgAt: 0,
-    rtt: { min: null, max: null, sum: 0, n: 0, last: null },
-    seq: 0, sent: {}, timer: null, hiddenSince: null, hiddenTotalMs: 0
-};
 const storageGet = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
 const storageSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ } };
 
-function diagNetInfo() {
-    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    return c ? { et: c.effectiveType, dl: c.downlink, nrtt: c.rtt, nt: c.type, sd: c.saveData } : null;
-}
-
-function diagEvent(type, x) {
-    diag.events.push({
-        t: Date.now(), type, vis: document.visibilityState, online: navigator.onLine,
-        x: x === undefined ? undefined : String(x).slice(0, 60)
-    });
-    if (diag.events.length > 40) diag.events.shift();
-}
-
-function diagSaveReport(event, source) {
-    const now = Date.now();
-    const r = diag.rtt;
-    storageSet('marsDiagReport', {
-        closeSource: source || (diag.socket && diag.socket.__closeSource) || 'remote_or_network',
-        code: event ? event.code : null,
-        reason: event ? event.reason : null,
-        wasClean: event ? event.wasClean : null,
-        closedAt: now,
-        connDurationMs: diag.openedAt ? now - diag.openedAt : null,
-        lastServerMsgAgoMs: diag.lastServerMsgAt ? now - diag.lastServerMsgAt : null,
-        vis: document.visibilityState,
-        online: navigator.onLine,
-        net: diagNetInfo(),
-        hiddenTotalMs: diag.hiddenTotalMs + (diag.hiddenSince ? now - diag.hiddenSince : 0),
-        rtt: r.n ? { min: r.min, max: r.max, avg: Math.round(r.sum / r.n), n: r.n, last: r.last } : null,
-        pendingPings: Object.keys(diag.sent).length,
-        events: diag.events.slice(-30)
-    });
-}
-
-function diagSendPing(socket, drift) {
-    if (socket !== ws || !isOpen()) return;
-    const id = ++diag.seq;
-    const now = Date.now();
-    diag.sent[id] = now;
-    const keys = Object.keys(diag.sent);
-    if (keys.length > 10) delete diag.sent[keys[0]];
-    const r = diag.rtt;
-    socket.send(JSON.stringify({
-        type: 'ping', id, t: now, drift,
-        vis: document.visibilityState, online: navigator.onLine,
-        ...diagNetInfo(),
-        lost: Object.keys(diag.sent).length - 1,
-        rtt: r.last, rttMin: r.min, rttMax: r.max,
-        rttAvg: r.n ? Math.round(r.sum / r.n) : null, rttN: r.n
-    }));
-    storageSet('marsDiagAlive', { t: now, vis: document.visibilityState });
-}
-
-function diagOnOpen(socket) {
-    const now = Date.now();
-    Object.assign(diag, {
-        socket, openedAt: now, lastServerMsgAt: now, sent: {}, hiddenTotalMs: 0,
-        rtt: { min: null, max: null, sum: 0, n: 0, last: null },
-        hiddenSince: document.visibilityState === 'hidden' ? now : null
-    });
-    diagEvent('open');
-
-    let report = storageGet('marsDiagReport');
-    const alive = storageGet('marsDiagAlive');
-    if (report && alive) {
-        report.prevLastAliveAt = alive.t;
-        report.prevLastAliveVis = alive.vis;
-    } else if (alive) {
-        // 上一個頁面沒有留下任何關閉紀錄 (瀏覽器直接殺掉分頁 / 當機)
-        report = { closeSource: 'previous_page_killed_no_event', closedAt: alive.t,
-            prevLastAliveAt: alive.t, prevLastAliveVis: alive.vis, events: [] };
-    }
-    const { et, dl, nrtt, nt } = diagNetInfo() || {};
-    try {
-        socket.send(JSON.stringify({
-            type: 'clientDiag', sessionId: diag.sessionId, view: getClientView(), report,
-            current: { vis: document.visibilityState, online: navigator.onLine, et, dl, nrtt, nt }
-        }));
-        localStorage.removeItem('marsDiagReport');
-    } catch (e) { /* ignore */ }
-
-    clearInterval(diag.timer);
-    let expected = now + DIAG_PING_MS;
-    diag.timer = setInterval(() => {
-        const t = Date.now();
-        const drift = Math.max(0, t - expected); // 背景分頁被節流時會變很大
-        expected = t + DIAG_PING_MS;
-        diagSendPing(socket, drift);
-    }, DIAG_PING_MS);
-    setTimeout(() => diagSendPing(socket, 0), 3000); // 先快速量一次 RTT
-}
-
-function diagOnPong(data) {
-    let obj;
-    try { obj = JSON.parse(data); } catch (e) { return; }
-    if (!obj || typeof obj.t !== 'number') return;
-    const rtt = Date.now() - obj.t;
-    const r = diag.rtt;
-    r.last = rtt; r.n++; r.sum += rtt;
-    if (r.min === null || rtt < r.min) r.min = rtt;
-    if (r.max === null || rtt > r.max) r.max = rtt;
-    delete diag.sent[obj.id];
-}
-
+// 斷線恢復:回到前景時才重新連線 (背景時瀏覽器會凍結頁面,連了也會被切斷)
 document.addEventListener('visibilitychange', () => {
-    // 斷線恢復:回到前景時才重新連線 (背景時瀏覽器會凍結頁面,連了也會被切斷)
     if (document.visibilityState === 'visible' && resumeState && !ws) connect();
-    const now = Date.now();
-    if (document.visibilityState === 'hidden') diag.hiddenSince = now;
-    else if (diag.hiddenSince) { diag.hiddenTotalMs += now - diag.hiddenSince; diag.hiddenSince = null; }
-    diagEvent('visibility', document.visibilityState);
-});
-window.addEventListener('online', () => diagEvent('online'));
-window.addEventListener('offline', () => diagEvent('offline'));
-window.addEventListener('pageshow', e => diagEvent('pageshow', e.persisted ? 'bfcache' : ''));
-window.addEventListener('pagehide', e => {
-    diagEvent('pagehide', e.persisted ? 'bfcache' : '');
-    diagSaveReport(null, 'page_unload');
-});
-document.addEventListener('freeze', () => diagEvent('freeze'));
-document.addEventListener('resume', () => diagEvent('resume'));
-navigator.connection?.addEventListener?.('change', () => {
-    const i = diagNetInfo();
-    diagEvent('netchange', i ? i.et + '/' + i.dl + '/' + i.nrtt : '');
 });
 
 // ===== 輸出區捲動:使用者往上捲時分割成上下兩個視窗 =====
@@ -366,6 +237,7 @@ function setChatAreaHeight() {
     layoutQuickBar();
     // 快捷鍵在 hotbar.js:同樣可能還沒載入
     if (typeof layoutHotbar === 'function') layoutHotbar();
+    if (typeof layoutGuide === 'function') layoutGuide();
     positionActionMenu();
     // 戰鬥極簡模式的畫面跟著 chatArea 的位置與大小 (relayout 都在 requestAnimationFrame 裡,此時已初始化)
     layoutCombatMini();
@@ -545,6 +417,8 @@ function setQuickBarVisible(visible) {
     if (visible) layoutQuickBar();
     // 技能 / 藥水快捷鍵 (hotbar.js) 跟著快捷列顯示,純文字模式除外
     if (typeof refreshHotbarVisible === 'function') refreshHotbarVisible();
+    // 新手村的「下一步」提示卡 (guide.js):進入遊戲時向伺服器要一次
+    if (typeof refreshGuideVisible === 'function') refreshGuideVisible();
 }
 
 // ===== 設定 =====
@@ -569,9 +443,11 @@ const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green' };
 const DEFAULT_STATUS_KEYS = ['hp', 'mana', 'move', 'level'];
 const defaultStatusVisible = () => Object.fromEntries(STATUS_KEYS.map(key => [key, DEFAULT_STATUS_KEYS.includes(key)]));
 const currentSettings = {
-    account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true, rightHand: false,
+    account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true, rightHand: false, webHotbar: false,
     status: defaultStatusVisible(), theme: DEFAULT_THEME, fontDelta: 0
 };
+// 純文字模式 (config 15,伺服器的 profile 決定;setTextMode):放在設定之前,開啟快捷鍵的設定 (applyWebHotbar) 會用到
+let isTextMode = false;
 // 手機版沒有這些設定 (設定面板不顯示):一律用預設值 (不提醒、顯示持續傷害 / 治療動畫)
 const MOBILE_FIXED_SETTINGS = { notifyChat: false, dotAnim: true, hotAnim: true };
 const effectiveSetting = key => (isMobileLayout() && Object.hasOwn(MOBILE_FIXED_SETTINGS, key)
@@ -582,6 +458,17 @@ function applyRightHand(enabled) {
     currentSettings.rightHand = enabled === true;
     rightHandSetting.checked = currentSettings.rightHand;
     document.body.classList.toggle('is-right-hand', currentSettings.rightHand);
+}
+// 開啟快捷鍵 (只有網頁版,預設關閉;手機版一律有快捷鍵):技能 / 藥水快捷鍵、戰鬥中的鍵盤 1~7、技能畫面的快捷鍵設定 (hotbar.js)
+// 純文字模式沒有快捷鍵:強制取消勾選並停用 (setTextMode 也會呼叫)
+const webHotbarSetting = $('webHotbarSetting');
+function applyWebHotbar(enabled) {
+    currentSettings.webHotbar = enabled === true && !isTextMode;
+    webHotbarSetting.checked = currentSettings.webHotbar;
+    webHotbarSetting.disabled = isTextMode;
+    webHotbarSetting.parentElement.title = isTextMode ? '純文字模式沒有快捷鍵' : '';
+    document.body.classList.toggle('is-web-hotbar', currentSettings.webHotbar);
+    if (typeof refreshHotbarPlacement === 'function') refreshHotbarPlacement();
 }
 // 持續傷害 / 持續治療動畫開關 (預設開啟)
 const ANIM_SETTINGS = { dotAnim: $('dotAnimSetting'), hotAnim: $('hotAnimSetting') };
@@ -791,6 +678,7 @@ function queueSettingsSave() {
                 hotAnim: ANIM_SETTINGS.hotAnim.checked,
                 status: { ...currentSettings.status },
                 rightHand: currentSettings.rightHand,
+                webHotbar: currentSettings.webHotbar,
                 theme: themeSelect.value,
                 fontDelta: currentSettings.fontDelta
             };
@@ -859,6 +747,7 @@ async function initializeSettings() {
         ]));
         notifySetting.checked = currentSettings.notifyChat;
         applyRightHand(stored.rightHand === true);
+        applyWebHotbar(stored.webHotbar === true);
         applyTheme(stored.theme);
         if (stored.fontDelta) applyFontDelta(stored.fontDelta);
     } else {
@@ -916,6 +805,10 @@ rightHandSetting.addEventListener('change', () => {
     applyRightHand(rightHandSetting.checked);
     queueSettingsSave();
 });
+webHotbarSetting.addEventListener('change', () => {
+    applyWebHotbar(webHotbarSetting.checked);
+    queueSettingsSave();
+});
 fontSizeRange.addEventListener('input', () => applyFontDelta(fontSizeRange.value));
 fontSizeRange.addEventListener('change', queueSettingsSave);
 
@@ -971,6 +864,7 @@ $('settingsReset').addEventListener('click', () => {
     currentSettings.notifyChat = false;
     for (const [key, box] of Object.entries(ANIM_SETTINGS)) currentSettings[key] = box.checked = true;
     applyRightHand(false);
+    applyWebHotbar(false);
     currentSettings.account = '';
     currentSettings.password = '';
     passwordChanged = true;
@@ -1548,8 +1442,8 @@ const EMPTY_STATUS = {
 
 // 是否在戰鬥中 (status.fighting):快捷鍵 (hotbar.js) 的鍵盤 1~7 只在戰鬥中有效
 let playerInCombat = false;
-// 新手階段 (伺服器狀態的 newbie:在新手村或未滿 6 級):快捷列不顯示聲望、名單、留言、活動 (指令照樣可以打)
-const NEWBIE_HIDDEN_PANELS = ['reputation', 'who', 'board', 'activity'];
+// 新手階段 (伺服器狀態的 newbie:在新手村或未滿 6 級):快捷列不顯示社交、活動 (指令照樣可以打)
+const NEWBIE_HIDDEN_PANELS = ['social', 'activity'];
 function applyNewbieQuickBar(newbie) {
     for (const panel of NEWBIE_HIDDEN_PANELS) {
         const button = quickBarItems.querySelector(`[data-panel="${panel}"]`);
@@ -1632,10 +1526,9 @@ function renderConfigToggles(options) {
     }
 }
 
-// 純文字模式 (config 15):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
-let isTextMode = false;
+// 純文字模式 (config 15,isTextMode 宣告在設定那裡):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity', 'guide', 'welcome']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1653,7 +1546,12 @@ function closeAllUiPanels() {
 function setTextMode(enabled) {
     if (enabled && !isTextMode) closeAllUiPanels();
     isTextMode = enabled;
+    // 純文字模式開啟時強制取消「開啟快捷鍵」(並存檔);關閉時恢復勾選框可用
+    const hadWebHotbar = currentSettings.webHotbar;
+    applyWebHotbar(currentSettings.webHotbar);
+    if (hadWebHotbar && !currentSettings.webHotbar) queueSettingsSave();
     if (typeof refreshHotbarVisible === 'function') refreshHotbarVisible();
+    if (typeof refreshGuideVisible === 'function') refreshGuideVisible();
 }
 
 function updateProfile(p) {
@@ -1662,6 +1560,7 @@ function updateProfile(p) {
     if (!p.loggedIn) {
         session = null;
         isTextMode = false; // 登出:下一個角色的設定由它的 profile 決定
+        applyWebHotbar(currentSettings.webHotbar);
         combatMiniSetting = null;
         setCombatMiniEnabled(false);
         return;
@@ -1858,6 +1757,8 @@ const MESSAGE_HANDLERS = {
     // 吟遊詩人的謎題 (charpanels.js)
     riddle: data => updateRiddlePanel(data),
     activity: data => updateActivityPanel(data),
+    guide: data => updateGuide(data),
+    welcome: () => openWelcome(),
     // 技能 / 藥水快捷鍵在 hotbar.js
     hotbar: data => updateHotbar(data),
     // 登入 / 創角畫面在 auth.js (自動登入也在那裡,不再比對文字提示)
@@ -1932,7 +1833,6 @@ function connect() {
     ws = socket;
     socket.onopen = () => {
         hideReconnectNotice();
-        diagOnOpen(socket);
         if (resumeState) {
             // 斷線恢復:不顯示歡迎圖,直接用 token 接回角色
             socket.send(JSON.stringify({ auth: { action: 'resume', name: session.name, token: session.token }, view: getClientView() }));
@@ -1944,9 +1844,7 @@ function connect() {
 
     socket.onmessage = async event => {
         if (socket !== ws) return; // 舊連線的殘留訊息
-        diag.lastServerMsgAt = Date.now();
         const text = String(event.data);
-        if (text.startsWith('{"type":"pong"')) return diagOnPong(text); // 診斷用 pong:不重設閒置計時器
 
         let data;
         try { data = JSON.parse(text); } catch (e) { data = undefined; }
@@ -1961,11 +1859,6 @@ function connect() {
     };
 
     socket.onclose = event => {
-        diagEvent('close', event.code);
-        diagSaveReport(event, null);
-        if (socket === diag.socket) clearInterval(diag.timer);
-        console.log(`[WS ${new Date().toISOString()}] CLOSE`,
-            { code: event.code, reason: event.reason, wasClean: event.wasClean, readyState: socket.readyState });
         // 已被新連線取代的舊 socket:不可影響目前的 ws
         if (socket !== ws) return;
         ws = null;
@@ -1989,7 +1882,6 @@ function connect() {
     };
 
     socket.onerror = error => {
-        diagEvent('error');
         console.error('WebSocket 錯誤：', error);
     };
 }
@@ -2090,7 +1982,6 @@ function resetInactivityTimer() {
         const old = ws;
         ws = null; // 先清空,避免舊 socket 的 onclose 影響之後的新連線
         if (old) {
-            old.__closeSource = 'idle_300s';
             try { old.close(); } catch (e) { /* ignore */ }
         }
         resetUI();

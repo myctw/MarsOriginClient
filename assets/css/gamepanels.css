@@ -197,6 +197,19 @@
 #questDoneNote { margin: 0 0 8px; }
 
 /* ---------- 任務 ---------- */
+/* 活動畫面最上面的每日 / 每週活躍度 (charpanels.js renderActivityMeter):寶箱門檻標在進度條上;下面條列寶箱與來源,完成的槓掉 */
+.gp-activity { display: grid; gap: 6px; margin-top: 6px; }
+.gp-activity-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.gp-activity-label { flex: none; width: 2.6em; color: var(--gp-ink); font-weight: 700; }
+.gp-activity-bar { position: relative; flex: 1 1 auto; height: 10px; margin: 6px 10px 6px 0; background: #0002; border: 1px solid #b4935e; border-radius: 5px; }
+.gp-activity-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #6a9a4a, #3f8f4a); border-radius: 4px; }
+.gp-activity-chest { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 14px; line-height: 1; cursor: help; filter: drop-shadow(0 1px 1px #0008); }
+.gp-activity-chest.is-claimed { color: #2f6b36; font-weight: 700; filter: none; }
+.gp-activity-value { flex: none; min-width: 5.5em; color: var(--gp-ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.gp-activity-lists { display: grid; gap: 4px; margin-top: 2px; }
+.gp-activity-title { margin: 0; color: var(--gp-ink); font-size: 13px; font-weight: 700; }
+.gp-activity-list { margin: 0; padding-left: 1.4em; color: var(--gp-ink); font-size: 13px; line-height: 1.6; }
+.gp-activity-list li.is-done { color: var(--gp-ink-muted); text-decoration: line-through; }
 .gp-quest { padding: 10px 12px; }
 .gp-quest-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .gp-quest-title { margin: 0; font-size: 16px; font-weight: 700; }
@@ -395,6 +408,9 @@ div.gp-who-main { cursor: default; }
     color: var(--gp-text); font-size: 13px; font-weight: 700; background: var(--gp-brass-lo); border-radius: 50%;
 }
 .rd-text { min-width: 0; overflow-wrap: anywhere; }
+.rd-actions { display: flex; justify-content: flex-end; }
+.rd-actions:has(> [hidden]), #riddleNext[hidden] { display: none; }
+.rd-actions > .gp-btn { margin-top: 8px; }
 .rd-choice.is-picked { border-color: var(--gp-brass); box-shadow: inset 0 0 0 2px var(--gp-brass); opacity: 1; }
 .rd-choice.is-correct { color: #fff; background: var(--gp-ok); border-color: #6a9a4a; opacity: 1; }
 .rd-choice.is-correct .rd-key, .rd-choice.is-wrong .rd-key { background: #00000040; }

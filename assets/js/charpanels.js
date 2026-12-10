@@ -250,6 +250,29 @@ function openWhoPanel() {
 }
 
 // ============================================================
+// 社交 (快捷列「社交」):子頁面「名單」「聲望」「留言」,上方共用 .cp-social-nav (同時只開一個)
+// 名單、聲望是 gp 面板;留言是 bulletin.js 的留言板看板 (送 board 指令,伺服器回 { type: 'bulletin' } 才打開)
+// ============================================================
+const SOCIAL_GP_PANELS = ['who', 'reputation'];
+const SOCIAL_SUBPAGE_OPEN = { who: () => openWhoPanel(), reputation: () => openReputationPanel(), board: () => sendMessage('board') };
+
+function isSocialSubpageOpen(key) {
+    return key === 'board' ? !bulletinPanel.hidden : !GP_PANELS[key].hidden;
+}
+
+function openSocialSubpage(key = 'who') {
+    if (isSocialSubpageOpen(key)) return;
+    // 切到名單 / 聲望時關掉看板;切到留言時等看板真的打開才關名單 / 聲望 (戰鬥中 board 會被拒絕,原畫面留著)
+    if (key !== 'board' && !bulletinPanel.hidden) closeBulletinPanel();
+    SOCIAL_SUBPAGE_OPEN[key]?.();
+}
+
+// 留言板看板打開時 (bulletin.js openBulletinPanel 呼叫) 關掉名單、聲望
+function closeSocialGpPanels() {
+    SOCIAL_GP_PANELS.forEach(name => gpClosePanel(name));
+}
+
+// ============================================================
 // 角色 (快捷列「狀態」;資料見 src/service/ui/statusUi.js)
 // 子頁面「角色」「稱號」「貨幣」是三個面板,上方共用 .cp-char-nav,點了打開對應的面板 (同時只開一個)
 // ============================================================
@@ -466,7 +489,7 @@ function openCurrencyPanel() {
 }
 
 // ============================================================
-// 聲望 (快捷列「聲望」;資料見 src/service/ui/reputationUi.js)
+// 聲望 (快捷列「社交」的子頁面「聲望」;資料見 src/service/ui/reputationUi.js)
 // ============================================================
 // tab:'personal' 個人 (預設)、'global' 全服、'history' 大事紀
 // personalKey:個人分頁選的聲望種類 (預設第一種);expanded:全服分頁展開全部等級的 key (預設只顯示目前與下一級)
@@ -647,6 +670,51 @@ function renderActivityAreas(areas) {
     return cpSection('建議冒險區域', gpEl('p', 'gp-quest-hint', '等級相近的區域,供你參考'), box);
 }
 
+// 最上面的每日 / 每週活躍度:進度條上標出寶箱門檻 (已領的打勾,滑過看寶箱內容);
+// 下面條列每日 / 每週各階段的寶箱與今天的來源,已領取 / 已完成的槓掉
+function activityTrack(label, track) {
+    const row = gpEl('div', 'gp-activity-row');
+    row.append(gpEl('span', 'gp-activity-label', label));
+    const bar = gpEl('span', 'gp-activity-bar');
+    const fill = gpEl('i');
+    fill.style.width = `${Math.min(100, Math.round(track.points / Math.max(1, track.max) * 100))}%`;
+    bar.append(fill);
+    for (const chest of track.chests) {
+        const mark = gpEl('span', `gp-activity-chest${chest.claimed ? ' is-claimed' : ''}`, chest.claimed ? '✔' : '🎁');
+        mark.style.left = `${Math.round(chest.at / Math.max(1, track.max) * 100)}%`;
+        mark.title = `階段${chest.stage}${chest.claimed ? ' (已領取)' : ''}：${chest.reward}`;
+        mark.setAttribute('aria-label', mark.title);
+        bar.append(mark);
+    }
+    row.append(bar, gpEl('span', 'gp-activity-value', `${track.points} / ${track.max}`));
+    return row;
+}
+
+function activityChecklist(title, items) {
+    const box = gpEl('div', 'gp-activity-group');
+    const ul = gpEl('ul', 'gp-activity-list');
+    for (const [text, done] of items) {
+        const li = gpEl('li', done ? 'is-done' : '', text);
+        if (done) li.setAttribute('aria-label', `${text} (已完成)`);
+        ul.append(li);
+    }
+    box.append(gpEl('p', 'gp-activity-title', title), ul);
+    return box;
+}
+
+function renderActivityMeter(meter) {
+    if (!meter.eligible) return cpSection('活躍度', gpEl('p', 'gp-quest-hint', `${meter.minLevel} 級起累計每日 / 每週活躍度，達到門檻自動發放寶箱`));
+    const box = gpEl('div', 'gp-activity');
+    const lists = gpEl('div', 'gp-activity-lists');
+    lists.append(
+        activityChecklist('每日：', meter.daily.chests.map(c => [`階段${c.stage}：${c.reward}`, c.claimed])),
+        activityChecklist('每週：', meter.weekly.chests.map(c => [`階段${c.stage}：${c.reward}`, c.claimed])),
+        activityChecklist('今日：', meter.sources.map(s => [s.name, s.done]))
+    );
+    box.append(activityTrack('今日', meter.daily), activityTrack('本週', meter.weekly), lists);
+    return cpSection('活躍度', box);
+}
+
 function renderActivityToday(list) {
     const ul = gpEl('ul', 'ac-rows');
     for (const item of list) {
@@ -693,6 +761,7 @@ function renderActivityEvents(list) {
 function renderActivityPanel() {
     const d = activityState.data;
     const items = d ? [
+        d.meter ? renderActivityMeter(d.meter) : null,
         d.areas ? renderActivityAreas(d.areas) : null,
         renderActivityToday(d.today || []),
         renderActivityQuests(d.quests || []),
@@ -707,7 +776,6 @@ function updateActivityPanel(data) {
     if (data.action === 'update' && GP_PANELS.activity.hidden) return;
     activityState.data = data;
     renderActivityPanel();
-    $('activityRefresh').disabled = false;
     if (data.action === 'open') gpOpenPanel('activity');
 }
 
@@ -721,6 +789,7 @@ function openActivityPanel() {
 // 事件
 // ============================================================
 // 角色畫面的子頁面 (角色 / 稱號 / 貨幣):目前這一頁不動作,其他頁向伺服器要資料後打開該面板
+document.querySelectorAll('.cp-social-nav [data-social]').forEach(tab => tab.addEventListener('click', () => openSocialSubpage(tab.dataset.social)));
 document.querySelectorAll('.cp-char-nav .gp-tab[data-char]').forEach(tab => tab.addEventListener('click', () => {
     const key = tab.dataset.char;
     if (!GP_PANELS[CHAR_SUBPAGE_PANEL[key]].hidden) return;
@@ -748,11 +817,9 @@ GP_PANELS.reputation.querySelectorAll('.gp-tab[data-tab]').forEach(tab => tab.ad
 $('reputationRefresh').addEventListener('click', () => {
     if (cpRequest('reputation', 'refresh')) $('reputationRefresh').disabled = true;
 });
-$('activityRefresh').addEventListener('click', () => {
-    if (cpRequest('activity', 'refresh')) $('activityRefresh').disabled = true;
-});
 // ------------------------------------------------------------
-// 吟遊詩人的謎題 (type 'riddle'):action 'open' 題目與 8 個選項;'result' 作答結果 (標出選的與正確答案)
+// 吟遊詩人的謎題 (type 'riddle'):action 'open' 題目與 8 個選項 (round / total 第幾題);'result' 作答結果 (標出選的與正確答案)
+// 每天 2 題:result 附上 next (下一題的題目與選項) 時顯示「下一題」按鈕,點了換成下一題
 // 選項按鈕送出 whisper riddler <a~h>;送出後全部鎖住,等伺服器回覆
 // ------------------------------------------------------------
 const riddleState = { data: null, picked: null, result: null };
@@ -760,7 +827,8 @@ const riddleState = { data: null, picked: null, result: null };
 function renderRiddlePanel() {
     const d = riddleState.data;
     if (!d) return;
-    $('riddleBard').textContent = `${d.bard || '吟遊詩人'}：「今天的謎語是——」`;
+    const round = d.total > 1 ? `第 ${d.round}/${d.total} 道` : '';
+    $('riddleBard').textContent = `${d.bard || '吟遊詩人'}：「今天的${round}謎語是——」`;
     $('riddleQuestion').textContent = d.question || '';
     const result = riddleState.result;
     const locked = Boolean(result) || Boolean(riddleState.picked);
@@ -789,7 +857,14 @@ function renderRiddlePanel() {
         return li;
     }));
     gpSetBanner($('riddleBanner'), result?.message || '', result ? (result.correct ? 'ok' : 'error') : '');
+    $('riddleNext').hidden = !result?.next;
 }
+
+$('riddleNext').addEventListener('click', () => {
+    const next = riddleState.result?.next;
+    if (!next || !riddleState.data) return;
+    updateRiddlePanel({ action: 'open', bard: riddleState.data.bard, ...next });
+});
 
 function updateRiddlePanel(data) {
     if (data.action === 'open') {

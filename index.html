@@ -158,23 +158,23 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=d7b5fd2d24">
+    <link rel="stylesheet" href="./assets/css/game.css?v=b6ae7331f1">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=43566402fa" media="(max-width: 768px)">
-    <link rel="stylesheet" href="./assets/css/layout-web.css?v=7b8523ecbb" media="(min-width: 769px)">
+    <link rel="stylesheet" href="./assets/css/layout-web.css?v=8a14dd9e8d" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=18ca0370c4">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
     <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
-    <link rel="stylesheet" href="./assets/css/bulletin.css?v=368ed5f04e">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=f75fc803d8">
+    <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=69027b2b35">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=662650d523">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=ee41f82dac">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -322,6 +322,11 @@
                                 <input id="hotAnimSetting" class="form-check-input m-0" type="checkbox" checked>
                                 持續治療動畫
                             </label>
+                            <!-- 網頁版的技能 / 藥水快捷鍵 (hotbar.js,手機版一律有):預設關閉;純文字模式下強制取消勾選並停用 (game.js applyWebHotbar) -->
+                            <label class="settings-notification-option">
+                                <input id="webHotbarSetting" class="form-check-input m-0" type="checkbox">
+                                開啟快捷鍵
+                            </label>
                         </div>
                         <!-- 右手模式 (只有手機版):底部的快捷鍵 (攻擊、技能 1~5、藥水 6、7) 改靠右,順序反過來:由左至右 7 6 5 4 3 2 1 攻擊 -->
                         <div class="settings-option-row settings-mobile-only">
@@ -460,10 +465,10 @@
     <!-- 快捷指令列:常用指令一鍵送出,減少打字。預設在輸出區右下角,整組可拖曳 (game.js 快捷指令列)
          最下面一列由左至右:[參加活動]、[互動]、攻擊 (前兩個沒有對象時保留空位,攻擊與開關的位置不會跳動);
          手機版的攻擊移到底部的快捷鍵最左邊 (hotbar.js placeHotbar),這一列只剩 [參加活動]、[互動],開關在 [互動] 上方 (純文字模式沒有快捷鍵,攻擊留在這裡);
-         最右邊那顆上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務 / 留言,左欄 技能 / 名單 / 聲望 / 活動,位置在 game.css .quick-items;稱號、貨幣在「狀態」打開的角色畫面裡切換子頁面;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
-         「攻擊」開啟房內可攻擊對象的選單;「狀態」打開角色畫面 (子頁面 角色 / 稱號 / 貨幣);
+         最右邊那顆上方是開關與展開的指令 (右欄 狀態 / 物品 / 任務,左欄 技能 / 社交 / 活動,位置在 game.css .quick-items;稱號、貨幣在「狀態」打開的角色畫面裡切換子頁面;裝備在「物品」打開的行囊裡切換分頁)。外層用 column-reverse 排版,DOM 順序就是由下往上,展開時往上長。
+         「攻擊」開啟房內可攻擊對象的選單;「狀態」打開角色畫面 (子頁面 角色 / 稱號 / 貨幣);「社交」打開名單 (子頁面 名單 / 聲望 / 留言,charpanels.js 的 cp-social-nav);
          其餘打開對應的面板 (data-panel,gamepanels.js / charpanels.js);純文字模式改送 data-panel 同名的文字指令。
-         新手階段 (新手村或未滿 6 級) 不顯示聲望、名單、留言、活動 (game.js applyNewbieQuickBar) -->
+         新手階段 (新手村或未滿 6 級) 不顯示社交、活動 (game.js applyNewbieQuickBar) -->
     <div id="quickBar" class="quick-bar" role="toolbar" aria-label="快捷指令" hidden>
         <div class="quick-row">
             <button id="bossEventButton" class="item-link quick-btn boss-event-button" type="button" data-cmd="" data-silent="true" hidden title="參加活動">
@@ -482,21 +487,49 @@
             <button class="quick-btn" type="button" data-panel="inventory" title="背包與裝備 (inventory / equipment)" style="--i: 1">物品</button>
             <button class="quick-btn" type="button" data-panel="quest" title="任務日誌 (quest)" style="--i: 2">任務</button>
             <button class="quick-btn" type="button" data-panel="spell" title="技能 (spell)" style="--i: 0">技能</button>
-            <button class="quick-btn" type="button" data-panel="who" title="名單 (who)" style="--i: 1">名單</button>
-            <button class="quick-btn" type="button" data-panel="reputation" title="聲望與公會等級 (guild)" style="--i: 2">聲望</button>
-            <button class="quick-btn" type="button" data-panel="board" title="留言板 (board),戰鬥中不能用" style="--i: 3">留言</button>
-            <button class="quick-btn" type="button" data-panel="activity" title="活動 (activity)" style="--i: 3">活動</button>
+            <button class="quick-btn" type="button" data-panel="social" title="社交:名單 (who)、聲望 (guild)、留言板 (board)" style="--i: 1">社交</button>
+            <button class="quick-btn" type="button" data-panel="activity" title="活動 (activity)" style="--i: 2">活動</button>
         </div>
     </div>
     <!-- 快捷鍵 (hotbar.js):技能 5 格 (鍵盤 1~5)、藥水 2 格 (鍵盤 6、7),樣式沿用快捷列的按鈕。
-         只有手機版有 (網頁版不顯示,鍵盤 1~7 也無效):放在底部區塊的 #hotbarSlot (game-main.html),固定在狀態列、輸入列下方,不能拖曳,
+         手機版:放在底部區塊的 #hotbarSlot (game-main.html),固定在狀態列、輸入列下方,不能拖曳,
          最左邊多一顆快捷列的「攻擊」(#quickKill 移進來),整組靠左;設定的「右手模式」改靠右,由左至右 7~1、攻擊。
+         網頁版:設定勾選「開啟快捷鍵」(預設關閉,純文字模式強制取消) 才顯示,浮動可拖曳;沒勾時不顯示,鍵盤 1~7 也無效。
          藥水顯示縮寫 (紅、限紅、祝藍、限祝橘…)。
          技能放什麼在快捷列「技能」打開的畫面裡設定:同一組從第一格連續擺放 (前一格空的不能放,移除時後面的往前補);沒設定的格子不顯示,全部沒設定時整個不顯示。點按鈕隨時都能用,鍵盤只在戰鬥中有效。
          冷卻中的按鈕整個變灰,從 12 點方向順時鐘轉一圈,轉過的部分恢復彩色。純文字模式不顯示 (改打 cast / interact 指令) -->
     <div id="hotbar" class="quick-bar hotbar" role="toolbar" aria-label="技能與藥水快捷鍵" hidden>
         <div id="hotbarSkills" class="hotbar-group" aria-label="技能快捷鍵 1~5"></div>
         <div id="hotbarPotions" class="hotbar-group" aria-label="藥水快捷鍵 6、7"></div>
+    </div>
+    <!-- 新手村的「下一步」提示卡與歡迎畫面 (assets/js/guide.js;伺服器資料 src/service/ui/guideUi.js、src/service/newbie/newbieGuide.js)。
+         提示卡:浮在輸出區左上角 (手機版避開右上角的方向鍵),顯示目前教學任務的一句話目標與按鈕,完成一步就換下一步;
+         按鈕送出的是原本的文字指令 (會回顯,玩家看得到怎麼打);「帶我去」送 walkto (只在晨曦村);可以收合 (記在 localStorage)。
+         離開新手村 (6 級或跳過教學) 就不再出現;純文字模式不顯示 (伺服器改送「【下一步】…」文字)。
+         歡迎畫面:新手村角色第一次進遊戲時出現,3 頁,最後一頁可以選擇跳過教學 (按兩次確認) -->
+    <section id="guideCard" class="guide-card" aria-label="下一步" hidden>
+        <div class="guide-head">
+            <span class="guide-badge">下一步</span>
+            <span id="guideTitle" class="guide-title"></span>
+            <span id="guideStep" class="guide-step"></span>
+            <button id="guideToggle" class="guide-toggle" type="button" aria-expanded="true" aria-label="收合提示" title="收合提示">−</button>
+        </div>
+        <div id="guideBody" class="guide-body">
+            <p id="guideText" class="guide-text"></p>
+            <div id="guideActions" class="guide-actions"></div>
+        </div>
+    </section>
+    <div id="welcomeOverlay" class="welcome-overlay" hidden>
+        <section class="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+            <p id="welcomePageNo" class="welcome-page-no"></p>
+            <h2 id="welcomeTitle" class="welcome-title"></h2>
+            <p id="welcomeText" class="welcome-text"></p>
+            <div class="welcome-actions">
+                <button id="welcomePrev" class="gp-btn" type="button">上一頁</button>
+                <button id="welcomeNext" class="gp-btn is-primary" type="button">下一頁</button>
+            </div>
+            <button id="welcomeSkip" class="welcome-skip" type="button" hidden>我玩過 MUD，跳過教學</button>
+        </section>
     </div>
     <!-- 符文轉輪機 (slot):伺服器送 { type: 'slot', action: 'open' } 時顯示;不擋住遊戲畫面 (非強制對話框)。data-tier (1~3 樓) 決定機台主題 -->
     <section id="slotPanel" role="dialog" aria-labelledby="slotTitle" hidden>
@@ -662,61 +695,68 @@
             </div>
         </div>
     </section>
-    <!-- 留言板看板:board 指令 / 留言板 [互動] 時伺服器送 { type: 'bulletin' } 後顯示 (bulletin.js)。
-         木框軟木板上釘著一張張留言;點留言閱讀,「寫留言」在板上釘一張空白紙編輯。文字指令 (board help) 照舊可用 -->
-    <section id="bulletinPanel" role="dialog" aria-labelledby="bulletinTitle" hidden>
-        <div class="bb-frame">
-            <header class="bb-header">
-                <div class="bb-sign">
-                    <h2 id="bulletinTitle">留言板</h2>
-                    <p class="bb-sign-sub">冒險者們的消息與委託</p>
-                </div>
-                <button id="bulletinClose" class="bb-close" type="button" aria-label="關閉留言板">×</button>
-            </header>
-            <nav class="bb-toolbar" aria-label="留言板操作">
-                <button id="bulletinShowList" class="bb-tab" type="button" aria-pressed="true">所有留言</button>
-                <button id="bulletinShowCompose" class="bb-tab" type="button" aria-pressed="false">寫留言</button>
-                <button id="bulletinTextMode" class="bb-link" type="button" title="開啟純文字模式:board 與其他畫面都改用文字指令 (可在設定改回)">改用指令模式</button>
-            </nav>
-            <div id="bulletinBanner" class="bb-banner" role="status" aria-live="polite" hidden></div>
-
-            <div class="bb-cork">
-                <!-- 留言列表:每則是一張釘在板上的紙條 -->
-                <div id="bulletinListView" class="bb-view">
-                    <ul id="bulletinList" class="bb-notes"></ul>
-                    <p id="bulletinEmpty" class="bb-empty" hidden>板上空空的，還沒有人留言。</p>
-                </div>
-
-                <!-- 閱讀一則留言 -->
-                <article id="bulletinArticleView" class="bb-view bb-paper bb-reading" hidden aria-labelledby="bulletinArticleTitle">
-                    <button id="bulletinBack" class="bb-back" type="button">← 回到看板</button>
-                    <h3 id="bulletinArticleTitle" class="bb-paper-title"></h3>
-                    <p id="bulletinArticleMeta" class="bb-paper-meta"></p>
-                    <div id="bulletinArticleBody" class="bb-paper-body"></div>
-                    <section id="bulletinReplies" class="bb-replies" hidden aria-label="回覆"></section>
-                    <div id="bulletinDraftActions" class="bb-actions" hidden>
-                        <button id="bulletinEditDraft" class="bb-btn" type="button">繼續編輯</button>
-                    </div>
-                </article>
-
-                <!-- 寫留言:沒有草稿時第一次儲存 / 發佈要付發文費 -->
-                <form id="bulletinComposeView" class="bb-view bb-paper bb-compose" hidden novalidate>
-                    <p id="bulletinComposeInfo" class="bb-compose-info"></p>
-                    <label class="bb-field" for="bulletinTitleInput">標題
-                        <input id="bulletinTitleInput" type="text" autocomplete="off" spellcheck="false" aria-describedby="bulletinTitleCount">
-                        <span id="bulletinTitleCount" class="bb-count"></span>
-                    </label>
-                    <label class="bb-field" for="bulletinContentInput">內容
-                        <textarea id="bulletinContentInput" rows="8" spellcheck="false" aria-describedby="bulletinContentCount"></textarea>
-                        <span id="bulletinContentCount" class="bb-count"></span>
-                    </label>
-                    <div class="bb-actions">
-                        <button id="bulletinDeleteDraft" class="bb-btn is-danger" type="button" hidden>刪除草稿</button>
-                        <button id="bulletinSaveDraft" class="bb-btn" type="button">儲存草稿</button>
-                        <button id="bulletinPost" class="bb-btn is-primary" type="submit">釘上看板</button>
-                    </div>
-                </form>
+    <!-- 留言板:board 指令 / 留言板 [互動] / 社交畫面的子頁面「留言」時伺服器送 { type: 'bulletin' } 後顯示 (bulletin.js)。
+         與名單、聲望相同的 gp-panel 樣式:上方是社交子頁面 (名單 / 聲望 / 留言),下面分「所有留言」「寫留言」;
+         點留言閱讀,寫留言在同一個畫面編輯。文字指令 (board help) 照舊可用 -->
+    <section id="bulletinPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="bulletinTitle" hidden>
+        <header class="gp-header">
+            <div>
+                <h2 id="bulletinTitle">社交</h2>
+                <p class="gp-sub">留言板：冒險者們的消息與委託</p>
             </div>
+            <div class="gp-header-actions">
+                <button id="bulletinTextMode" class="gp-btn" type="button" title="開啟純文字模式:board 與其他畫面都改用文字指令 (可在設定改回)">指令模式</button>
+                <button id="bulletinClose" class="gp-close" type="button" aria-label="關閉社交">×</button>
+            </div>
+        </header>
+        <!-- 社交畫面的子頁面:名單 / 聲望 / 留言 (快捷列「社交」;名單、聲望、留言板共用,點了切換,charpanels.js 的 cp-social-nav) -->
+        <nav class="gp-tabs is-always cp-char-nav cp-social-nav" role="tablist" aria-label="社交">
+            <button class="gp-tab" type="button" role="tab" data-social="who" aria-selected="false">名單</button>
+            <button class="gp-tab" type="button" role="tab" data-social="reputation" aria-selected="false">聲望</button>
+            <button class="gp-tab" type="button" role="tab" data-social="board" aria-selected="true">留言</button>
+        </nav>
+        <nav class="gp-tabs is-always cp-sub-nav" role="tablist" aria-label="留言板">
+            <button id="bulletinShowList" class="gp-tab" type="button" role="tab" aria-selected="true">所有留言</button>
+            <button id="bulletinShowCompose" class="gp-tab" type="button" role="tab" aria-selected="false">寫留言</button>
+        </nav>
+        <div id="bulletinBanner" class="gp-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="bb-body">
+            <!-- 留言列表:每則一列,點了閱讀 -->
+            <div id="bulletinListView" class="bb-view">
+                <ul id="bulletinList" class="gp-list bb-notes"></ul>
+                <p id="bulletinEmpty" class="gp-empty" hidden>還沒有人留言。</p>
+            </div>
+
+            <!-- 閱讀一則留言 -->
+            <article id="bulletinArticleView" class="bb-view gp-item bb-article" hidden aria-labelledby="bulletinArticleTitle">
+                <button id="bulletinBack" class="gp-btn" type="button">← 回到留言列表</button>
+                <h3 id="bulletinArticleTitle" class="bb-article-title"></h3>
+                <p id="bulletinArticleMeta" class="gp-item-meta bb-article-meta"></p>
+                <div id="bulletinArticleBody" class="bb-article-body"></div>
+                <section id="bulletinReplies" class="bb-replies" hidden aria-label="回覆"></section>
+                <div id="bulletinDraftActions" class="gp-actions" hidden>
+                    <button id="bulletinEditDraft" class="gp-btn is-primary" type="button">繼續編輯</button>
+                </div>
+            </article>
+
+            <!-- 寫留言:沒有草稿時第一次儲存 / 發佈要付發文費 -->
+            <form id="bulletinComposeView" class="bb-view gp-item bb-compose" hidden novalidate>
+                <p id="bulletinComposeInfo" class="bb-compose-info"></p>
+                <label class="bb-field" for="bulletinTitleInput">標題
+                    <input id="bulletinTitleInput" type="text" autocomplete="off" spellcheck="false" aria-describedby="bulletinTitleCount">
+                    <span id="bulletinTitleCount" class="bb-count"></span>
+                </label>
+                <label class="bb-field" for="bulletinContentInput">內容
+                    <textarea id="bulletinContentInput" rows="8" spellcheck="false" aria-describedby="bulletinContentCount"></textarea>
+                    <span id="bulletinContentCount" class="bb-count"></span>
+                </label>
+                <div class="gp-actions">
+                    <button id="bulletinDeleteDraft" class="gp-btn is-danger" type="button" hidden>刪除草稿</button>
+                    <button id="bulletinSaveDraft" class="gp-btn" type="button">儲存草稿</button>
+                    <button id="bulletinPost" class="gp-btn is-primary" type="submit">發佈留言</button>
+                </div>
+            </form>
         </div>
     </section>
     <!-- 背包 / 裝備:快捷列的「物品」打開 (gamepanels.js),手機用分頁切換背包與裝備,寬螢幕兩欄並排。資料來自伺服器隨時推送的 eqinv;
@@ -798,7 +838,7 @@
         <p id="questDoneNote" class="gp-note" hidden>只列出單次任務;每日、每週任務 (包含冒險者公會任務) 每天重置,不列在這裡。</p>
         <ul id="questList" class="gp-list gp-quests" role="tabpanel"></ul>
         <p id="questEmpty" class="gp-empty" hidden></p>
-    </section>
+    </section>
     <!-- 技能學習:走進有導師的房間、而且有現在就能學的技能時自動打開;在導師面前輸入 train 也會打開 (charpanels.js)。
          「學習」按鈕送出 train <技能名稱>;已學會的技能顯示熟練度 -->
     <section id="trainPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="trainPanelTitle" hidden>
@@ -852,20 +892,26 @@
         <ul id="titleList" class="gp-list gp-compact" role="tabpanel"></ul>
         <p id="titleEmpty" class="gp-empty" hidden></p>
     </section>
-    <!-- 名單:快捷列的「名單」打開 (charpanels.js)。分頁「線上名單」(預設) 與「房間名單」(同房間的玩家)。
+    <!-- 名單:快捷列的「社交」打開 (社交畫面的子頁面「名單」,charpanels.js)。分頁「線上名單」(預設) 與「房間名單」(同房間的玩家)。
          每列最右邊是「密語」(把 whisper <名字> 放進輸入框);同一個房間的玩家點名字展開「查看」(look <名字>)、「邀請組隊」(group invite <名字>) -->
     <section id="whoPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="whoPanelTitle" hidden>
         <header class="gp-header">
             <div>
-                <h2 id="whoPanelTitle">名單</h2>
+                <h2 id="whoPanelTitle">社交</h2>
                 <p id="whoPanelSub" class="gp-sub"></p>
             </div>
             <div class="gp-header-actions">
                 <button id="whoRefresh" class="gp-btn" type="button">重新整理</button>
-                <button id="whoPanelClose" class="gp-close" type="button" aria-label="關閉名單">×</button>
+                <button id="whoPanelClose" class="gp-close" type="button" aria-label="關閉社交">×</button>
             </div>
         </header>
-        <nav class="gp-tabs is-always" role="tablist" aria-label="名單分類">
+        <!-- 社交畫面的子頁面:名單 / 聲望 / 留言 (快捷列「社交」;名單、聲望、留言板看板共用,點了切換,charpanels.js 的 cp-social-nav) -->
+        <nav class="gp-tabs is-always cp-char-nav cp-social-nav" role="tablist" aria-label="社交">
+            <button class="gp-tab" type="button" role="tab" data-social="who" aria-selected="true">名單</button>
+            <button class="gp-tab" type="button" role="tab" data-social="reputation" aria-selected="false">聲望</button>
+            <button class="gp-tab" type="button" role="tab" data-social="board" aria-selected="false">留言</button>
+        </nav>
+        <nav class="gp-tabs is-always cp-sub-nav" role="tablist" aria-label="名單分類">
             <button class="gp-tab" type="button" role="tab" data-tab="online" aria-controls="whoList">線上名單 <span id="whoCountOnline" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="room" aria-controls="whoList">房間名單 <span id="whoCountRoom" class="gp-count"></span></button>
         </nav>
@@ -918,19 +964,25 @@
             </section>
         </div>
     </section>
-    <!-- 聲望:快捷列的「聲望」打開 (charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
+    <!-- 聲望:社交畫面的子頁面「聲望」(快捷列「社交」;charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
          「個人」分頁下面再分聲望種類 (#reputationSub,目前只有冒險者公會):數值、階級、每一階的門檻與好處;
          「全服」全服公會等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
          「大事紀」事件紀錄簿 (db/history.json),日期在前。純文字模式改送 guild (另有 guild level、guild rank、history 指令) -->
     <section id="reputationPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="reputationPanelTitle" hidden>
         <header class="gp-header">
-            <h2 id="reputationPanelTitle">聲望</h2>
+            <h2 id="reputationPanelTitle">社交</h2>
             <div class="gp-header-actions">
                 <button id="reputationRefresh" class="gp-btn" type="button">重新整理</button>
-                <button id="reputationPanelClose" class="gp-close" type="button" aria-label="關閉聲望">×</button>
+                <button id="reputationPanelClose" class="gp-close" type="button" aria-label="關閉社交">×</button>
             </div>
         </header>
-        <nav class="gp-tabs is-always" role="tablist" aria-label="聲望分類">
+        <!-- 社交畫面的子頁面:名單 / 聲望 / 留言 (快捷列「社交」;名單、聲望、留言板看板共用,點了切換,charpanels.js 的 cp-social-nav) -->
+        <nav class="gp-tabs is-always cp-char-nav cp-social-nav" role="tablist" aria-label="社交">
+            <button class="gp-tab" type="button" role="tab" data-social="who" aria-selected="false">名單</button>
+            <button class="gp-tab" type="button" role="tab" data-social="reputation" aria-selected="true">聲望</button>
+            <button class="gp-tab" type="button" role="tab" data-social="board" aria-selected="false">留言</button>
+        </nav>
+        <nav class="gp-tabs is-always cp-sub-nav" role="tablist" aria-label="聲望分類">
             <button class="gp-tab" type="button" role="tab" data-tab="personal" aria-controls="reputationList">個人</button>
             <button class="gp-tab" type="button" role="tab" data-tab="global" aria-controls="reputationList">全服</button>
             <button class="gp-tab" type="button" role="tab" data-tab="history" aria-controls="reputationList">大事紀</button>
@@ -940,7 +992,8 @@
         <p id="reputationEmpty" class="gp-empty" hidden>讀取中…</p>
     </section>
     <!-- 吟遊詩人的謎題:進入有吟遊詩人的冒險者商會時由伺服器打開 (type 'riddle',src/service/activity/riddle.js;前端 charpanels.js)。
-         8 個選項 (a~h,每個角色每天的順序固定),點選後送出文字指令 whisper riddler <a~h> (會回顯);每天只能回答一次。
+         8 個選項 (a~h,每個角色每天的順序固定),點選後送出文字指令 whisper riddler <a~h> (會回顯);每天 2 題,每題只能回答一次,
+         作答結果附上下一題時顯示「下一題」按鈕。
          純文字模式不顯示,改用 whisper riddler riddle 看題目 -->
     <section id="riddlePanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="riddlePanelTitle" hidden>
         <header class="gp-header">
@@ -949,9 +1002,10 @@
         </header>
         <p id="riddleBard" class="rd-bard"></p>
         <p id="riddleQuestion" class="rd-question"></p>
-        <p class="rd-note">每天只能回答一次，想清楚再選喔！</p>
+        <p class="rd-note">每天 2 道謎語，每道只能回答一次，想清楚再選喔！</p>
         <ol id="riddleChoices" class="rd-choices"></ol>
         <p id="riddleBanner" class="gp-banner" role="status" hidden></p>
+        <div class="rd-actions"><button id="riddleNext" class="gp-btn is-primary" type="button" hidden>下一題</button></div>
     </section>
     <!-- 活動:快捷列的「活動」打開 (charpanels.js;伺服器資料 src/service/ui/activityUi.js、src/service/activityGuide.js)。6 級以上才能打開。
          由上而下:建議冒險區域 (49 級以下才有,等級相近的區域)、本日活動進度 (每日登入獎勵、謎題、龍蛋、公會任務…)、
@@ -961,7 +1015,6 @@
         <header class="gp-header">
             <h2 id="activityPanelTitle">活動</h2>
             <div class="gp-header-actions">
-                <button id="activityRefresh" class="gp-btn" type="button">重新整理</button>
                 <button id="activityPanelClose" class="gp-close" type="button" aria-label="關閉活動">×</button>
             </div>
         </header>
@@ -1174,16 +1227,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=98a5a8e9c6"></script>
+    <script src="./assets/js/game.js?v=5b9e7c2145"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
     <script src="./assets/js/adventurerguild.js?v=3c7d2e011d"></script>
-    <script src="./assets/js/bulletin.js?v=2b69e3c90c"></script>
-    <script src="./assets/js/gamepanels.js?v=89246fa02b"></script>
-    <script src="./assets/js/charpanels.js?v=e30e184dc0"></script>
-    <script src="./assets/js/hotbar.js?v=f637db4897"></script>
+    <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
+    <script src="./assets/js/gamepanels.js?v=14d01b262a"></script>
+    <script src="./assets/js/charpanels.js?v=5a8cb1a40d"></script>
+    <script src="./assets/js/hotbar.js?v=18775907db"></script>
+    <script src="./assets/js/guide.js?v=e350406506"></script>
     <script src="./assets/js/auth.js?v=dadcf5301d"></script>
     <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->

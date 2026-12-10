@@ -288,8 +288,10 @@ function renderShop() {
     $('shopBuyList').replaceChildren(...(d.buy || []).map(view => gpItemRow(view, {
         key: `buy-${view.key}`,
         expanded: shopState.expanded,
-        right: [gpEl('span', 'gp-price', `${gpFormat(view.price)}`),
-            shopActionButton(view.disabled ? view.disabled : '買', view.disabled, { action: 'buy', key: view.key })],
+        // limitText:流浪商人的每日限購 (今日剩 n/m)
+        right: [view.limitText ? gpEl('span', 'gp-item-meta', view.limitText) : null,
+            gpEl('span', 'gp-price', `${gpFormat(view.price)}`),
+            shopActionButton(view.disabled ? view.disabled : '買', view.disabled, { action: 'buy', key: view.key })].filter(Boolean),
         detailExtra: [view.equipped ? gpEl('p', 'gp-compare', `目前穿著：${view.equipped.label} (Lv${view.equipped.level})`) : null]
     })));
     $('shopBuyEmpty').hidden = (d.buy || []).length > 0;
@@ -453,21 +455,20 @@ gpOnClose.quest = () => gpSend('quest', { action: 'close' });
 // ============================================================
 // 事件
 // ============================================================
-// 快捷列的「狀態」「物品」「任務」「技能」「名單」「聲望」「留言」「活動」(狀態、技能、名單、聲望、活動的面板在 charpanels.js,點擊時才查找;
-// 「留言」送 board 指令,看板由伺服器開啟,純文字模式下伺服器改列文字清單);
+// 快捷列的「狀態」「物品」「任務」「技能」「社交」「活動」(狀態、技能、社交、活動的面板在 charpanels.js,點擊時才查找);
 // 「狀態」打開角色畫面 (網頁版與手機版相同),稱號、貨幣是角色畫面的子頁面 (charpanels.js 的 cp-char-nav);
+// 「社交」打開名單,聲望、留言是社交畫面的子頁面 (charpanels.js 的 cp-social-nav;留言板看板由伺服器開啟);
 // 裝備在「物品」打開的行囊裡切換分頁
-// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,聲望送 guild
-const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], reputation: ['guild'] };
+// 純文字模式改送文字指令 (會回顯):物品同時送 inventory 與 equipment,技能同時送 spell 與 spell help,社交送 who 並提示聲望、留言板的指令
+const QUICK_PANEL_TEXT = { inventory: ['inventory', 'equipment'], spell: ['spell', 'spell help'], social: ['who'] };
+const QUICK_PANEL_TEXT_HINT = { social: '聲望與公會等級：guild　留言板：board' };
 const QUICK_PANEL_OPEN = {
     inventory: () => openInventoryPanel('bag'),
     equipment: () => openInventoryPanel('equip'),
     quest: () => openQuestPanel(),
     spell: () => openSpellPanel(),
-    who: () => openWhoPanel(),
-    reputation: () => openReputationPanel(),
+    social: () => openSocialSubpage('who'),
     activity: () => openActivityPanel(),
-    board: () => sendMessage('board'),
     score: () => openStatusPanel()
 };
 document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
@@ -475,6 +476,7 @@ document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
         const panel = button.dataset.panel;
         if (isTextMode) {
             (QUICK_PANEL_TEXT[panel] || [panel]).forEach(cmd => sendMessage(cmd));
+            if (QUICK_PANEL_TEXT_HINT[panel]) appendOutput(`${QUICK_PANEL_TEXT_HINT[panel]}\n`);
             return;
         }
         QUICK_PANEL_OPEN[panel]?.();

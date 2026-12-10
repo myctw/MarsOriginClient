@@ -1,4 +1,5 @@
-// 留言板看板畫面 (board 指令 / 留言板 [互動])。由 index.html 在 game.js 之後載入
+// 留言板畫面 (board 指令 / 留言板 [互動] / 社交的子頁面「留言」)。由 index.html 在 game.js 之後載入
+// 外觀與其他畫面相同 (gp-panel,gamepanels.css),開關由這裡處理 (不在 gamepanels.js 的 GP_PANELS)
 // 使用 game.js 的 $、ws、isOpen、getClientView、resetInactivityTimer、inputBox
 // 伺服器送 { type: 'bulletin', action } (見 src/service/ui/bulletinUi.js):
 //   open / list { articles: [摘要], draft: 摘要+content | null, rules, canCreate: { ok, reason }, gold, message?, show?, article? }
@@ -38,7 +39,7 @@ function sendBulletin(payload) {
 function setBulletinBanner(message, state = '') {
     bulletinBanner.hidden = !message;
     bulletinBanner.textContent = message || '';
-    bulletinBanner.className = `bb-banner${state ? ` is-${state}` : ''}`;
+    bulletinBanner.className = `gp-banner${state ? ` is-${state}` : ''}`;
 }
 
 function element(tag, className, text) {
@@ -48,20 +49,22 @@ function element(tag, className, text) {
     return el;
 }
 
-// ---------- 看板 (留言列表) ----------
+// ---------- 留言列表 ----------
 function renderBulletinList() {
     const { articles = [], draft } = bulletinState.data || {};
     const list = $('bulletinList');
     list.replaceChildren();
     const notes = draft ? [{ ...draft, isDraft: true }, ...articles] : articles;
     for (const note of notes) {
-        const button = element('button', `bb-note${note.isDraft ? ' is-draft' : ''}`);
+        const button = element('button', `gp-item bb-note${note.isDraft ? ' is-draft' : ''}`);
         button.type = 'button';
         button.dataset.id = note.id;
         const title = bulletinText(note.title) || '(未命名)';
+        const head = element('span', 'bb-note-head');
+        head.append(element('span', 'bb-note-id', `#${note.id}`), element('span', 'bb-note-title', title));
+        if (note.isDraft) head.append(element('span', 'gp-badge', '草稿'));
         button.append(
-            element('span', 'bb-note-id', `#${note.id}`),
-            element('span', 'bb-note-title', title),
+            head,
             element('span', 'bb-note-meta', note.isDraft
                 ? `我的草稿 · ${note.updated}`
                 : `${note.author} · ${note.updated}${note.replies ? ` · 回覆 ${note.replies}` : ''}`)
@@ -198,20 +201,22 @@ function showBulletinView(view) {
     $('bulletinListView').hidden = view !== 'list';
     $('bulletinArticleView').hidden = view !== 'article';
     $('bulletinComposeView').hidden = view !== 'compose';
-    $('bulletinShowList').setAttribute('aria-pressed', String(view !== 'compose'));
-    $('bulletinShowCompose').setAttribute('aria-pressed', String(view === 'compose'));
+    $('bulletinShowList').setAttribute('aria-selected', String(view !== 'compose'));
+    $('bulletinShowCompose').setAttribute('aria-selected', String(view === 'compose'));
     $('bulletinShowCompose').textContent = bulletinState.data?.draft ? '編輯草稿' : '寫留言';
     if (view === 'list') renderBulletinList();
     if (view === 'article') renderBulletinArticle();
     if (view === 'compose') renderBulletinCompose();
     [...bulletinArmed.keys()].forEach(disarmBulletin);
     renderBulletinButtons();
-    bulletinPanel.querySelector('.bb-cork').scrollTop = 0;
+    bulletinPanel.querySelector('.bb-body').scrollTop = 0;
 }
 
 function openBulletinPanel() {
     const wasHidden = bulletinPanel.hidden;
     bulletinPanel.hidden = false;
+    // 社交畫面同時只開一個子頁面 (charpanels.js)
+    if (typeof closeSocialGpPanels === 'function') closeSocialGpPanels();
     if (wasHidden) $('bulletinClose').focus();
 }
 
