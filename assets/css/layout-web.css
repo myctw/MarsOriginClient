@@ -2,21 +2,12 @@
    斷點定義在 tools/build_web.js (BREAKPOINTS),與 game.js 的 MOBILE_QUERY 一致。
    載入順序在 game.css 之後、主題檔之前,覆寫順序與原本寫在 game.css 時相同 */
 
-/* ===== 設定面板:角色資料放在右側 ===== */
-#settingsPanel:has(#accountSection:not([hidden])) {
-    width: min(920px, calc(100vw - 24px));
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 20px;
-    align-content: start;
-}
-#settingsPanel:has(#accountSection:not([hidden])) > * { grid-column: 1; }
-#settingsPanel:has(#accountSection:not([hidden])) > .settings-header { grid-column: 1 / -1; }
-#settingsPanel:has(#accountSection:not([hidden])) > #accountSection {
-    grid-column: 2;
-    grid-row: 2 / span 8;
-    margin-top: 0;
-}
+/* ===== 設定面板:分群全部展開、一次呈現 (不收合,標題不能點);登入後分群排成兩欄 (由上而下、再換欄) ===== */
+#settingsPanel .settings-group-toggle { cursor: default; pointer-events: none; }
+#settingsPanel.is-logged-in { width: min(920px, calc(100vw - 24px)); }
+#settingsPanel.is-logged-in .settings-groups { column-count: 2; column-gap: 20px; }
+#settingsPanel.is-logged-in .settings-group { display: block; width: 100%; break-inside: avoid; }
+#settingsPanel.is-logged-in .settings-group:first-child { margin-top: 0; }
 /* 背包列尾的「丟棄」只在手機版顯示;網頁版在展開的說明裡 */
 .gp-item-head > .gp-row-drop { display: none; }
 

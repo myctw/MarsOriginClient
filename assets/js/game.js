@@ -443,15 +443,11 @@ const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green' };
 const DEFAULT_STATUS_KEYS = ['hp', 'mana', 'move', 'level'];
 const defaultStatusVisible = () => Object.fromEntries(STATUS_KEYS.map(key => [key, DEFAULT_STATUS_KEYS.includes(key)]));
 const currentSettings = {
-    account: '', password: '', notifyChat: false, dotAnim: true, hotAnim: true, rightHand: false, webHotbar: false,
+    account: '', password: '', rightHand: false, webHotbar: false,
     status: defaultStatusVisible(), theme: DEFAULT_THEME, fontDelta: 0
 };
 // 純文字模式 (config 15,伺服器的 profile 決定;setTextMode):放在設定之前,開啟快捷鍵的設定 (applyWebHotbar) 會用到
 let isTextMode = false;
-// 手機版沒有這些設定 (設定面板不顯示):一律用預設值 (不提醒、顯示持續傷害 / 治療動畫)
-const MOBILE_FIXED_SETTINGS = { notifyChat: false, dotAnim: true, hotAnim: true };
-const effectiveSetting = key => (isMobileLayout() && Object.hasOwn(MOBILE_FIXED_SETTINGS, key)
-    ? MOBILE_FIXED_SETTINGS[key] : currentSettings[key]);
 // 右手模式 (只有手機版):底部的快捷鍵靠右,由左至右 7~1、攻擊 (layout-mobile.css body.is-right-hand)
 const rightHandSetting = $('rightHandSetting');
 function applyRightHand(enabled) {
@@ -470,12 +466,9 @@ function applyWebHotbar(enabled) {
     document.body.classList.toggle('is-web-hotbar', currentSettings.webHotbar);
     if (typeof refreshHotbarPlacement === 'function') refreshHotbarPlacement();
 }
-// 持續傷害 / 持續治療動畫開關 (預設開啟)
-const ANIM_SETTINGS = { dotAnim: $('dotAnimSetting'), hotAnim: $('hotAnimSetting') };
 // 「記住我」的帳號 / 密碼由登入畫面 (auth.js) 透過 saveCredentials 存入;設定面板只顯示與清除
 const savedAccountLabel = $('savedAccountLabel');
 const forgetAccountButton = $('forgetAccount');
-const notifySetting = $('chatNotificationSetting');
 const themeSelect = $('themeColor');
 const settingsError = $('settingsError');
 let settingsSaveTimer;
@@ -673,9 +666,6 @@ function queueSettingsSave() {
             const settings = {
                 account: currentSettings.account,
                 password: encryptedPassword,
-                notifyChat: notifySetting.checked,
-                dotAnim: ANIM_SETTINGS.dotAnim.checked,
-                hotAnim: ANIM_SETTINGS.hotAnim.checked,
                 status: { ...currentSettings.status },
                 rightHand: currentSettings.rightHand,
                 webHotbar: currentSettings.webHotbar,
@@ -683,7 +673,6 @@ function queueSettingsSave() {
                 fontDelta: currentSettings.fontDelta
             };
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-            currentSettings.notifyChat = settings.notifyChat;
             encryptedSavedPassword = encryptedPassword;
             showSettingsError('');
             applyTheme(settings.theme);
@@ -697,37 +686,6 @@ function queueSettingsSave() {
     }, 180);
 }
 
-function disableChatNotification(message) {
-    notifySetting.checked = false;
-    currentSettings.notifyChat = false;
-    showSettingsError(message);
-}
-
-async function onChatNotificationChange() {
-    if (notifySetting.checked) {
-        if (!('Notification' in window)) {
-            disableChatNotification('此瀏覽器不支援桌面通知。');
-        } else {
-            try {
-                const permission = Notification.permission === 'default'
-                    ? await Notification.requestPermission()
-                    : Notification.permission;
-                if (permission === 'granted') {
-                    currentSettings.notifyChat = true;
-                    showSettingsError('');
-                } else {
-                    disableChatNotification('瀏覽器通知權限未開啟，訊息提醒已停用。');
-                }
-            } catch (error) {
-                disableChatNotification(`無法啟用瀏覽器通知：${error.message}`);
-            }
-        }
-    } else {
-        currentSettings.notifyChat = false;
-    }
-    queueSettingsSave();
-}
-
 async function initializeSettings() {
     let stored = null;
     try {
@@ -738,14 +696,9 @@ async function initializeSettings() {
 
     if (stored && typeof stored === 'object') {
         currentSettings.account = typeof stored.account === 'string' ? stored.account : '';
-        currentSettings.notifyChat = stored.notifyChat === true;
-        for (const [key, box] of Object.entries(ANIM_SETTINGS)) {
-            currentSettings[key] = box.checked = stored[key] !== false;
-        }
         currentSettings.status = Object.fromEntries(STATUS_KEYS.map(key => [
             key, typeof stored.status?.[key] === 'boolean' ? stored.status[key] : DEFAULT_STATUS_KEYS.includes(key)
         ]));
-        notifySetting.checked = currentSettings.notifyChat;
         applyRightHand(stored.rightHand === true);
         applyWebHotbar(stored.webHotbar === true);
         applyTheme(stored.theme);
@@ -790,13 +743,6 @@ function clearCredentials() {
 }
 
 forgetAccountButton.addEventListener('click', clearCredentials);
-notifySetting.addEventListener('change', onChatNotificationChange);
-for (const [key, box] of Object.entries(ANIM_SETTINGS)) {
-    box.addEventListener('change', () => {
-        currentSettings[key] = box.checked;
-        queueSettingsSave();
-    });
-}
 themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
     queueSettingsSave();
@@ -841,6 +787,23 @@ function setSettingsPanelOpen(open) {
 }
 
 settingsButton.addEventListener('click', () => setSettingsPanelOpen(settingsPanel.hidden));
+// 設定分群 (web/partials/settings.html):手機版預設收合、點標題展開 / 收合 (layout-mobile.css .settings-group.is-open);
+// 網頁版全部展開、標題不能點 (layout-web.css)。展開狀態只記在這次開啟的頁面
+(function initSettingsGroups() {
+    settingsPanel.querySelectorAll('.settings-group-toggle').forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            const group = toggle.closest('.settings-group');
+            const open = !group.classList.contains('is-open');
+            group.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+        });
+    });
+})();
+// 登入後才顯示的設定 (.settings-login-only:角色、遊戲訊息顯示、信箱 / 密碼、伺服器的開關型設定)
+function setSettingsLoggedIn(loggedIn) {
+    settingsPanel.querySelectorAll('.settings-login-only').forEach(el => { el.hidden = !loggedIn; });
+    settingsPanel.classList.toggle('is-logged-in', loggedIn);
+}
 $('settingsClose').addEventListener('click', () => setSettingsPanelOpen(false));
 (function enableSettingsDrag() {
     const header = settingsPanel.querySelector('.settings-header');
@@ -860,9 +823,6 @@ $('settingsClose').addEventListener('click', () => setSettingsPanelOpen(false));
     new ResizeObserver(clampSettingsPanel).observe(settingsPanel);
 })();
 $('settingsReset').addEventListener('click', () => {
-    notifySetting.checked = false;
-    currentSettings.notifyChat = false;
-    for (const [key, box] of Object.entries(ANIM_SETTINGS)) currentSettings[key] = box.checked = true;
     applyRightHand(false);
     applyWebHotbar(false);
     currentSettings.account = '';
@@ -950,12 +910,12 @@ function showFloat(laneId, className, icon, text) {
 
 function showDotFloat(data) {
     const icon = DOT_ICONS[data.dotType];
-    if (!icon || !effectiveSetting('dotAnim')) return;
+    if (!icon) return;
     showFloat(data.onSelf ? 'selfDotLane' : 'targetDotLane', data.dotType, icon, `-${data.damage}`);
 }
 
 function showHotFloat(data) {
-    if (effectiveSetting('hotAnim')) showFloat('selfHotLane', 'heal', HEAL_ICON, `+${data.value}`);
+    showFloat('selfHotLane', 'heal', HEAL_ICON, `+${data.value}`);
 }
 
 // ===== 戰鬥極簡模式 (config 16 combatMini,純文字模式不使用) =====
@@ -1082,17 +1042,6 @@ function updateChat(data) {
     // 原本停在底部 (或內容還沒超出) 才自動捲到最新;玩家往上捲動看舊訊息時不打斷
     const stickToBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 40;
     chatArea.insertAdjacentHTML('beforeend', `<p>${data.msg}</p>`);
-    if (effectiveSetting('notifyChat') && 'Notification' in window && Notification.permission === 'granted') {
-        const message = chatArea.lastElementChild?.textContent?.trim();
-        if (message) {
-            try {
-                const notification = new Notification('Mars: Origin', { body: message, icon: './assets/images/MO_ICON2.png' });
-                setTimeout(() => notification.close(), 8000);
-            } catch (error) {
-                console.error('無法顯示訊息通知：', error);
-            }
-        }
-    }
     while (chatArea.childNodes.length > MAX_CHAT_LINES) chatArea.firstChild.remove();
     if (stickToBottom) chatArea.scrollTop = chatArea.scrollHeight;
 }
@@ -1503,26 +1452,31 @@ function updateEqInv(data) {
     $('inventoryList').innerHTML = data.inv ? linkifyLines(data.inv, data.invCmds) : '無物品';
 }
 
-const accountSection = $('accountSection');
 const cnNameInput = $('cnNameInput');
-const configToggles = $('configToggles');
 // 設定項目由伺服器的 profile.configOptions 提供 (定義在 src/constant/player_config.js),前端不另外維護清單;
-// 清單內容變了才重建勾選框
+// 依 group 放進設定面板對應的分群 (.config-toggles[data-config-group],沒有或不認得的 group 放在「遊戲訊息顯示」);清單內容變了才重建勾選框
+const configToggleGroups = Object.fromEntries([...document.querySelectorAll('#settingsPanel .config-toggles[data-config-group]')]
+    .map(el => [el.dataset.configGroup, el]));
+const DEFAULT_CONFIG_GROUP = 'info';
+const CONFIG_LABEL_WIDE_CHARS = 7;
+const configToggleInputs = () => document.querySelectorAll('#settingsPanel .config-toggles input[data-config-key]');
 let configOptionsSignature = '';
 function renderConfigToggles(options) {
     if (!Array.isArray(options)) return;
     const signature = JSON.stringify(options);
     if (signature === configOptionsSignature) return;
     configOptionsSignature = signature;
-    configToggles.replaceChildren();
-    for (const { id, key, label } of options) {
+    Object.values(configToggleGroups).forEach(el => el.replaceChildren());
+    for (const { id, key, label, group } of options) {
         if (!Number.isInteger(id) || typeof key !== 'string' || typeof label !== 'string') continue;
         const row = document.createElement('label');
         const box = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input m-0' });
         box.dataset.configKey = key;
         box.addEventListener('change', () => sendMessage(`config ${box.checked ? '+' : '-'} ${id}`));
         row.append(box, label);
-        configToggles.append(row);
+        // 名稱超過 7 個字 (例如「檢視其他玩家的普通攻擊」) 佔兩格,三欄裡不會折成兩行
+        row.classList.toggle('is-wide', label.length > CONFIG_LABEL_WIDE_CHARS);
+        (configToggleGroups[group] || configToggleGroups[DEFAULT_CONFIG_GROUP]).append(row);
     }
 }
 
@@ -1555,7 +1509,7 @@ function setTextMode(enabled) {
 }
 
 function updateProfile(p) {
-    accountSection.hidden = !p.loggedIn;
+    setSettingsLoggedIn(p.loggedIn === true);
     setQuickBarVisible(p.loggedIn === true);
     if (!p.loggedIn) {
         session = null;
@@ -1581,7 +1535,7 @@ function updateProfile(p) {
     combatMiniSetting = { config: (p.config?.combatMini ?? 1) === 1, textMode: p.config?.textMode === 1 };
     refreshCombatMiniEnabled();
     renderConfigToggles(p.configOptions);
-    configToggles.querySelectorAll('input[data-config-key]').forEach(box => {
+    configToggleInputs().forEach(box => {
         box.checked = !!p.config?.[box.dataset.configKey];
     });
 }
@@ -1991,7 +1945,7 @@ function resetInactivityTimer() {
 
 // 玩家中斷時重置 UI
 function resetUI() {
-    accountSection.hidden = true;
+    setSettingsLoggedIn(false);
     setQuickBarVisible(false);
     inputBox.value = '';
     updateStatus(EMPTY_STATUS);

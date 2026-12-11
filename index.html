@@ -158,10 +158,10 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=b6ae7331f1">
+    <link rel="stylesheet" href="./assets/css/game.css?v=821054a44b">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
-    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=43566402fa" media="(max-width: 768px)">
-    <link rel="stylesheet" href="./assets/css/layout-web.css?v=8a14dd9e8d" media="(min-width: 769px)">
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=72307d3b0e" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-web.css?v=54be7028ba" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=18ca0370c4">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
@@ -174,7 +174,7 @@
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=ee41f82dac">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=88dc230488">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -300,107 +300,126 @@
                             <button id="settingsReset" class="settings-reset-button" type="button">預設</button>
                             <button id="settingsClose" class="settings-window-control" type="button" aria-label="關閉設定">×</button>
                         </div>
-                        <fieldset class="settings-autologin">
-                            <legend>自動登入</legend>
-                            <!-- 在登入畫面勾選「記住我」後自動登入;這裡只顯示與清除 -->
-                            <div class="settings-credential-row">
-                                <span id="savedAccountLabel">尚未記住帳號 (在登入畫面勾選「記住我」)</span>
-                                <button id="forgetAccount" class="btn btn-sm btn-outline-light" type="button" hidden>忘記帳號</button>
-                            </div>
-                        </fieldset>
-                        <!-- 訊息提醒與持續傷害 / 治療動畫只在網頁版設定;手機版不顯示,固定用預設值 (不提醒、顯示動畫,game.js effectiveSetting) -->
-                        <div class="settings-option-row settings-web-only">
-                            <label class="settings-notification-option">
-                                <input id="chatNotificationSetting" class="form-check-input m-0" type="checkbox">
-                                訊息提醒
-                            </label>
-                            <label class="settings-notification-option">
-                                <input id="dotAnimSetting" class="form-check-input m-0" type="checkbox" checked>
-                                持續傷害動畫
-                            </label>
-                            <label class="settings-notification-option">
-                                <input id="hotAnimSetting" class="form-check-input m-0" type="checkbox" checked>
-                                持續治療動畫
-                            </label>
-                            <!-- 網頁版的技能 / 藥水快捷鍵 (hotbar.js,手機版一律有):預設關閉;純文字模式下強制取消勾選並停用 (game.js applyWebHotbar) -->
-                            <label class="settings-notification-option">
-                                <input id="webHotbarSetting" class="form-check-input m-0" type="checkbox">
-                                開啟快捷鍵
-                            </label>
-                        </div>
-                        <!-- 右手模式 (只有手機版):底部的快捷鍵 (攻擊、技能 1~5、藥水 6、7) 改靠右,順序反過來:由左至右 7 6 5 4 3 2 1 攻擊 -->
-                        <div class="settings-option-row settings-mobile-only">
-                            <label class="settings-notification-option">
-                                <input id="rightHandSetting" class="form-check-input m-0" type="checkbox">
-                                右手模式
-                            </label>
-                        </div>
-                        <fieldset>
-                            <legend>狀態列顯示</legend>
-                            <!-- 勾選框由 JS 依 STATUS_OPTIONS 產生;手機版不顯示中毒、灼傷、流血 (狀態列也不顯示,layout-mobile.css / game.js MOBILE_HIDDEN_STATUS) -->
-                            <div id="statusOptions" class="status-options"></div>
-                        </fieldset>
-                        <div class="settings-credential-row settings-theme-row">
-                            <label class="form-label" for="themeColor">主題</label>
-                            <select id="themeColor" class="form-select">
-                                <option value="dark-fantasy">奇幻1</option>
-                                <option value="diablo">奇幻2</option>
-                                <option value="classic">古典</option>
-                            </select>
-                        </div>
-                        <!-- 字體大小:所有文字在原本的 px 上逐級加大 (game.js applyFontDelta) -->
-                        <div class="settings-credential-row settings-font-row">
-                            <label class="form-label" for="fontSizeRange">字體大小</label>
-                            <input id="fontSizeRange" class="form-range" type="range" min="0" max="8" step="1" value="0" aria-describedby="fontSizeValue">
-                            <output id="fontSizeValue" for="fontSizeRange">+0px</output>
+                        <!-- 設定分群,依使用頻率排序。手機版預設收合、點標題展開 (layout-mobile.css .settings-group.is-open);
+                             網頁版全部展開、一次呈現,標題不能點 (layout-web.css)。展開狀態只記在這次開啟的頁面 (game.js initSettingsGroups)
+                             .settings-login-only:登入後才顯示 (game.js setSettingsLoggedIn)。
+                             伺服器的開關型設定 (config +/- <id>) 依 src/constant/player_config.js 的 group 放進對應的 .config-toggles -->
+                        <div class="settings-groups">
+                            <fieldset class="settings-group" data-settings-group="combat">
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">戰鬥</button></legend>
+                                <!-- .settings-options-grid:本機的勾選項目 (右手模式 / 啟用快捷鍵) 與伺服器的開關排在同一個三欄格線 (game.css) -->
+                                <div class="settings-group-body settings-options-grid">
+                                    <!-- 右手模式 (只有手機版):底部的快捷鍵 (攻擊、技能 1~5、藥水 6、7) 改靠右,順序反過來:由左至右 7 6 5 4 3 2 1 攻擊 -->
+                                    <div class="settings-option-row settings-mobile-only">
+                                        <label class="settings-notification-option">
+                                            <input id="rightHandSetting" class="form-check-input m-0" type="checkbox">
+                                            右手模式
+                                        </label>
+                                    </div>
+                                    <!-- 網頁版的技能 / 藥水快捷鍵 (hotbar.js,手機版一律有):預設關閉;純文字模式下強制取消勾選並停用 (game.js applyWebHotbar) -->
+                                    <div class="settings-option-row settings-web-only">
+                                        <label class="settings-notification-option">
+                                            <input id="webHotbarSetting" class="form-check-input m-0" type="checkbox">
+                                            啟用快捷鍵
+                                        </label>
+                                    </div>
+                                    <div class="status-options config-toggles settings-login-only" data-config-group="combat" hidden></div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="settings-group" data-settings-group="status">
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">狀態列顯示</button></legend>
+                                <div class="settings-group-body">
+                                    <!-- 勾選框由 JS 依 STATUS_OPTIONS 產生;手機版不顯示中毒、灼傷、流血 (狀態列也不顯示,layout-mobile.css / game.js MOBILE_HIDDEN_STATUS) -->
+                                    <div id="statusOptions" class="status-options"></div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="settings-group settings-login-only" data-settings-group="info" hidden>
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">遊戲訊息顯示</button></legend>
+                                <div class="settings-group-body">
+                                    <div class="status-options config-toggles" data-config-group="info"></div>
+                                </div>
+                            </fieldset>
+                            <fieldset class="settings-group" data-settings-group="ui">
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">介面</button></legend>
+                                <div class="settings-group-body">
+                                    <div class="settings-credential-row settings-theme-row">
+                                        <label class="form-label" for="themeColor">主題</label>
+                                        <select id="themeColor" class="form-select">
+                                            <option value="dark-fantasy">奇幻1</option>
+                                            <option value="diablo">奇幻2</option>
+                                            <option value="classic">古典</option>
+                                        </select>
+                                    </div>
+                                    <!-- 字體大小:所有文字在原本的 px 上逐級加大 (game.js applyFontDelta) -->
+                                    <div class="settings-credential-row settings-font-row">
+                                        <label class="form-label" for="fontSizeRange">字體大小</label>
+                                        <input id="fontSizeRange" class="form-range" type="range" min="0" max="8" step="1" value="0" aria-describedby="fontSizeValue">
+                                        <output id="fontSizeValue" for="fontSizeRange">+0px</output>
+                                    </div>
+                                    <div class="status-options config-toggles settings-login-only" data-config-group="ui" hidden></div>
+                                </div>
+                            </fieldset>
+                            <fieldset id="accountSection" class="settings-group settings-login-only" data-settings-group="character" hidden>
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">角色</button></legend>
+                                <div class="settings-group-body">
+                                    <div class="account-row">
+                                        <label for="cnNameInput">中文名</label>
+                                        <input id="cnNameInput" name="cnName" class="form-control" type="text" maxlength="8" autocomplete="off">
+                                        <button id="cnNameButton" class="settings-reset-button" type="button">發送</button>
+                                    </div>
+                                    <div class="redeem-code-row">
+                                        <label for="redeemCodeInput">兌換碼</label>
+                                        <input id="redeemCodeInput" name="redeemCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="100">
+                                        <button id="redeemCodeButton" class="settings-reset-button" type="button">兌換</button>
+                                    </div>
+                                    <button id="deleteCharacterButton" class="settings-reset-button account-danger" type="button">刪除角色</button>
+                                </div>
+                            </fieldset>
+                            <fieldset class="settings-group" data-settings-group="account">
+                                <legend><button class="settings-group-toggle" type="button" aria-expanded="false">帳號</button></legend>
+                                <div class="settings-group-body">
+                                    <!-- 自動登入:在登入畫面勾選「記住我」後自動登入;這裡只顯示與清除 -->
+                                    <div class="settings-credential-row settings-autologin">
+                                        <span id="savedAccountLabel">尚未記住帳號 (在登入畫面勾選「記住我」)</span>
+                                        <button id="forgetAccount" class="btn btn-sm btn-outline-light" type="button" hidden>忘記帳號</button>
+                                    </div>
+                                    <div class="settings-login-only" hidden>
+                                        <!-- 信箱驗證完成後不再顯示 (game.js updateProfile)。創角不填信箱,在這裡輸入後寄出驗證信 (verifymail <信箱>);驗證前可以改 -->
+                                        <div id="mailRow" class="account-row">
+                                            <label for="mailInput">信箱</label>
+                                            <input id="mailInput" name="mail" class="form-control account-mail" type="email" spellcheck="false" autocapitalize="off" autocomplete="email" inputmode="email" maxlength="100" placeholder="用於找回 / 修改密碼">
+                                            <span id="mailStatus" class="account-mail-status"></span>
+                                            <button id="sendVerifyMailButton" class="settings-reset-button" type="button" title="寄 6 位數驗證碼到你的信箱 (15 分鐘內有效)">發送驗證信</button>
+                                        </div>
+                                        <div id="verifyRow" class="account-row">
+                                            <input id="verifyCodeInput" name="verifyCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="信箱驗證碼">
+                                            <button id="submitVerifyCodeButton" class="settings-reset-button" type="button">送出檢驗</button>
+                                        </div>
+                                        <!-- 修改密碼 (信箱驗證後才顯示):輸入新密碼 → 寄 6 位數驗證碼 → 輸入驗證碼完成。走結構化訊息,密碼不會回顯在畫面上 -->
+                                        <div id="passwordChangeSection" class="password-change" hidden>
+                                            <!-- 網頁版兩組並排在同一列 (layout-web.css),手機上下排列 -->
+                                            <div class="password-pair">
+                                                <div class="account-row">
+                                                    <label for="newPasswordInput">新密碼</label>
+                                                    <input id="newPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                                </div>
+                                                <div class="account-row">
+                                                    <label for="confirmPasswordInput">再輸入一次</label>
+                                                    <input id="confirmPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                                </div>
+                                            </div>
+                                            <div class="account-row">
+                                                <button id="requestPasswordChangeButton" class="settings-reset-button" type="button">寄送驗證碼</button>
+                                                <input id="passwordChangeCodeInput" name="passwordChangeCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="修改密碼驗證碼" aria-describedby="passwordChangeStatus">
+                                                <button id="confirmPasswordChangeButton" class="settings-reset-button" type="button">確認修改</button>
+                                            </div>
+                                            <p id="passwordChangeStatus" class="password-change-status" role="status" aria-live="polite"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
                         </div>
                         <div id="settingsError" role="status" aria-live="polite"></div>
-                        <div class="redeem-code-row">
-                            <label for="redeemCodeInput">兌換碼</label>
-                            <input id="redeemCodeInput" name="redeemCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="100">
-                            <button id="redeemCodeButton" class="settings-reset-button" type="button">兌換</button>
-                        </div>
-                        <fieldset id="accountSection" hidden>
-                            <legend>角色資料</legend>
-                            <div class="account-row">
-                                <label for="cnNameInput">中文名</label>
-                                <input id="cnNameInput" name="cnName" class="form-control" type="text" maxlength="8" autocomplete="off">
-                                <button id="cnNameButton" class="settings-reset-button" type="button">發送</button>
-                            </div>
-                            <!-- 信箱驗證完成後不再顯示 (game.js updateProfile)。創角不填信箱,在這裡輸入後寄出驗證信 (verifymail <信箱>);驗證前可以改 -->
-                            <div id="mailRow" class="account-row">
-                                <label for="mailInput">信箱</label>
-                                <input id="mailInput" name="mail" class="form-control account-mail" type="email" spellcheck="false" autocapitalize="off" autocomplete="email" inputmode="email" maxlength="100" placeholder="用於找回 / 修改密碼">
-                                <span id="mailStatus" class="account-mail-status"></span>
-                                <button id="sendVerifyMailButton" class="settings-reset-button" type="button" title="寄 6 位數驗證碼到你的信箱 (15 分鐘內有效)">發送驗證信</button>
-                            </div>
-                            <div id="verifyRow" class="account-row">
-                                <input id="verifyCodeInput" name="verifyCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="信箱驗證碼">
-                                <button id="submitVerifyCodeButton" class="settings-reset-button" type="button">送出檢驗</button>
-                            </div>
-                            <!-- 修改密碼 (信箱驗證後才顯示):輸入新密碼 → 寄 6 位數驗證碼 → 輸入驗證碼完成。走結構化訊息,密碼不會回顯在畫面上 -->
-                            <div id="passwordChangeSection" class="password-change" hidden>
-                                <!-- 網頁版兩組並排在同一列 (layout-web.css),手機上下排列 -->
-                                <div class="password-pair">
-                                    <div class="account-row">
-                                        <label for="newPasswordInput">新密碼</label>
-                                        <input id="newPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
-                                    </div>
-                                    <div class="account-row">
-                                        <label for="confirmPasswordInput">再輸入一次</label>
-                                        <input id="confirmPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
-                                    </div>
-                                </div>
-                                <div class="account-row">
-                                    <button id="requestPasswordChangeButton" class="settings-reset-button" type="button">寄送驗證碼</button>
-                                    <input id="passwordChangeCodeInput" name="passwordChangeCode" class="form-control" type="text" spellcheck="false" autocapitalize="off" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="6 位數驗證碼" aria-label="修改密碼驗證碼" aria-describedby="passwordChangeStatus">
-                                    <button id="confirmPasswordChangeButton" class="settings-reset-button" type="button">確認修改</button>
-                                </div>
-                                <p id="passwordChangeStatus" class="password-change-status" role="status" aria-live="polite"></p>
-                            </div>
-                            <div id="configToggles" class="status-options"></div>
-                            <button id="deleteCharacterButton" class="settings-reset-button account-danger" type="button">刪除角色</button>
-                        </fieldset>
                     </section>
                 </div>
             </div>
@@ -1227,7 +1246,7 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=5b9e7c2145"></script>
+    <script src="./assets/js/game.js?v=164b301f92"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=149ec14d3e"></script>

@@ -365,11 +365,46 @@ body.theme-dark-fantasy .status-combat[hidden] {
     font-size: 14px;
 }
 .settings-credential-row button { flex: none; }
-/* 自動登入:只有一行字,框高壓低;「已記住帳號」字大一點 */
-#settingsPanel fieldset.settings-autologin { margin: 10px 0; padding: 2px 12px 6px; }
-#settingsPanel .settings-autologin .settings-credential-row { min-height: 0; }
+/* 自動登入 (帳號分群的第一列):「已記住帳號」字大一點 */
+#settingsPanel .settings-autologin { min-height: 0; margin-bottom: 8px; }
 #savedAccountLabel { font-size: 16px; }
 #settingsPanel .settings-autologin #forgetAccount { padding-top: 0; padding-bottom: 0; }
+/* 設定分群 (web/partials/settings.html):標題是按鈕 (手機版點擊展開 / 收合,layout-mobile.css;網頁版不能點,layout-web.css) */
+#settingsPanel fieldset.settings-group { margin: 12px 0; }
+#settingsPanel .settings-group-toggle {
+    padding: 0;
+    color: inherit;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: inherit;
+}
+#settingsPanel .settings-group-body > .settings-option-row:first-child,
+#settingsPanel .settings-group-body > .settings-credential-row:first-child { margin-top: 0; }
+#settingsPanel .settings-group-body > .config-toggles { margin-top: 10px; }
+#settingsPanel .settings-group-body > .config-toggles:first-child { margin-top: 0; }
+#settingsPanel .settings-group-body > .redeem-code-row { margin-top: 8px; }
+/* 分群裡的勾選項目 (右手模式、快捷鍵、動畫、訊息提醒) 與伺服器的開關 (.status-options) 同樣大小、三欄對齊 */
+#settingsPanel .settings-group-body > .settings-option-row { gap: 8px 12px; }
+#settingsPanel .settings-group-body .settings-notification-option {
+    flex: 0 0 calc((100% - 24px) / 3);
+    min-width: 0;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 400;
+}
+/* 同一分群裡的本機勾選項目與伺服器開關合成一個三欄格線 (外層 div 用 display: contents,勾選項目直接成為格線的格子);
+   手機 / 網頁專用的項目在 layout-mobile.css 反過來切換;名稱較長的開關佔兩格 (game.js renderConfigToggles .is-wide) */
+#settingsPanel .settings-options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 12px;
+    align-items: center;
+}
+#settingsPanel .settings-options-grid > .settings-option-row,
+#settingsPanel .settings-options-grid > .config-toggles:not([hidden]) { display: contents; }
+#settingsPanel .settings-options-grid > .settings-mobile-only { display: none; }
+.status-options label.is-wide { grid-column: span 2; }
 #settingsPanel .settings-theme-row { margin-top: 12px; }
 #settingsPanel .settings-theme-row label { flex: 0 0 auto; margin: 0; white-space: nowrap; }
 #settingsPanel .settings-font-row { margin-top: 12px; }

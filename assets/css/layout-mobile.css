@@ -165,9 +165,28 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
 /* 貨幣:點卡片展開取得方式 (沒有「取得方式」按鈕) */
 .gp-currency.is-expandable { cursor: pointer; }
 
-/* 設定:手機版不顯示訊息提醒、持續傷害 / 治療動畫 (.settings-web-only) 與狀態列的中毒、灼傷、流血;右手模式只在手機版 */
+/* 設定:手機版不顯示開啟快捷鍵 (.settings-web-only) 與狀態列的中毒、灼傷、流血;右手模式只在手機版 */
 #settingsPanel .settings-web-only { display: none; }
 #settingsPanel .settings-mobile-only { display: flex; }
+#settingsPanel .settings-options-grid > .settings-web-only { display: none; }
+#settingsPanel .settings-options-grid > .settings-mobile-only { display: contents; }
+/* 設定分群:預設收合,點標題 (整列) 展開 / 收合 (game.js initSettingsGroups);收合時只剩標題列,面板不保留最小高度 */
+#settingsPanel { min-height: 0; }
+#settingsPanel fieldset.settings-group { margin: 8px 0; padding: 0 12px; }
+#settingsPanel .settings-group > legend { float: left; width: 100%; margin: 0; padding: 0; }
+#settingsPanel .settings-group-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    cursor: pointer;
+    text-align: left;
+}
+#settingsPanel .settings-group-toggle::after { content: "▸"; font-size: 0.9em; opacity: 0.7; }
+#settingsPanel .settings-group.is-open .settings-group-toggle::after { content: "▾"; }
+#settingsPanel .settings-group-body { clear: both; padding: 2px 0 12px; }
+#settingsPanel .settings-group:not(.is-open) > .settings-group-body { display: none; }
 #statusOptions :is([data-status-option="poison"], [data-status-option="burn"], [data-status-option="bleed"]) { display: none; }
 
 @media (max-width: 576px) {
@@ -183,4 +202,6 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
     #settingsPanel { width: calc(100vw - 16px); padding-right: 14px; padding-left: 14px; }
     .status-options { gap: 8px 6px; }
     .status-options label { gap: 4px; font-size: 12px; }
+    #settingsPanel .settings-group-body > .settings-option-row, #settingsPanel .settings-options-grid { gap: 8px 6px; }
+    #settingsPanel .settings-group-body .settings-notification-option { flex-basis: calc((100% - 12px) / 3); gap: 4px; font-size: 12px; }
 }

@@ -14,6 +14,7 @@
 .status-options label { font-size: calc(14px + var(--font-delta, 0px)); }
 .settings-credential-row { font-size: calc(14px + var(--font-delta, 0px)); }
 #savedAccountLabel { font-size: calc(16px + var(--font-delta, 0px)); }
+#settingsPanel .settings-group-body .settings-notification-option { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .password-change-status { font-size: calc(13px + var(--font-delta, 0px)); }
 #settingsError { font-size: calc(13px + var(--font-delta, 0px)); }
 .dot-float { font-size: 1.1em; }
@@ -45,8 +46,10 @@
     .numpad-btn { font-size: calc(1.4rem + var(--font-delta, 0px)); }
     .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
     .cp-sub-nav .gp-tab { font-size: calc(14px + var(--font-delta, 0px)); }
+    #settingsPanel .settings-group-toggle::after { font-size: 0.9em; }
     @media (max-width: 480px) {
         .status-options label { font-size: calc(12px + var(--font-delta, 0px)); }
+        #settingsPanel .settings-group-body .settings-notification-option { font-size: calc(12px + var(--font-delta, 0px)); }
     }
 }
 
