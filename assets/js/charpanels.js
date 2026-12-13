@@ -364,7 +364,7 @@ function openStatusPanel() {
 
 // ============================================================
 // 貨幣:左側所有貨幣 (點選切換),右側是該貨幣可兌換的商品 (game.js CURRENCY_EXCHANGE)
-// 「兌換」送出文字指令 exchange <分頁> <編號> (會回顯);伺服器兌換後推送 update
+// 「兌換」送出文字指令 buy exchange <分頁> <編號> (會回顯);伺服器兌換後推送 update
 // ============================================================
 // expanded:展開說明的商品;walletExpanded:展開取得方式的貨幣 key (預設收合,重新整理保留)
 const currencyState = { data: null, tab: CURRENCY_EXCHANGE[0]?.tab || '', pending: false, pendingTimer: null, expanded: new Set(), walletExpanded: new Set() };
@@ -662,12 +662,16 @@ function openReputationPanel() {
 // 活動 (快捷列「活動」,6 級以上;資料見 src/service/ui/activityUi.js、src/service/activityGuide.js)
 // 建議冒險區域 (49 級以下才有)、本日活動進度、可接任務、可參加的活動 (不能參加的變灰)
 // ============================================================
-const activityState = { data: null };
+// hideLowQuests:「隱藏低等任務」(預設勾選,存在瀏覽器);lowQuestsOpen:折疊的低等任務是否展開 (重新整理畫面時保持)
+const ACTIVITY_HIDE_LOW_KEY = 'mars.activityHideLowQuests';
+const ACTIVITY_LOW_QUEST_GAP = 5; // 任務等級低於角色等級超過 5 級算低等任務 (每週任務各等級都能做,不折疊)
+// lockedEventsOpen:等級不足的活動 (折疊) 是否展開
+const activityState = { data: null, hideLowQuests: storageGet(ACTIVITY_HIDE_LOW_KEY) !== false, lowQuestsOpen: false, lockedEventsOpen: false };
 
 function renderActivityAreas(areas) {
     const box = gpEl('div', 'ac-areas');
     box.append(...areas.map(area => gpEl('span', `ac-area${area.level === activityState.data.level ? ' is-match' : ''}`, `${area.name} Lv${area.level}`)));
-    return cpSection('建議冒險區域', gpEl('p', 'gp-quest-hint', '等級相近的區域,供你參考'), box);
+    return cpSection('建議冒險區域', box);
 }
 
 // 最上面的每日 / 每週活躍度:進度條上標出寶箱門檻 (已領的打勾,滑過看寶箱內容);
@@ -728,8 +732,7 @@ function renderActivityToday(list) {
     return cpSection('本日活動進度', ul);
 }
 
-function renderActivityQuests(list) {
-    if (!list.length) return cpSection('可接任務', gpEl('p', 'gp-quest-hint', '目前沒有可以接的任務'));
+function activityQuestRows(list) {
     const ul = gpEl('ul', 'ac-rows');
     for (const quest of list) {
         const li = gpEl('li', 'ac-row');
@@ -740,22 +743,73 @@ function renderActivityQuests(list) {
         li.append(head, gpEl('p', 'ac-row-text', `${quest.giver}・${quest.area} ${quest.room}`));
         ul.append(li);
     }
-    return cpSection('可接任務', ul);
+    return ul;
 }
 
-function renderActivityEvents(list) {
-    if (!list.length) return cpSection('可參加的活動', gpEl('p', 'gp-quest-hint', '目前沒有活動'));
+const isLowQuest = (quest, level) => quest.period !== 'weekly' && level - quest.level > ACTIVITY_LOW_QUEST_GAP;
+
+// 「隱藏低等任務」勾選時,低於角色等級超過 5 級的任務收進可展開的折疊區
+function renderActivityQuests(list) {
+    if (!list.length) return cpSection('可接任務', gpEl('p', 'gp-quest-hint', '目前沒有可以接的任務'));
+    const toggle = gpEl('label', 'ac-quest-filter');
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input m-0', checked: activityState.hideLowQuests });
+    box.id = 'activityHideLowQuests';
+    box.addEventListener('change', () => {
+        activityState.hideLowQuests = box.checked;
+        storageSet(ACTIVITY_HIDE_LOW_KEY, box.checked);
+        renderActivityPanel();
+    });
+    toggle.append(box, '隱藏低等任務');
+    const level = Number(activityState.data?.level) || 0;
+    const low = activityState.hideLowQuests ? list.filter(quest => isLowQuest(quest, level)) : [];
+    const shown = list.filter(quest => !low.includes(quest));
+    const parts = [toggle];
+    if (shown.length) parts.push(activityQuestRows(shown));
+    else parts.push(gpEl('p', 'gp-quest-hint', '沒有等級相近的任務'));
+    if (low.length) {
+        const fold = gpEl('details', 'ac-quest-fold');
+        fold.open = activityState.lowQuestsOpen;
+        fold.addEventListener('toggle', () => { activityState.lowQuestsOpen = fold.open; });
+        fold.append(gpEl('summary', '', `低等任務 ${low.length} 個`), activityQuestRows(low));
+        parts.push(fold);
+    }
+    return cpSection('可接任務', ...parts);
+}
+
+function activityEventRows(list) {
     const ul = gpEl('ul', 'ac-rows');
     for (const event of list) {
         const li = gpEl('li', `ac-row${event.eligible ? '' : ' is-locked'}`);
         const head = gpEl('div', 'ac-row-head');
         head.append(gpEl('span', 'ac-row-name', event.name));
         if (event.status) head.append(gpEl('span', `gp-badge${event.status === '進行中' ? ' is-done' : ''}`, event.status));
+        // 可以直接參加的活動 (秘法巨像挑戰):按鈕送出指令
+        if (event.action?.cmd) {
+            const join = gpEl('button', 'gp-btn is-primary ac-row-action', event.action.label);
+            join.type = 'button';
+            join.addEventListener('click', () => sendMessage(event.action.cmd));
+            head.append(join);
+        }
         li.append(head, gpEl('p', 'ac-row-text', [event.time, event.where].filter(Boolean).join('・')));
         if (event.note) li.append(gpEl('p', 'gp-quest-hint', event.note));
         ul.append(li);
     }
-    return cpSection('可參加的活動', ul);
+    return ul;
+}
+
+// 等級不足的活動 (eligible false) 預設折疊,展開後灰色顯示需要幾級
+function renderActivityEvents(list) {
+    const open = list.filter(event => event.eligible);
+    const locked = list.filter(event => !event.eligible);
+    const parts = [open.length ? activityEventRows(open) : gpEl('p', 'gp-quest-hint', '目前沒有活動')];
+    if (locked.length) {
+        const fold = gpEl('details', 'ac-event-fold');
+        fold.open = activityState.lockedEventsOpen;
+        fold.addEventListener('toggle', () => { activityState.lockedEventsOpen = fold.open; });
+        fold.append(gpEl('summary', '', `等級不足的活動 ${locked.length} 個`), activityEventRows(locked));
+        parts.push(fold);
+    }
+    return cpSection('可參加的活動', ...parts);
 }
 
 function renderActivityPanel() {

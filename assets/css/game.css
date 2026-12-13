@@ -365,10 +365,8 @@ body.theme-dark-fantasy .status-combat[hidden] {
     font-size: 14px;
 }
 .settings-credential-row button { flex: none; }
-/* 自動登入 (帳號分群的第一列):「已記住帳號」字大一點 */
+/* 自動登入 (帳號分群的第一列) */
 #settingsPanel .settings-autologin { min-height: 0; margin-bottom: 8px; }
-#savedAccountLabel { font-size: 16px; }
-#settingsPanel .settings-autologin #forgetAccount { padding-top: 0; padding-bottom: 0; }
 /* 設定分群 (web/partials/settings.html):標題是按鈕 (手機版點擊展開 / 收合,layout-mobile.css;網頁版不能點,layout-web.css) */
 #settingsPanel fieldset.settings-group { margin: 12px 0; }
 #settingsPanel .settings-group-toggle {
@@ -404,6 +402,12 @@ body.theme-dark-fantasy .status-combat[hidden] {
 #settingsPanel .settings-options-grid > .settings-option-row,
 #settingsPanel .settings-options-grid > .config-toggles:not([hidden]) { display: contents; }
 #settingsPanel .settings-options-grid > .settings-mobile-only { display: none; }
+/* 設定項目停用時的原因 (例如純文字模式下的啟用快捷鍵):在三欄格線中獨佔一整列 */
+#settingsPanel .settings-option-hint { grid-column: 1 / -1; flex-basis: 100%; margin: 0; font-size: 0.85em; opacity: 0.75; }
+#settingsPanel .settings-option-hint[hidden] { display: none; }
+/* 停用的勾選項目 (經典MUD模式下的「啟用快捷鍵」「簡化戰鬥」):整行變淡、不能點 */
+#settingsPanel label:has(> input:disabled) { opacity: 0.5; cursor: not-allowed; }
+#settingsPanel label > input:disabled { opacity: 1; cursor: not-allowed; }
 .status-options label.is-wide { grid-column: span 2; }
 #settingsPanel .settings-theme-row { margin-top: 12px; }
 #settingsPanel .settings-theme-row label { flex: 0 0 auto; margin: 0; white-space: nowrap; }
@@ -414,24 +418,23 @@ body.theme-dark-fantasy .status-combat[hidden] {
 .redeem-code-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .redeem-code-row label, .redeem-code-row button { flex: 0 0 auto; margin: 0; }
 .redeem-code-row input { min-width: 0; }
-/* 設定面板欄位高度縮小 (38px -> 30px),覆蓋主題樣式 */
-#settingsPanel #themeColor,
-#settingsPanel #redeemCodeInput,
-#settingsPanel #redeemCodeButton {
-    height: 30px;
-    min-height: 30px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    line-height: 1.2;
+/* 設定面板的按鈕、輸入框、下拉選單 (含選項)、欄位標籤與文字統一 14px;按鈕 / 輸入框 / 下拉選單統一高 30px
+   (標題 h2、分群標題、關閉鈕不在此列)。字體大小設定會自動在這些 px 上加大 (game.js buildFontScaleStyle) */
+#settingsPanel .settings-reset-button,
+#settingsPanel .form-control,
+#settingsPanel .form-select,
+#settingsPanel .form-select option,
+#settingsPanel .account-row label,
+#settingsPanel .redeem-code-row label,
+#settingsPanel .settings-credential-row label,
+#settingsPanel .account-mail-status,
+#settingsPanel #savedAccountLabel,
+#settingsPanel output {
+    font-size: 14px;
 }
-#settingsPanel .account-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-#settingsPanel .account-row label { flex: 0 0 auto; margin: 0; }
-#settingsPanel .account-row .form-control { flex: 1 1 auto; min-width: 0; height: 30px; }
-#settingsPanel .account-mail { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#settingsPanel .account-mail-status { flex: 0 0 auto; }
-/* 信箱驗證列:輸入框與按鈕同高 */
-#settingsPanel #verifyRow .form-control,
-#settingsPanel #verifyRow .settings-reset-button {
+#settingsPanel .settings-reset-button,
+#settingsPanel .form-control,
+#settingsPanel .form-select {
     height: 30px;
     min-height: 30px;
     padding-top: 2px;
@@ -439,6 +442,14 @@ body.theme-dark-fantasy .status-combat[hidden] {
     line-height: 1.2;
     box-sizing: border-box;
 }
+#settingsPanel .settings-reset-button { padding-right: 10px; padding-left: 10px; }
+#settingsPanel .form-control { padding-right: 10px; padding-left: 10px; }
+#settingsPanel .form-select { padding-right: 28px; padding-left: 10px; background-position: right 8px center; }
+#settingsPanel .account-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+#settingsPanel .account-row label { flex: 0 0 auto; margin: 0; }
+#settingsPanel .account-row .form-control { flex: 1 1 auto; min-width: 0; }
+#settingsPanel .account-mail { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#settingsPanel .account-mail-status { flex: 0 0 auto; }
 #settingsPanel .account-danger { margin-top: 8px; color: #ff6b6b; border-color: #ff6b6b; }
 /* 修改密碼 (信箱驗證後顯示) */
 #settingsPanel .password-change { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff22; }
@@ -534,7 +545,8 @@ body.theme-diablo #settingsPanel .password-change-status.is-ok { color: #8fe3a0;
 .combat-lane { position: absolute; bottom: 100%; display: flex; flex-direction: column-reverse; gap: 2px; margin-bottom: 4px; }
 .combat-lane.is-skill { left: 0; align-items: flex-start; }
 .combat-lane.is-hit { right: 0; align-items: flex-end; }
-.combat-lane .dot-float { position: relative; }
+/* 簡化戰鬥的傷害 / 閃躲 / 招架飄字:比 DOT 飄字慢 50% (網頁版 1s → 2s;手機版 1.5s → 3s,見 layout-mobile.css) */
+.combat-lane .dot-float { position: relative; animation-duration: 2s; }
 .dot-float.combat-to-target { color: #FF00FF; }
 .dot-float.combat-to-self { color: red; }
 /* 閃躲 / 招架:與文字訊息相同的顏色 (閃躲 橘、招架 紫) */
@@ -809,3 +821,5 @@ body:has(#settingsPanel:not([hidden])) .mobile-numpad { visibility: hidden; }
 .welcome-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .welcome-skip { display: block; margin: 14px auto 0; padding: 4px 8px; color: #c8b48a; font-size: calc(13px + var(--font-delta, 0px)); text-decoration: underline; background: transparent; border: 0; cursor: pointer; }
 .welcome-skip[hidden] { display: none; }
+/* 輸出區分割時的「關閉分割」按鈕:預設隱藏 (手機不分割);網頁版在 layout-web.css 設定樣式與顯示 */
+.output-merge-btn { display: none; }

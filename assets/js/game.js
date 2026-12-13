@@ -33,8 +33,8 @@ const IDLE_LOGOUT_MS = 300000;
 const RECONNECT_MS = 10000;
 const MOBILE_QUERY = '(max-width: 768px)';
 
-// 貨幣兌換清單 (快捷列「貨幣」的畫面,charpanels.js;文字指令 exchange)。分頁由上到下:賭幣、任務、活動
-//   tab       分頁代碼,也是文字指令的參數 (exchange chip 2)
+// 貨幣兌換清單 (快捷列「貨幣」的畫面,charpanels.js;文字指令 buy exchange)。分頁由上到下:賭幣、任務、活動
+//   tab       分頁代碼,也是文字指令的參數 (buy exchange chip 2)
 //   currency  constant.js PLAYER.CURRENCIES 的 key;price 是扣多少該貨幣;id 是物品編號
 // 伺服器 (src/service/currencyExchange.js) 開服時讀這一段當作正式的價格表,玩家送來的價格一律不採用,
 // 所以 begin / end 兩行標記之間只能寫嚴格的 JSON (key 加雙引號、不能有註解與結尾逗號);改完要重開伺服器
@@ -150,6 +150,7 @@ function splitOutput() {
     outputTop.scrollTop = (outputTop.scrollHeight - outputTop.clientHeight) * (1 - scrollRatio);
     outputContainer.classList.add('split-view');
     isSplitting = true;
+    positionMergeButton();
     scrollOutputToBottom();
 }
 
@@ -173,6 +174,21 @@ outputDiv.addEventListener('scroll', () => {
     if (outputDiv.scrollTop < outputDiv.scrollHeight - outputDiv.clientHeight - 10) splitOutput();
 });
 outputTop.addEventListener('scroll', handleTopScroll);
+// 上方視窗 (output-top) 右下角的「關閉分割」按鈕 (只在 split-view 時顯示,layout-web.css):不必把上方視窗捲到最下面才能關閉
+// 上方視窗的高度會變 (展開動畫、視窗縮放),用 ResizeObserver 跟著它的底部定位
+const outputMergeBtn = $('outputMergeBtn');
+function positionMergeButton() {
+    if (!outputMergeBtn || !isSplitting) return;
+    const top = outputTop.offsetTop + outputTop.offsetHeight - outputMergeBtn.offsetHeight - 8;
+    outputMergeBtn.style.top = `${Math.max(outputTop.offsetTop, top)}px`;
+}
+if (outputMergeBtn) {
+    outputMergeBtn.addEventListener('click', () => {
+        mergeOutput();
+        $('inputBox')?.focus();
+    });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(positionMergeButton).observe(outputTop);
+}
 // 只有使用者主動捲動才允許開啟 output-top (視窗縮放造成的 scroll 事件不算)
 ['touchmove', 'keydown'].forEach(type => {
     outputDiv.addEventListener(type, markUserScrollIntent, { passive: true });
@@ -458,11 +474,13 @@ function applyRightHand(enabled) {
 // 開啟快捷鍵 (只有網頁版,預設關閉;手機版一律有快捷鍵):技能 / 藥水快捷鍵、戰鬥中的鍵盤 1~7、技能畫面的快捷鍵設定 (hotbar.js)
 // 純文字模式沒有快捷鍵:強制取消勾選並停用 (setTextMode 也會呼叫)
 const webHotbarSetting = $('webHotbarSetting');
+const webHotbarHint = $('webHotbarHint');
 function applyWebHotbar(enabled) {
     currentSettings.webHotbar = enabled === true && !isTextMode;
     webHotbarSetting.checked = currentSettings.webHotbar;
     webHotbarSetting.disabled = isTextMode;
-    webHotbarSetting.parentElement.title = isTextMode ? '純文字模式沒有快捷鍵' : '';
+    webHotbarSetting.parentElement.title = isTextMode ? '經典MUD模式沒有快捷鍵' : '';
+    webHotbarHint.hidden = !isTextMode; // 停用的原因直接顯示在下方
     document.body.classList.toggle('is-web-hotbar', currentSettings.webHotbar);
     if (typeof refreshHotbarPlacement === 'function') refreshHotbarPlacement();
 }
@@ -862,7 +880,7 @@ const dotFloatLayer = $('dotFloatLayer');
 function removeFloatAfterAnimation(el) {
     const remove = () => el.remove();
     el.addEventListener('animationend', remove, { once: true });
-    setTimeout(remove, 3000);
+    setTimeout(remove, 4000); // 保險:沒有觸發 animationend 時 (最長的簡化戰鬥飄字,手機版 3s)
 }
 
 // 每個 tick 的浮動數值動畫(蓋在 output-container 上,動畫結束後移除)
@@ -1059,7 +1077,7 @@ function refreshBossEventButton() {
         bossEventButton.dataset.cmd = '';
         return;
     }
-    bossEventButton.dataset.cmd = `joinbossevent ${next.eventId} ${next.idx} ${next.dateKey}`;
+    bossEventButton.dataset.cmd = `activity join ${next.eventId} ${next.idx} ${next.dateKey}`;
     bossEventButton.title = `參加「${next.name || '活動'}」`;
     bossEventButton.hidden = false;
 }
@@ -1467,11 +1485,12 @@ function renderConfigToggles(options) {
     if (signature === configOptionsSignature) return;
     configOptionsSignature = signature;
     Object.values(configToggleGroups).forEach(el => el.replaceChildren());
-    for (const { id, key, label, group } of options) {
+    for (const { id, key, label, group, textModeOff } of options) {
         if (!Number.isInteger(id) || typeof key !== 'string' || typeof label !== 'string') continue;
         const row = document.createElement('label');
         const box = Object.assign(document.createElement('input'), { type: 'checkbox', className: 'form-check-input m-0' });
         box.dataset.configKey = key;
+        if (textModeOff) box.dataset.textModeOff = '1';
         box.addEventListener('change', () => sendMessage(`config ${box.checked ? '+' : '-'} ${id}`));
         row.append(box, label);
         // 名稱超過 7 個字 (例如「檢視其他玩家的普通攻擊」) 佔兩格,三欄裡不會折成兩行
@@ -1517,6 +1536,7 @@ function updateProfile(p) {
         applyWebHotbar(currentSettings.webHotbar);
         combatMiniSetting = null;
         setCombatMiniEnabled(false);
+        $('combatLockHint').hidden = true;
         return;
     }
     if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
@@ -1537,7 +1557,13 @@ function updateProfile(p) {
     renderConfigToggles(p.configOptions);
     configToggleInputs().forEach(box => {
         box.checked = !!p.config?.[box.dataset.configKey];
+        // 經典MUD模式下強制關閉的設定 (player_config.js textModeOff,例如簡化戰鬥):停用勾選框
+        const locked = isTextMode && box.dataset.textModeOff === '1';
+        box.disabled = locked;
+        if (locked) box.checked = false;
+        box.parentElement.title = locked ? '經典MUD模式下無法使用' : '';
     });
+    $('combatLockHint').hidden = !(isTextMode && document.querySelector('#settingsPanel .config-toggles input[data-text-mode-off]'));
 }
 
 // 送出輸入框內容後清空,有值才執行 command(value)
@@ -1554,7 +1580,7 @@ $('cnNameButton').addEventListener('click', () => {
 // 送出輸入框的信箱 (伺服器設定 / 更改信箱後寄出驗證信);輸入框空白時沿用已登記的信箱
 const sendVerifyMail = () => {
     const mail = $('mailInput').value.trim();
-    sendMessage(mail ? `verifymail ${mail}` : 'verifymail send');
+    sendMessage(mail ? `config mail ${mail}` : 'config mail send');
 };
 $('sendVerifyMailButton').addEventListener('click', sendVerifyMail);
 $('mailInput').addEventListener('keydown', event => {
@@ -1563,7 +1589,7 @@ $('mailInput').addEventListener('keydown', event => {
         sendVerifyMail();
     }
 });
-const submitVerifyCode = () => submitInput($('verifyCodeInput'), code => `verifymail ${code}`);
+const submitVerifyCode = () => submitInput($('verifyCodeInput'), code => `config mail ${code}`);
 $('submitVerifyCodeButton').addEventListener('click', submitVerifyCode);
 $('verifyCodeInput').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
@@ -1634,7 +1660,7 @@ $('deleteCharacterButton').addEventListener('click', () => {
     if (confirm('確定要永久刪除這個角色嗎？此動作無法復原。')) sendMessage('config deletenow');
 });
 const redeemCodeInput = $('redeemCodeInput');
-const submitRedeemCode = () => submitInput(redeemCodeInput, code => `redeem ${code}`);
+const submitRedeemCode = () => submitInput(redeemCodeInput, code => `activity redeem ${code}`);
 $('redeemCodeButton').addEventListener('click', submitRedeemCode);
 redeemCodeInput.addEventListener('keydown', event => {
     if (event.key === 'Enter') {

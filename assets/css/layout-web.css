@@ -8,6 +8,11 @@
 #settingsPanel.is-logged-in .settings-groups { column-count: 2; column-gap: 20px; }
 #settingsPanel.is-logged-in .settings-group { display: block; width: 100%; break-inside: avoid; }
 #settingsPanel.is-logged-in .settings-group:first-child { margin-top: 0; }
+/* 視窗較窄時兩欄的勾選項目會擠成兩行:改排一欄、面板寬 600px */
+@media (max-width: 960px) {
+    #settingsPanel.is-logged-in { width: min(600px, calc(100vw - 24px)); }
+    #settingsPanel.is-logged-in .settings-groups { column-count: 1; }
+}
 /* 背包列尾的「丟棄」只在手機版顯示;網頁版在展開的說明裡 */
 .gp-item-head > .gp-row-drop { display: none; }
 
@@ -184,3 +189,23 @@ body.is-resizing-right-panel { cursor: col-resize; user-select: none; }
 
 /* ===== 網頁版沒勾選「開啟快捷鍵」(game.js applyWebHotbar,body.is-web-hotbar) 時:技能畫面不顯示快捷鍵設定與技能右邊的 1~5 ===== */
 body:not(.is-web-hotbar) #hotbarEditor, body:not(.is-web-hotbar) #spellList .hb-slot-btns { display: none; }
+
+/* ===== 輸出區分割時的「關閉分割」按鈕:output-top 出現時才顯示,在 output-top 的右下角 (避開捲軸);
+   top 由 game.js positionMergeButton 依 output-top 的實際高度設定 ===== */
+.output-merge-btn {
+    position: absolute;
+    right: 22px;
+    top: 0;
+    z-index: 25;
+    display: none;
+    padding: 3px 10px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #ddd;
+    background: rgba(30, 30, 30, 0.85);
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.output-merge-btn:hover, .output-merge-btn:focus-visible { color: #fff; border-color: #999; }
+.split-view .output-merge-btn { display: block; }

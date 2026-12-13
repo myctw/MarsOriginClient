@@ -9,6 +9,8 @@
 /* 跳出的傷害 / 治療數字 (game.css .dot-float):手機上停留較久,動畫時間比網頁版 (1s) 長 50%。
    game.js 在動畫結束 (animationend) 時才移除元素 */
 .dot-float { animation-duration: 1.5s; }
+/* 簡化戰鬥的飄字:再慢 50% (網頁版 game.css 為 2s) */
+.combat-lane .dot-float { animation-duration: 3s; }
 
 /* 技能 / 藥水快捷鍵 (game.css):固定在底部區塊 left-panel 下方的 #hotbarSlot (hotbar.js placeHotbar),不浮動、不能拖曳。
    由左至右:攻擊 (快捷列的 #quickKill 移進來)、技能 1~5、藥水 6、7,整組靠左;
@@ -187,6 +189,10 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
 #settingsPanel .settings-group.is-open .settings-group-toggle::after { content: "▾"; }
 #settingsPanel .settings-group-body { clear: both; padding: 2px 0 12px; }
 #settingsPanel .settings-group:not(.is-open) > .settings-group-body { display: none; }
+/* 手機版:設定的勾選項目改兩欄 (統一 14px 後,三欄放不下「顯示技能冷卻」這類六個字的名稱);名稱較長的 (.is-wide) 佔滿一列 */
+#settingsPanel .status-options,
+#settingsPanel .settings-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#settingsPanel .settings-group-body .settings-notification-option { flex-basis: calc((100% - 12px) / 2); }
 #statusOptions :is([data-status-option="poison"], [data-status-option="burn"], [data-status-option="bleed"]) { display: none; }
 
 @media (max-width: 576px) {
@@ -201,7 +207,7 @@ body #output-container #output-top { padding-top: 0; padding-bottom: 0; border-w
 @media (max-width: 480px) {
     #settingsPanel { width: calc(100vw - 16px); padding-right: 14px; padding-left: 14px; }
     .status-options { gap: 8px 6px; }
-    .status-options label { gap: 4px; font-size: 12px; }
+    .status-options label { gap: 4px; }
     #settingsPanel .settings-group-body > .settings-option-row, #settingsPanel .settings-options-grid { gap: 8px 6px; }
-    #settingsPanel .settings-group-body .settings-notification-option { flex-basis: calc((100% - 12px) / 3); gap: 4px; font-size: 12px; }
+    #settingsPanel .settings-group-body .settings-notification-option { flex-basis: calc((100% - 6px) / 2); gap: 4px; }
 }

@@ -13,8 +13,9 @@
 #settingsPanel legend { font-size: calc(15px + var(--font-delta, 0px)); }
 .status-options label { font-size: calc(14px + var(--font-delta, 0px)); }
 .settings-credential-row { font-size: calc(14px + var(--font-delta, 0px)); }
-#savedAccountLabel { font-size: calc(16px + var(--font-delta, 0px)); }
 #settingsPanel .settings-group-body .settings-notification-option { font-size: calc(14px + var(--font-delta, 0px)); }
+#settingsPanel .settings-option-hint { font-size: 0.85em; }
+#settingsPanel .settings-reset-button, #settingsPanel .form-control, #settingsPanel .form-select, #settingsPanel .form-select option, #settingsPanel .account-row label, #settingsPanel .redeem-code-row label, #settingsPanel .settings-credential-row label, #settingsPanel .account-mail-status, #settingsPanel #savedAccountLabel, #settingsPanel output { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .password-change-status { font-size: calc(13px + var(--font-delta, 0px)); }
 #settingsError { font-size: calc(13px + var(--font-delta, 0px)); }
 .dot-float { font-size: 1.1em; }
@@ -47,10 +48,6 @@
     .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
     .cp-sub-nav .gp-tab { font-size: calc(14px + var(--font-delta, 0px)); }
     #settingsPanel .settings-group-toggle::after { font-size: 0.9em; }
-    @media (max-width: 480px) {
-        .status-options label { font-size: calc(12px + var(--font-delta, 0px)); }
-        #settingsPanel .settings-group-body .settings-notification-option { font-size: calc(12px + var(--font-delta, 0px)); }
-    }
 }
 
 /* assets/css/layout-web.css */
@@ -60,6 +57,7 @@
     .map-direction-label { font-size: calc(14px + var(--font-delta, 0px)); }
     .map-room-node text { font-size: calc(28px + var(--font-delta, 0px)); }
     .map-room-node .map-vertical-indicators { font-size: calc(16px + var(--font-delta, 0px)); }
+    .output-merge-btn { font-size: calc(13px + var(--font-delta, 0px)); }
 }
 
 /* assets/css/theme-dark-fantasy.css */
@@ -68,7 +66,7 @@ body.theme-dark-fantasy #output, body.theme-dark-fantasy #output-top { font-size
 body.theme-dark-fantasy #targetInfoBar { font-size: calc(14px + var(--font-delta, 0px)); }
 body.theme-dark-fantasy .status-hp, body.theme-dark-fantasy .status-mana, body.theme-dark-fantasy .status-move, body.theme-dark-fantasy .status-level, body.theme-dark-fantasy .status-gold, body.theme-dark-fantasy .status-combat-stat { font-size: calc(14px + var(--font-delta, 0px)); }
 body.theme-dark-fantasy .status-effect { font-size: calc(13px + var(--font-delta, 0px)); }
-body.theme-dark-fantasy #inputBox, body.theme-dark-fantasy #themeColor { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-dark-fantasy #inputBox { font-size: calc(18px + var(--font-delta, 0px)); }
 body.theme-dark-fantasy .btn, body.theme-dark-fantasy .tab-btn, body.theme-dark-fantasy .numpad-btn { font-size: calc(18px + var(--font-delta, 0px)); }
 body.theme-dark-fantasy #sendButton { font-size: calc(16px + var(--font-delta, 0px)); }
 body.theme-dark-fantasy #chatArea { font-size: calc(14px + var(--font-delta, 0px)); }
@@ -224,6 +222,8 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .rp-link { font-size: calc(13px + var(--font-delta, 0px)); }
 .ac-area { font-size: calc(13px + var(--font-delta, 0px)); }
 .ac-row-text { font-size: calc(13px + var(--font-delta, 0px)); }
+.ac-quest-filter { font-size: calc(13px + var(--font-delta, 0px)); }
+.ac-quest-fold > summary, .ac-event-fold > summary { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-quest-head .gp-title-chip { font-size: calc(15px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-slot { font-size: calc(12px + var(--font-delta, 0px)); }
 #inventoryEquipList .gp-item-name { font-size: calc(14px + var(--font-delta, 0px)); }

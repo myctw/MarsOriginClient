@@ -372,9 +372,10 @@ const questState = { data: null, tab: 'active' };
 const QUEST_PERIOD = { daily: ['每日', 'is-daily'], weekly: ['每週', 'is-weekly'] };
 
 function questCard(quest, kind) {
-    const card = gpEl('li', 'gp-item gp-quest');
+    const card = gpEl('li', `gp-item gp-quest${quest.main ? ' is-main' : ''}`);
     const head = gpEl('div', 'gp-quest-head');
     head.append(gpEl('h3', 'gp-quest-title', quest.title));
+    if (quest.main) head.append(gpEl('span', 'gp-badge is-main', '主要任務'));
     const period = QUEST_PERIOD[quest.period];
     if (quest.badge) head.append(gpEl('span', 'gp-badge is-hero', quest.badge));
     if (period) head.append(gpEl('span', `gp-badge ${period[1]}`, period[0]));
@@ -407,6 +408,8 @@ function questCard(quest, kind) {
             progress.append(gpEl('span', '', label), bar);
             card.append(progress);
         }
+        // 謎題:伺服器不給目標與按鈕
+        if (o && o.type === 'puzzle') card.append(gpEl('p', 'gp-quest-hint', '這是謎題，答案藏在文字裡'));
         if (!quest.action && o && (o.type === 'whisper' || o.type === 'give')) {
             const where = o.type === 'whisper' ? `${o.target} 不在這裡` : (o.type === 'give' && !o.owned ? `身上還沒有${o.item}` : '收件人不在這裡');
             card.append(gpEl('p', 'gp-quest-hint', where));
@@ -419,23 +422,33 @@ function questCard(quest, kind) {
     return card;
 }
 
+// 分頁內容:[任務, 卡片樣式]。主要任務 (進行中 / 這裡可接 / 已完成) 只列在「主要任務」分頁,其他分頁只列一般任務
+function questEntries(d, tab) {
+    if (tab === 'main') return ['active', 'available', 'done'].flatMap(kind => d[kind].filter(q => q.main).map(quest => [quest, kind]));
+    return d[tab].filter(q => !q.main).map(quest => [quest, tab]);
+}
+
 function renderQuestPanel() {
     const d = questState.data || { available: [], active: [], done: [] };
-    $('questCountAvailable').textContent = d.available.length ? `(${d.available.length})` : '';
-    $('questCountActive').textContent = d.active.length ? `(${d.active.length})` : '';
-    $('questCountDone').textContent = d.done.length ? `(${d.done.length})` : '';
+    for (const [tab, id] of [['main', 'questCountMain'], ['available', 'questCountAvailable'], ['active', 'questCountActive'], ['done', 'questCountDone']]) {
+        const count = questEntries(d, tab).length;
+        $(id).textContent = count ? `(${count})` : '';
+    }
     gpSetTab(GP_PANELS.quest, questState.tab);
     $('questDoneNote').hidden = questState.tab !== 'done';
-    const list = d[questState.tab] || [];
-    $('questList').replaceChildren(...list.map(quest => questCard(quest, questState.tab)));
-    const empty = { available: '這裡沒有可以接的任務', active: '目前沒有進行中的任務', done: '還沒有完成過任務' };
+    const list = questEntries(d, questState.tab);
+    $('questList').replaceChildren(...list.map(([quest, kind]) => questCard(quest, kind)));
+    const empty = { main: '還沒有主要任務', available: '這裡沒有可以接的任務', active: '目前沒有進行中的任務', done: '還沒有完成過任務' };
     $('questEmpty').hidden = list.length > 0;
     $('questEmpty').textContent = questState.data ? empty[questState.tab] : '讀取中…';
 }
 
 function updateQuestPanel(data) {
     if (data.action === 'open') {
-        questState.tab = data.available.length ? 'available' : 'active';
+        // 眼前有主要任務可接時先開主要任務;其次一般任務的可接、進行中,只剩主要任務時也開它
+        const count = tab => questEntries(data, tab).length;
+        questState.tab = data.available.some(q => q.main && q.action && !q.action.disabled) ? 'main'
+            : count('available') ? 'available' : (count('active') || !count('main') ? 'active' : 'main');
     } else if (GP_PANELS.quest.hidden) {
         return;
     }

@@ -35,7 +35,7 @@ function createAutoTimer(onTick, onFire) {
 //   open   { title, floor, tier, bet, paytable, gold, chips }  開啟面板 (下注額 bet 由機台決定;tier 1~3 是樓層主題)
 //   result { reels, combo, label, multiplier, winCells, bet, winAmount, gold, chips }  轉動結果
 //   error  { message, close }                      下注失敗 (close: 已不在轉輪機旁)
-// SPIN / 自動轉動都是靜默送出 "slot spin";結果由伺服器決定,前端只負責轉動動畫
+// SPIN / 自動轉動都是靜默送出 "bet slot spin";結果由伺服器決定,前端只負責轉動動畫
 // 轉輪上 7 的位置畫成符文 (SLOT_RUNE),不顯示數字
 const slotPanel = $('slotPanel');
 const slotStrips = Array.from(slotPanel.querySelectorAll('.slot-strip'));
@@ -206,7 +206,7 @@ function slotSpin() {
     slot.requestedAt = Date.now();
     setSlotBanner('轉輪啟動中…');
     updateSlotControls();
-    sendMessage('slot spin', { silent: true });
+    sendMessage('bet slot spin', { silent: true });
     slot.pendingTimer = setTimeout(() => {
         slot.pending = false;
         setSlotAuto(false);
@@ -215,7 +215,7 @@ function slotSpin() {
 }
 
 async function showSlotResult(data) {
-    // 面板關著 (例如在輸入框手動打 slot spin) 時只看文字結果;上一輪還在轉時不重疊
+    // 面板關著 (例如在輸入框手動打 bet slot spin) 時只看文字結果;上一輪還在轉時不重疊
     if (slotPanel.hidden || slot.spinning) return;
     if (!slot.pending) slot.requestedAt = Date.now();
     clearTimeout(slot.pendingTimer);

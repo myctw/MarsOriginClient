@@ -216,6 +216,8 @@
 .gp-badge { padding: 0 6px; color: #fff; font-size: 11px; line-height: 18px; background: #7a6446; border-radius: 9px; }
 .gp-badge.is-daily { background: #2e6fb0; }
 .gp-badge.is-weekly { background: #7a3fa0; }
+.gp-badge.is-main { background: #b5471b; }
+.gp-quest.is-main { border-left: 4px solid #b5471b; }
 .gp-quest-content { margin: 6px 0 0; font-size: 14px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .gp-progress { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
 .gp-progress-bar { flex: 1 1 auto; max-width: 220px; height: 8px; background: #0002; border-radius: 4px; overflow: hidden; }
@@ -267,10 +269,16 @@
 .ac-row { padding: 6px 2px; border-bottom: 1px dashed #0002; }
 .ac-row:last-child { border-bottom: 0; }
 .ac-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ac-row-action { margin-left: auto; }
 .ac-row-name { font-weight: 700; overflow-wrap: anywhere; }
 .ac-row-text { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
 .ac-row.is-done .ac-row-name { color: var(--gp-ink-muted); }
 .ac-row.is-locked { opacity: .6; }
+/* 可接任務:「隱藏低等任務」勾選框與折疊的低等任務 (charpanels.js renderActivityQuests) */
+.ac-quest-filter { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; cursor: pointer; }
+/* 可參加的活動:等級不足的活動折疊 (renderActivityEvents) */
+.ac-quest-fold, .ac-event-fold { margin-top: 6px; }
+.ac-quest-fold > summary, .ac-event-fold > summary { color: var(--gp-ink-muted); font-size: 13px; cursor: pointer; }
 .gp-item-name .gp-badge { margin-left: 6px; vertical-align: 2px; }
 .gp-title-chip { padding: 1px 6px; font-weight: 700; background: #2a1d10; border-radius: 4px; }
 .gp-quest-head .gp-title-chip { font-size: 15px; }

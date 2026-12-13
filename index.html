@@ -117,7 +117,7 @@
                     {
                         "@type": "Question",
                         "name": "一定要會打指令嗎？",
-                        "acceptedAnswer": { "@type": "Answer", "text": "不一定。畫面上的 [互動] 選單、快捷指令列與各種面板都可以用點選操作；想更快上手，也可以輸入 command 查看所有指令。" }
+                        "acceptedAnswer": { "@type": "Answer", "text": "不一定。畫面上的 [互動] 選單、快捷指令列與各種面板都可以用點選操作；想更快上手，也可以輸入 help 查看所有指令。" }
                     },
                     {
                         "@type": "Question",
@@ -158,23 +158,23 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=821054a44b">
+    <link rel="stylesheet" href="./assets/css/game.css?v=b5b936d6d9">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
-    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=72307d3b0e" media="(max-width: 768px)">
-    <link rel="stylesheet" href="./assets/css/layout-web.css?v=54be7028ba" media="(min-width: 769px)">
-    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=18ca0370c4">
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=fb8c7106b8" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-web.css?v=3a50cb7545" media="(min-width: 769px)">
+    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=a6df5bbbe7">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
     <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=69027b2b35">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=abf91ba9c2">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=88dc230488">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=bc772d497b">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -205,6 +205,8 @@
         <div id="output-container">
             <div id="output-top" class="formatted-text"></div>
             <div id="output" class="formatted-text" role="log" aria-label="遊戲輸出" aria-relevant="additions"></div>
+            <!-- 往上捲動分割出上方視窗 (output-top) 時才顯示 (網頁版):按下關閉上方視窗,不必捲到最下面 -->
+            <button id="outputMergeBtn" class="output-merge-btn" type="button" title="關閉上方的捲動視窗" aria-label="關閉上方的捲動視窗">✕ 關閉分割</button>
             <div id="dotFloatLayer">
                 <div id="floatRow" class="float-row">
                     <div id="selfFloats" class="float-self">
@@ -322,8 +324,12 @@
                                             <input id="webHotbarSetting" class="form-check-input m-0" type="checkbox">
                                             啟用快捷鍵
                                         </label>
+                                        <!-- 純文字模式下勾選框停用:直接顯示原因 (原本只有滑鼠停留的提示,手機 / 觸控看不到,玩家以為壞掉) -->
+                                        <p id="webHotbarHint" class="settings-option-hint" hidden>經典MUD模式沒有快捷鍵：到「介面」取消勾選「經典MUD模式」後才能勾選</p>
                                     </div>
                                     <div class="status-options config-toggles settings-login-only" data-config-group="combat" hidden></div>
+                                    <!-- 經典MUD模式下停用的設定 (player_config.js textModeOff,例如簡化戰鬥):直接顯示原因 (game.js updateProfile) -->
+                                    <p id="combatLockHint" class="settings-option-hint" hidden>經典MUD模式沒有簡化戰鬥：到「介面」取消勾選「經典MUD模式」後才能勾選</p>
                                 </div>
                             </fieldset>
                             <fieldset class="settings-group" data-settings-group="status">
@@ -381,10 +387,10 @@
                                     <!-- 自動登入:在登入畫面勾選「記住我」後自動登入;這裡只顯示與清除 -->
                                     <div class="settings-credential-row settings-autologin">
                                         <span id="savedAccountLabel">尚未記住帳號 (在登入畫面勾選「記住我」)</span>
-                                        <button id="forgetAccount" class="btn btn-sm btn-outline-light" type="button" hidden>忘記帳號</button>
+                                        <button id="forgetAccount" class="settings-reset-button" type="button" hidden>忘記帳號</button>
                                     </div>
                                     <div class="settings-login-only" hidden>
-                                        <!-- 信箱驗證完成後不再顯示 (game.js updateProfile)。創角不填信箱,在這裡輸入後寄出驗證信 (verifymail <信箱>);驗證前可以改 -->
+                                        <!-- 信箱驗證完成後不再顯示 (game.js updateProfile)。創角不填信箱,在這裡輸入後寄出驗證信 (config mail <信箱>);驗證前可以改 -->
                                         <div id="mailRow" class="account-row">
                                             <label for="mailInput">信箱</label>
                                             <input id="mailInput" name="mail" class="form-control account-mail" type="email" spellcheck="false" autocapitalize="off" autocomplete="email" inputmode="email" maxlength="100" placeholder="用於找回 / 修改密碼">
@@ -724,7 +730,7 @@
                 <p class="gp-sub">留言板：冒險者們的消息與委託</p>
             </div>
             <div class="gp-header-actions">
-                <button id="bulletinTextMode" class="gp-btn" type="button" title="開啟純文字模式:board 與其他畫面都改用文字指令 (可在設定改回)">指令模式</button>
+                <button id="bulletinTextMode" class="gp-btn" type="button" title="開啟經典MUD模式:board 與其他畫面都改用文字指令 (可在設定改回)">指令模式</button>
                 <button id="bulletinClose" class="gp-close" type="button" aria-label="關閉社交">×</button>
             </div>
         </header>
@@ -842,7 +848,7 @@
             <p id="shopRepairEmpty" class="gp-empty" hidden>你的裝備都完好如初</p>
         </div>
     </section>
-    <!-- 任務日誌:快捷列的「任務」打開 (questlog.js)。可接 / 進行中 / 已完成三個分頁;
+    <!-- 任務日誌:快捷列的「任務」打開 (questlog.js)。主要任務單獨一頁,一般任務分可接 / 進行中 / 已完成;
          每個任務一個「下一步」按鈕 (接受任務、密語、交出物品、攻擊),送出的就是對應的文字指令 -->
     <section id="questPanel" class="gp-panel" role="dialog" aria-labelledby="questPanelTitle" hidden>
         <header class="gp-header">
@@ -850,6 +856,7 @@
             <button id="questPanelClose" class="gp-close" type="button" aria-label="關閉任務日誌">×</button>
         </header>
         <nav class="gp-tabs is-always" role="tablist" aria-label="任務分類">
+            <button class="gp-tab" type="button" role="tab" data-tab="main" aria-controls="questList">主要任務 <span id="questCountMain" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="available" aria-controls="questList">這裡可接 <span id="questCountAvailable" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="active" aria-controls="questList">進行中 <span id="questCountActive" class="gp-count"></span></button>
             <button class="gp-tab" type="button" role="tab" data-tab="done" aria-controls="questList">已完成 <span id="questCountDone" class="gp-count"></span></button>
@@ -961,7 +968,7 @@
     </section>
     <!-- 貨幣:角色畫面的子頁面「貨幣」(charpanels.js;伺服器資料 src/service/ui/currencyUi.js)。
          左側列出所有貨幣 (可展開取得方式),點選貨幣切換右側可兌換的商品 (預設賭場代幣),點「兌換」直接買下
-         (送出文字指令 exchange <分頁> <編號>,會回顯)。分頁與價格定義在 game.js 的 CURRENCY_EXCHANGE;純文字模式改送 exchange -->
+         (送出文字指令 buy exchange <分頁> <編號>,會回顯)。分頁與價格定義在 game.js 的 CURRENCY_EXCHANGE;純文字模式改送 exchange -->
     <section id="currencyPanel" class="gp-panel" role="dialog" aria-labelledby="currencyPanelTitle" hidden>
         <header class="gp-header">
             <h2 id="currencyPanelTitle">角色</h2>
@@ -982,7 +989,7 @@
                 <p id="currencyEmpty" class="gp-empty" hidden></p>
             </section>
         </div>
-    </section>
+    </section>
     <!-- 聲望:社交畫面的子頁面「聲望」(快捷列「社交」;charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
          「個人」分頁下面再分聲望種類 (#reputationSub,目前只有冒險者公會):數值、階級、每一階的門檻與好處;
          「全服」全服公會等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
@@ -1168,7 +1175,7 @@
                 <fieldset class="auth-step" data-step="5" hidden>
                     <legend>確認</legend>
                     <dl id="authSummary" class="auth-summary"></dl>
-                    <p class="auth-hint">信箱於遊戲中「設定 → 角色資料」驗證時再填寫 (也可以用指令 verifymail &lt;信箱&gt;)；驗證後才能找回或修改密碼。</p>
+                    <p class="auth-hint">信箱於遊戲中「設定 → 角色資料」驗證時再填寫 (也可以用指令 config mail &lt;信箱&gt;)；驗證後才能找回或修改密碼。</p>
                     <label class="auth-check"><input id="authCreateRemember" type="checkbox">記住我 (下次自動登入)</label>
                 </fieldset>
 
@@ -1242,19 +1249,19 @@
         <h3>忘記密碼怎麼辦？</h3>
         <p>只要角色的信箱已經完成驗證，就能在登入畫面選擇「忘記密碼」，系統會把臨時密碼寄到該信箱。建議建立角色後儘早到設定中完成信箱驗證。</p>
         <h3>一定要會打指令嗎？</h3>
-        <p>不一定。畫面上的 [互動] 選單、快捷指令列與各種面板都可以用點選操作；想更快上手，也可以輸入 command 查看所有指令。</p>
+        <p>不一定。畫面上的 [互動] 選單、快捷指令列與各種面板都可以用點選操作；想更快上手，也可以輸入 help 查看所有指令。</p>
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=164b301f92"></script>
+    <script src="./assets/js/game.js?v=12d9074329"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
-    <script src="./assets/js/casino.js?v=149ec14d3e"></script>
+    <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
-    <script src="./assets/js/adventurerguild.js?v=3c7d2e011d"></script>
+    <script src="./assets/js/adventurerguild.js?v=cacdd3d721"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=14d01b262a"></script>
-    <script src="./assets/js/charpanels.js?v=5a8cb1a40d"></script>
+    <script src="./assets/js/gamepanels.js?v=61bea0f111"></script>
+    <script src="./assets/js/charpanels.js?v=7fa2ce338b"></script>
     <script src="./assets/js/hotbar.js?v=18775907db"></script>
     <script src="./assets/js/guide.js?v=e350406506"></script>
     <script src="./assets/js/auth.js?v=dadcf5301d"></script>

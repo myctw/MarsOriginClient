@@ -9,8 +9,8 @@
 //   bag     { tier, maxTier, gold, inventoryMax, bonus, tiers: [{ tier, slots, total, fee }], title, message? }  背包擴充畫面
 //           購買送 { adventurerGuild: { action: 'buyBag', tier } } (按兩次確認)
 //   error   { message, close }
-//   account 帶 toggle (角色名稱):文字指令 adventurerguild account <角色>,把該角色移到另一區 (畫面已開著就沿用目前的暫存)
-//   confirmAccount:文字指令 adventurerguild account ok,等同按「儲存」
+//   account 帶 toggle (角色名稱):文字指令 guild account <角色>,把該角色移到另一區 (畫面已開著就沿用目前的暫存)
+//   confirmAccount:文字指令 guild account ok,等同按「儲存」
 //   暫存 (left / right) 只在畫面上,關閉畫面就放棄;送出後由伺服器逐一檢查,不符合就全部退回
 //   角色 { name, cnName, level, className, online, self };物品 { uid, label, count, locked?, reason? }
 // 點選名稱 / 物品在兩區之間移動 (只改畫面),按儲存 / 確認才送出結構化訊息:
@@ -460,7 +460,7 @@ function openAdventurerGuildPanel(mode, data) {
     $('adventurerGuildClose').focus();
 }
 
-// 關閉畫面就放棄還沒送出的暫存 (之後的 adventurerguild account <角色> / ok 都從伺服器的最新資料重新開始)
+// 關閉畫面就放棄還沒送出的暫存 (之後的 guild account <角色> / ok 都從伺服器的最新資料重新開始)
 function closeAdventurerGuildPanel() {
     adventurerGuildPanel.hidden = true;
     adventurerGuild.pending = false;
@@ -470,7 +470,7 @@ function closeAdventurerGuildPanel() {
     adventurerGuild.right = [];
 }
 
-// ---------- 文字指令:adventurerguild account <角色> / adventurerguild account ok ----------
+// ---------- 文字指令:guild account <角色> / guild account ok ----------
 function isAccountPanelOpen() {
     return !adventurerGuildPanel.hidden && adventurerGuild.mode === 'account' && Boolean(adventurerGuild.data);
 }
@@ -487,7 +487,7 @@ function printAdventurerGuildAccountStatus(headline) {
     ];
     if (adventurerGuildChanged()) {
         lines.push(`預計費用:${adventurerGuildFormat(cost)} 金幣 (持有 ${adventurerGuildFormat(d.gold)})${(d.gold || 0) < cost ? ' <span style="color: red;">金幣不足</span>' : ''}`);
-        lines.push('<span style="color: yellow;">尚未儲存:輸入 adventurerguild account ok 儲存,關閉畫面即放棄變更。</span>');
+        lines.push('<span style="color: yellow;">尚未儲存:輸入 guild account ok 儲存,關閉畫面即放棄變更。</span>');
     } else {
         lines.push('帳號角色與目前相同,沒有需要儲存的變更。');
     }
@@ -521,7 +521,7 @@ function toggleAdventurerGuildAccount(data) {
 
 function confirmAdventurerGuildAccount() {
     if (!isAccountPanelOpen() || !adventurerGuildChanged()) {
-        appendOutput('沒有尚未儲存的帳號角色變更。(先輸入 adventurerguild account &lt;角色&gt; 移動角色)\n');
+        appendOutput('沒有尚未儲存的帳號角色變更。(先輸入 guild account &lt;角色&gt; 移動角色)\n');
         return;
     }
     confirmAdventurerGuild();
