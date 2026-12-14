@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 此檔由 tools/build_web.js 產生,請修改 web/ 下的原始檔後執行 npm run build:web,不要直接改這個檔案 -->
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
@@ -163,15 +164,15 @@
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=fb8c7106b8" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=3a50cb7545" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=a6df5bbbe7">
-    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=fdc9017dc5">
+    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=783e1e54ee">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
-    <link rel="stylesheet" href="./assets/css/casino.css?v=1fa352d208">
+    <link rel="stylesheet" href="./assets/css/casino.css?v=eb7c6fc088">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
     <link rel="stylesheet" href="./assets/css/gamepanels.css?v=eda34dec5b">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
-    <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
+    <link rel="stylesheet" href="./assets/css/auth.css?v=8c734ba25e">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
     <link rel="stylesheet" href="./assets/css/font-scale.css?v=3dc0e61f43">
@@ -894,7 +895,7 @@
         <p id="questDoneNote" class="gp-note" hidden>只列出單次任務;每日、每週任務 (包含冒險者公會任務) 每天重置,不列在這裡。</p>
         <ul id="questList" class="gp-list gp-quests" role="tabpanel"></ul>
         <p id="questEmpty" class="gp-empty" hidden></p>
-    </section>
+    </section>
     <!-- 技能學習:走進有導師的房間、而且有現在就能學的技能時自動打開;在導師面前輸入 train 也會打開 (charpanels.js)。
          「學習」按鈕送出 train <技能名稱>;已學會的技能顯示熟練度 -->
     <section id="trainPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="trainPanelTitle" hidden>
@@ -1287,15 +1288,15 @@
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
-    <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
+    <script src="./assets/js/hero.js?v=40d6e50004"></script>
     <script src="./assets/js/adventurerguild.js?v=06df88a4e0"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=fd4a1d7987"></script>
-    <script src="./assets/js/charpanels.js?v=466fd58381"></script>
+    <script src="./assets/js/gamepanels.js?v=5a6c8c53f1"></script>
+    <script src="./assets/js/charpanels.js?v=0c4d1b2a66"></script>
     <script src="./assets/js/hotbar.js?v=18775907db"></script>
     <script src="./assets/js/guide.js?v=b2051c2442"></script>
     <script src="./assets/js/auth.js?v=dadcf5301d"></script>
-    <script src="./assets/js/areamap.js?v=8add438dd0"></script>
+    <script src="./assets/js/areamap.js?v=0f4da49d1f"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>
 </body>

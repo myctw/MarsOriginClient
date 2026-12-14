@@ -146,7 +146,8 @@ function gpItemDetail(view, extra = []) {
     if (view.classLimit?.length) facts.push(`職業限制：${view.classLimit.join('、')}`);
     if (view.expireTick) facts.push(`剩餘 ${view.expireTick} 回合`);
     if (view.expiry) facts.push(view.expiry);
-    if (!view.sellable) facts.push('無法販售');
+    if (view.recycle) facts.push(`可回收 ${view.recycle} 金幣 (回收後消失)`);
+    else if (!view.sellable) facts.push('無法販售 (已交易過)');
     if (facts.length) detail.append(gpEl('p', '', facts.join('　')));
     if (view.stats?.length) {
         const stats = gpEl('ul', 'gp-stats');
@@ -324,7 +325,8 @@ function renderShop() {
     $('shopSellList').replaceChildren(...(d.sell || []).map(view => gpItemRow(view, {
         key: `sell-${view.uid}`,
         expanded: shopState.expanded,
-        right: [gpEl('span', 'gp-price', `${gpFormat(view.price)}`), shopActionButton('賣', '', { action: 'sell', uid: view.uid })]
+        right: [gpEl('span', 'gp-price', `${gpFormat(view.price)}`), shopActionButton(view.recycle ? '回收' : '賣', '', { action: 'sell', uid: view.uid }),
+            ...(view.count > 1 ? [shopActionButton('全部', '', { action: 'sell', uid: view.uid, all: true })] : [])]
     })));
     $('shopSellCount').textContent = d.canSell ? `(${(d.sell || []).length})` : '';
     $('shopSellEmpty').hidden = (d.sell || []).length > 0;
