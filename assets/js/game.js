@@ -60,8 +60,8 @@ const CURRENCY_EXCHANGE = [
             { "id": 9876, "price": 4 },
             { "id": 9877, "price": 6 },
             { "id": 9887, "price": 10 },
-            { "id": 9891, "price": 12 },
-            { "id": 9892, "price": 12 },
+            { "id": 9898, "price": 12 },
+            { "id": 9894, "price": 12 },
             { "id": 9881, "price": 150 }
         ]
     },
@@ -73,7 +73,7 @@ const CURRENCY_EXCHANGE = [
             { "id": 9876, "price": 5 },
             { "id": 9877, "price": 7 },
             { "id": 9887, "price": 12 },
-            { "id": 9893, "price": 14 },
+            { "id": 9898, "price": 14 },
             { "id": 9894, "price": 14 },
             { "id": 9881, "price": 180 }
         ]

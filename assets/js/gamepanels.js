@@ -145,6 +145,7 @@ function gpItemDetail(view, extra = []) {
     if (view.durability) facts.push(`耐久 ${view.durability[0]}/${view.durability[1]}`);
     if (view.classLimit?.length) facts.push(`職業限制：${view.classLimit.join('、')}`);
     if (view.expireTick) facts.push(`剩餘 ${view.expireTick} 回合`);
+    if (view.expiry) facts.push(view.expiry);
     if (!view.sellable) facts.push('無法販售');
     if (facts.length) detail.append(gpEl('p', '', facts.join('　')));
     if (view.stats?.length) {
@@ -193,12 +194,27 @@ function gpItemRow(view, { key, expanded, slotLabel = '', right = [], detailExtr
 // ============================================================
 const inventoryState = { data: null, expanded: new Set() };
 
+// 背包上方的展開說明:哪些地方可以增加背包格數 (內容與 score bag 相同)
+function renderBagSources(b) {
+    $('inventoryBagInfo').hidden = !b;
+    $('inventoryBagHistory').hidden = !b?.history?.length;
+    if (!b) return;
+    $('inventoryBagRecords').replaceChildren(...(b.history || []).map(h => gpEl('li', '', `${h.at}　${h.source} +${h.slots}`)));
+    $('inventoryBagSources').replaceChildren(
+        gpEl('li', '', `目前上限 ${b.max} 格:基本 ${b.base}、遊戲內容 +${b.gifted}、商會擴充 +${b.bought}。`),
+        gpEl('li', '', b.next
+            ? `冒險者商會擴充 (${b.tier}/${b.maxTier} 階):下一階 +${b.next.slots} 格,${gpFormat(b.next.fee)} 金幣。${b.where}。`
+            : `冒險者商會擴充 (${b.tier}/${b.maxTier} 階):已經全部買完。`)
+    );
+}
+
 function renderInventoryPanel() {
     const data = inventoryState.data;
     const items = data?.items || [];
     const count = data?.capacity ? `${items.length}/${data.capacity}` : String(items.length);
     $('inventoryBagCount').textContent = count;
     $('inventoryBagCountWide').textContent = count;
+    renderBagSources(data?.bag);
 
     const bag = $('inventoryBagList');
     bag.replaceChildren(...items.map(view => {

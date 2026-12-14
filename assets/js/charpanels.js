@@ -333,6 +333,20 @@ function renderStatusSections(d) {
         { label: '貢獻值', value: gpFormat(d.diamond) }
     ], 'is-wide'));
     sections.push(cpSection('成長與補給', ...growth));
+    if (d.bag) {
+        const b = d.bag;
+        const notes = gpEl('ul', 'gp-status-affects');
+        notes.append(
+            gpEl('li', '', b.next ? `下一階：+${b.next.slots} 格，${gpFormat(b.next.fee)} 金幣。${b.where}。` : `${b.where}。`),
+            ...b.history.map(h => gpEl('li', '', `${h.at}　${h.source} +${h.slots}`))
+        );
+        sections.push(cpSection('背包', cpStatGrid([
+            { label: '使用 / 上限', value: `${b.used} / ${b.max}` },
+            { label: '基本', value: b.base },
+            { label: '遊戲內容', value: `+${b.gifted}` },
+            { label: '商會擴充', value: `+${b.bought}`, note: `${b.tier}/${b.maxTier} 階` }
+        ], 'is-wide'), notes));
+    }
     if (d.affects.length) {
         const list = gpEl('ul', 'gp-status-affects');
         list.append(...d.affects.map(a => gpEl('li', '', `${a.name}：影響${a.affect} ${a.value}，剩餘${formatRemaining(a.remaining)}`)));

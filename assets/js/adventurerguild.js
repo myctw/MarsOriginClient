@@ -3,7 +3,7 @@
 // 伺服器送 { type: 'adventurerGuild', action }:
 //   account { mail, limit, baseLimit, guildBonus, expansionBonus, removeFee, gold, storedGold, isMember, members: [角色], others: [角色],
 //             expansion: { bought, max, steps: [{ step, fee }] } | null, message? }   帳號角色畫面 (expansion:帳號角色擴充,一次性購買)
-//   locker  { capacity, baseCapacity, guildBonus, repBonus, subBonus, overCapacity, withdrawFee, gold, storedGold, inventoryMax, locker: [物品], inventory: [物品],
+//   locker  { capacity, baseCapacity, guildBonus, repBonus, subBonus, overCapacity, gold, storedGold, inventoryMax, locker: [物品], inventory: [物品],
 //             subscription: { level, paidUntil, renew, periodDays, levels: [{ level, slots, fee }] } | null, message?, warn? }  寄物櫃畫面
 //             warn:message 是超過格數的警告 (紅色)
 //   bag     { tier, maxTier, gold, inventoryMax, bonus, tiers: [{ tier, slots, total, fee }], title, message? }  背包擴充畫面
@@ -65,9 +65,9 @@ function adventurerGuildDepositUids() {
 
 function adventurerGuildCost() {
     if (!adventurerGuild.data) return 0;
-    return adventurerGuild.mode === 'account'
-        ? adventurerGuildRemovedCount() * adventurerGuild.data.removeFee
-        : adventurerGuildWithdrawUids().length * adventurerGuild.data.withdrawFee;
+    if (adventurerGuild.mode === 'account') return adventurerGuildRemovedCount() * adventurerGuild.data.removeFee;
+    const fees = new Map(adventurerGuild.data.locker.map(i => [i.uid, i.fee]));
+    return adventurerGuildWithdrawUids().reduce((sum, uid) => sum + fees.get(uid), 0);
 }
 
 function adventurerGuildChanged() {
@@ -83,7 +83,8 @@ function adventurerGuildItemLabel(item) {
         const tags = [item.self ? '目前角色' : '', item.online ? '在線上' : ''].filter(Boolean).join('・');
         return { main: `${item.cnName || item.name}(${item.name})`, sub: `Lv${item.level} ${item.className || ''}${tags ? `・${tags}` : ''}` };
     }
-    return { main: item.label, sub: [item.count > 1 ? `×${item.count}` : '', item.reason || ''].filter(Boolean).join('・') };
+    const fee = item.fee ? `取出 ${adventurerGuildFormat(item.fee)} 金幣` : '';
+    return { main: item.label, sub: [item.count > 1 ? `×${item.count}` : '', fee, item.reason || ''].filter(Boolean).join('・') };
 }
 
 function renderAdventurerGuildList(listEl, items, side) {
@@ -168,7 +169,7 @@ function renderAdventurerGuild() {
     $('adventurerGuildRightCount').textContent = isAccount ? `${adventurerGuild.right.length}` : `${adventurerGuild.right.length}/${d.inventoryMax ?? '-'}`;
     $('adventurerGuildNote').textContent = isAccount
         ? `點選角色名稱即可在兩區之間移動，按「儲存」才生效。帳號最多 ${d.limit} 個角色 (${adventurerGuildLimitText(d)})；每移出一個角色需要 ${adventurerGuildFormat(d.removeFee)} 金幣，移入免費。`
-        : `點選物品即可在寄物櫃與背包之間移動，按「確認」才生效。存入免費；取出每件需要 ${adventurerGuildFormat(d.withdrawFee)} 金幣 (等級 × 100)。已綁定的物品不能存入。`;
+        : `點選物品即可在寄物櫃與背包之間移動，按「確認」才生效。存入免費；取出每件收物品價值 10% (最低 100 金幣)。已綁定的物品不能存入。`;
     renderAdventurerGuildList($('adventurerGuildLeftList'), adventurerGuild.left, 'left');
     renderAdventurerGuildList($('adventurerGuildRightList'), adventurerGuild.right, 'right');
 

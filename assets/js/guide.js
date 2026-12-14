@@ -24,8 +24,10 @@ function renderGuide() {
     $('guideActions').replaceChildren(...(d.actions || []).map(action => {
         const button = gpEl('button', `guide-btn${action.kind === 'goto' ? ' is-goto' : ''}`, action.label);
         button.type = 'button';
-        button.title = action.cmd;
-        button.addEventListener('click', () => sendMessage(action.cmd));
+        // 「帶我去」的 walkto 是給按鈕用的指令,不顯示給玩家 (不回顯、沒有提示文字)
+        const isGoto = action.kind === 'goto';
+        if (!isGoto) button.title = action.cmd;
+        button.addEventListener('click', () => sendMessage(action.cmd, { silent: isGoto }));
         return button;
     }));
     guideCard.classList.toggle('is-collapsed', guideState.collapsed);

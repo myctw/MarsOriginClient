@@ -208,6 +208,7 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-item-detail { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-btn { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.inv-baginfo { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-activity-row { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-activity-chest { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-activity-title { font-size: calc(13px + var(--font-delta, 0px)); }

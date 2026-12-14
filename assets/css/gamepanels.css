@@ -199,6 +199,11 @@
 .gp-repair { display: flex; flex-direction: column; min-height: 0; margin-top: 12px; }
 .gp-repair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .gp-note { margin: 0; color: var(--gp-muted); font-size: 13px; }
+/* 背包畫面「如何增加背包格數」 */
+.inv-baginfo { margin: 0 0 8px; color: var(--gp-muted); font-size: 13px; }
+.inv-baginfo[hidden] { display: none; }
+.inv-baginfo summary { cursor: pointer; padding: 4px 0; color: var(--gp-brass-hi); }
+.inv-baginfo ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; }
 /* 任務日誌「已完成」分頁上方的說明 (每日 / 每週任務不列出) */
 #questDoneNote { margin: 0 0 8px; }
 

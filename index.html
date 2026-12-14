@@ -169,12 +169,12 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=7de369858d">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=eda34dec5b">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=f7122c558e">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=3dc0e61f43">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -529,7 +529,7 @@
     </div>
     <!-- 新手村的「下一步」提示卡與歡迎畫面 (assets/js/guide.js;伺服器資料 src/service/ui/guideUi.js、src/service/newbie/newbieGuide.js)。
          提示卡:浮在輸出區左上角 (手機版避開右上角的方向鍵),顯示目前教學任務的一句話目標與按鈕,完成一步就換下一步;
-         按鈕送出的是原本的文字指令 (會回顯,玩家看得到怎麼打);「帶我去」送 walkto (只在晨曦村);可以收合 (記在 localStorage)。
+         按鈕送出的是原本的文字指令 (會回顯,玩家看得到怎麼打);「帶我去」送 walkto (只在晨曦村,UI 專用,不回顯);可以收合 (記在 localStorage)。
          離開新手村 (6 級或跳過教學) 就不再出現;純文字模式不顯示 (伺服器改送「【下一步】…」文字)。
          歡迎畫面:新手村角色第一次進遊戲時出現,3 頁,最後一頁可以選擇跳過教學 (按兩次確認) -->
     <section id="guideCard" class="guide-card" aria-label="下一步" hidden>
@@ -800,6 +800,14 @@
         <div class="gp-columns">
             <section id="inventoryBag" class="gp-column" role="tabpanel" aria-labelledby="inventoryTabBag">
                 <h3 class="gp-column-title">背包 <span id="inventoryBagCountWide" class="gp-count"></span></h3>
+                <details id="inventoryBagInfo" class="inv-baginfo" hidden>
+                    <summary>如何增加背包格數?</summary>
+                    <ul id="inventoryBagSources"></ul>
+                </details>
+                <details id="inventoryBagHistory" class="inv-baginfo" hidden>
+                    <summary>擴充紀錄</summary>
+                    <ul id="inventoryBagRecords"></ul>
+                </details>
                 <ul id="inventoryBagList" class="gp-list"></ul>
                 <p id="inventoryBagEmpty" class="gp-empty" hidden>背包是空的</p>
             </section>
@@ -1275,17 +1283,17 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=4187448a53"></script>
+    <script src="./assets/js/game.js?v=168ba3e79e"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
-    <script src="./assets/js/adventurerguild.js?v=cacdd3d721"></script>
+    <script src="./assets/js/adventurerguild.js?v=06df88a4e0"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=c445665cc7"></script>
-    <script src="./assets/js/charpanels.js?v=7fa2ce338b"></script>
+    <script src="./assets/js/gamepanels.js?v=fd4a1d7987"></script>
+    <script src="./assets/js/charpanels.js?v=466fd58381"></script>
     <script src="./assets/js/hotbar.js?v=18775907db"></script>
-    <script src="./assets/js/guide.js?v=e350406506"></script>
+    <script src="./assets/js/guide.js?v=b2051c2442"></script>
     <script src="./assets/js/auth.js?v=dadcf5301d"></script>
     <script src="./assets/js/areamap.js?v=8add438dd0"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
