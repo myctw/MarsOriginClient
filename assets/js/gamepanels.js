@@ -219,6 +219,15 @@ function renderInventoryPanel() {
             detailExtra: [buttons]
         });
     }));
+    // 展開的說明裡加「上架」(跳到拍賣場的上架表單);綁定的物品不能交易
+    [...bag.children].forEach((row, index) => {
+        const view = items[index];
+        if (view.bound) return;
+        const button = gpEl('button', 'gp-btn ah-list-btn', '上架');
+        button.type = 'button';
+        button.addEventListener('click', () => ahOpenSell(view.uid));
+        row.querySelector('.gp-item-detail .gp-actions')?.append(button);
+    });
     $('inventoryBagEmpty').hidden = items.length > 0;
 
     const equip = $('inventoryEquipList');
@@ -245,7 +254,7 @@ function updateInventoryPanel(data) {
 }
 
 function openInventoryPanel(tab = 'bag') {
-    gpSetTab(GP_PANELS.inventory, tab);
+    ahSwitchTab(tab);
     renderInventoryPanel();
     gpOpenPanel('inventory');
 }
@@ -495,7 +504,7 @@ document.querySelectorAll('#quickBarItems [data-panel]').forEach(button => {
         QUICK_PANEL_OPEN[panel]?.();
     });
 });
-GP_PANELS.inventory.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => gpSetTab(GP_PANELS.inventory, tab.dataset.tab)));
+GP_PANELS.inventory.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => ahSwitchTab(tab.dataset.tab)));
 GP_PANELS.shop.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => gpSetTab(GP_PANELS.shop, tab.dataset.tab)));
 GP_PANELS.quest.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener('click', () => {
     questState.tab = tab.dataset.tab;
@@ -510,3 +519,318 @@ for (const name of Object.keys(GP_PANELS)) {
         gpClosePanel(name, { refocus: true });
     });
 }
+
+// ============================================================
+// 拍賣場 (行囊的第三個分頁;資料是 { type: 'auction' },見 src/service/ui/auctionUi.js)
+// 分類篩選、翻頁、上架表單在前端;直購、出價、撤下、廣告、上架都送文字指令 (auction …)
+// ============================================================
+const AH_PAGE_SIZE = 20;
+const AH_CATEGORIES = [['', '全部'], ['equip', '裝備'], ['food', '食物'], ['potion', '藥水'], ['elixir', '藥劑'], ['material', '原料']];
+const AH_FOOD_SUBS = [['', '全部'], ['food', '食物'], ['drink', '飲料'], ['mixed', '混合']];
+const ahState = {
+    data: null, receivedAt: 0, watching: false,
+    view: 'browse', adTimer: 0, category: '', sub: '', usable: false, page: 1,
+    bids: new Map(), sell: { uid: '', count: 1, buyout: '', startBid: '', days: 3 },
+    expanded: new Set()
+};
+
+// 切換行囊的分頁;離開拍賣場時告訴伺服器不用再推送
+function ahSwitchTab(tab) {
+    gpSetTab(GP_PANELS.inventory, tab);
+    if (tab !== 'auction') { ahStopWatching(); return; }
+    ahState.watching = true;
+    gpSend('auction', { action: 'refresh' });
+    renderAuction();
+}
+
+function ahStopWatching() {
+    if (!ahState.watching) return;
+    ahState.watching = false;
+    gpSend('auction', { action: 'close' });
+}
+gpOnClose.inventory = () => ahStopWatching();
+
+function updateAuctionPanel(data) {
+    ahState.data = data;
+    ahState.receivedAt = Date.now();
+    // 廣告冷卻結束時重畫,讓按鈕恢復可按
+    clearTimeout(ahState.adTimer);
+    if (data.account.adCooldownMs > 0) {
+        ahState.adTimer = setTimeout(() => {
+            if (!GP_PANELS.inventory.hidden && GP_PANELS.inventory.dataset.tab === 'auction') renderAuction();
+        }, data.account.adCooldownMs + 100);
+    }
+    if (data.action === 'open') {
+        ahState.watching = true;
+        ahState.view = 'browse';
+        ahState.page = 1;
+        gpSetTab(GP_PANELS.inventory, 'auction');
+        renderInventoryPanel();
+        gpOpenPanel('inventory');
+    }
+    if (!GP_PANELS.inventory.hidden && GP_PANELS.inventory.dataset.tab === 'auction') renderAuction();
+}
+
+// 背包分頁的「上架」:跳到上架表單並選好物品
+function ahOpenSell(uid) {
+    ahState.view = 'sell';
+    ahState.sell = { uid, count: 1, buyout: '', startBid: '', days: ahState.data?.rules?.defaultDays || 3 };
+    ahSwitchTab('auction');
+}
+
+function ahRemaining(expiresAt) {
+    const now = ahState.data.now + (Date.now() - ahState.receivedAt);
+    const minutes = Math.max(0, Math.floor((expiresAt - now) / 60000));
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    if (days > 0) return `${days}天${hours}時`;
+    return hours > 0 ? `${hours}時${minutes % 60}分` : `${minutes % 60}分`;
+}
+
+function ahChips(container, options, current, pick) {
+    container.replaceChildren(...options.map(([key, label]) => {
+        const chip = gpEl('button', 'ah-chip', label);
+        chip.type = 'button';
+        chip.dataset.key = key;
+        chip.setAttribute('aria-pressed', String(key === current));
+        chip.addEventListener('click', () => pick(key));
+        return chip;
+    }));
+}
+
+// 數字欄位:field 用來在重畫後找回焦點
+function ahNumber(field, value, placeholder, onInput) {
+    const input = gpEl('input', 'ah-input');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = '1';
+    input.dataset.field = field;
+    input.value = value;
+    input.placeholder = placeholder;
+    input.setAttribute('aria-label', placeholder);
+    input.addEventListener('input', () => onInput(input.value));
+    return input;
+}
+
+function ahButton(label, className, confirm, run, disabled = '') {
+    const button = gpEl('button', `gp-btn ${className}`.trim(), label);
+    button.type = 'button';
+    button.disabled = Boolean(disabled);
+    if (disabled) button.title = disabled;
+    button.addEventListener('click', () => gpArmOrRun(button, confirm, run));
+    return button;
+}
+
+function ahListingRow(listing) {
+    const price = gpEl('span', 'ah-price');
+    price.append(gpEl('span', 'gp-price', `直購 ${gpFormat(listing.buyout)}`));
+    if (listing.startBid) {
+        price.append(gpEl('span', 'gp-item-meta', listing.bid ? `出價 ${gpFormat(listing.bid)}` : `起標 ${gpFormat(listing.startBid)}`));
+    }
+    price.append(gpEl('span', 'gp-item-meta', `剩 ${ahRemaining(listing.expiresAt)}`));
+    const row = gpItemRow(listing.item, {
+        key: `ah-${listing.id}`,
+        expanded: ahState.expanded,
+        right: [price],
+        detailExtra: [gpEl('p', 'gp-compare', `編號 #${listing.id}　賣家：${listing.seller}`)]
+    });
+
+    const actions = gpEl('div', 'ah-actions');
+    if (listing.mine) {
+        const gold = ahState.data.gold;
+        const cooling = ahState.data.account.adCooldownMs - (Date.now() - ahState.receivedAt) > 0;
+        actions.append(gpEl('span', 'gp-item-meta', listing.bid ? '有人出價，不能撤下' : '無人出價'));
+        // 廣告只放在「我的拍賣」
+        if (ahState.view === 'mine') {
+            actions.append(ahButton(`廣告 ${gpFormat(listing.adFee)}`, 'is-wear', `確認花 ${gpFormat(listing.adFee)} 打廣告？`,
+                () => sendMessage(`auction ad ${listing.id}`), gold < listing.adFee ? '金幣不足' : cooling ? '廣告冷卻中' : ''));
+        }
+        actions.append(
+            ahButton('撤下', 'is-danger', listing.bid ? '' : '確認撤下 (上架費不退)',
+                () => sendMessage(`auction cancel ${listing.id}`), listing.bid ? '已經有人出價' : ''));
+    } else if (listing.ownAccount) {
+        actions.append(gpEl('span', 'gp-item-meta', `同帳號的 ${listing.seller} 上架`));
+    } else {
+        const gold = ahState.data.gold + (listing.leading ? listing.bid : 0);
+        actions.append(ahButton(`直購 ${gpFormat(listing.buyout)}`, 'is-primary', `確認直購 ${gpFormat(listing.buyout)}？`,
+            () => sendMessage(`auction buy ${listing.id}`), gold < listing.buyout ? '金幣不足' : ''));
+        if (listing.leading) {
+            actions.append(gpEl('span', 'gp-item-meta', `你出價 ${gpFormat(listing.bid)} (最高)`));
+        } else if (listing.startBid) {
+            const value = ahState.bids.get(listing.id) ?? listing.minBid;
+            const input = ahNumber(`bid-${listing.id}`, value, `出價 (最低 ${listing.minBid})`,
+                text => ahState.bids.set(listing.id, text));
+            actions.append(input, ahButton('出價', 'is-wear', '', () => {
+                const amount = Math.floor(Number(input.value));
+                ahState.bids.delete(listing.id);
+                if (amount > 0) sendMessage(`auction bid ${listing.id} ${amount}`);
+            }));
+        }
+    }
+    row.append(actions);
+    return row;
+}
+
+const ahHeading = text => gpEl('li', 'ah-head', text);
+
+function ahRenderBrowse() {
+    const all = ahState.data.listings;
+    ahChips($('ahFilters'), AH_CATEGORIES, ahState.category, key => {
+        Object.assign(ahState, { category: key, sub: '', page: 1 });
+        renderAuction();
+    });
+    const subs = $('ahSubFilters');
+    if (ahState.category === 'food') {
+        ahChips(subs, AH_FOOD_SUBS, ahState.sub, key => {
+            Object.assign(ahState, { sub: key, page: 1 });
+            renderAuction();
+        });
+    } else if (ahState.category === 'equip') {
+        ahChips(subs, [['usable', ahState.usable ? '☑ 只看可用' : '☐ 只看可用']], ahState.usable ? 'usable' : '', () => {
+            Object.assign(ahState, { usable: !ahState.usable, page: 1 });
+            renderAuction();
+        });
+    } else {
+        subs.replaceChildren();
+    }
+    const list = all.filter(listing => (!ahState.category || listing.category === ahState.category)
+        && (ahState.category !== 'food' || !ahState.sub || listing.sub === ahState.sub)
+        && (ahState.category !== 'equip' || !ahState.usable || listing.usable));
+    const pages = Math.max(1, Math.ceil(list.length / AH_PAGE_SIZE));
+    ahState.page = Math.min(ahState.page, pages);
+    $('ahPager').hidden = pages <= 1;
+    $('ahPage').textContent = `${ahState.page} / ${pages}`;
+    $('ahPrev').disabled = ahState.page <= 1;
+    $('ahNext').disabled = ahState.page >= pages;
+    return {
+        rows: list.slice((ahState.page - 1) * AH_PAGE_SIZE, ahState.page * AH_PAGE_SIZE).map(ahListingRow),
+        empty: '目前沒有商品'
+    };
+}
+
+function ahRenderMine() {
+    const { listings, account } = ahState.data;
+    const own = listings.filter(listing => listing.ownAccount);
+    const bidding = listings.filter(listing => listing.leading);
+    return {
+        rows: [
+            ahHeading(account.verified ? `我掛的 (帳號 ${account.used}/${account.max})` : '我掛的'),
+            ...(own.length ? own.map(ahListingRow) : [ahHeading('沒有上架中的商品')]),
+            ahHeading('我出價中的'),
+            ...(bidding.length ? bidding.map(ahListingRow) : [ahHeading('沒有')])
+        ],
+        empty: ''
+    };
+}
+
+// 上架表單 (展開在選到的背包物品底下)
+function ahSellForm(view) {
+    const { rules, account } = ahState.data;
+    const form = gpEl('div', 'ah-form');
+    const sell = ahState.sell;
+    const preview = gpEl('p', 'ah-preview');
+    const ahCount = () => Math.min(view.maxCount, Math.max(1, Math.floor(Number(sell.count)) || 1));
+    const feeOf = days => Math.max(rules.minFee, Math.floor(view.value * ahCount() * rules.feeRate)) * rules.durations[days];
+    const days = gpEl('div', 'ah-chips');
+    const submit = ahButton('確認上架', 'is-primary', '', () => {
+        const buyout = Math.floor(Number(sell.buyout));
+        const startBid = Math.floor(Number(sell.startBid));
+        const count = ahCount();
+        sendMessage(`auction sell ${view.keyword} ${buyout} ${sell.days}`
+            + (startBid > 0 ? ` bid ${startBid}` : '') + (count > 1 ? ` x${count}` : ''));
+        ahState.sell = { uid: '', count: 1, buyout: '', startBid: '', days: sell.days };
+    });
+    const refresh = () => {
+        ahChips(days, Object.keys(rules.durations).map(d => [d, `${d}天 ${gpFormat(feeOf(d))}`]), String(sell.days), key => {
+            sell.days = Number(key);
+            refresh();
+        });
+        const buyout = Math.floor(Number(sell.buyout)) || 0;
+        const startBid = Math.floor(Number(sell.startBid)) || 0;
+        const cut = Math.round(buyout * rules.cutRate);
+        const fee = feeOf(sell.days);
+        let problem = '';
+        if (buyout <= 0) problem = '請輸入直購價';
+        else if (startBid && startBid >= buyout) problem = '起標價要低於直購價';
+        else if (ahState.data.gold < fee) problem = '金幣不足以支付上架費';
+        else if (account.used >= account.max) problem = `帳號已上架 ${account.max} 件`;
+        preview.textContent = problem || `上架費 ${gpFormat(fee)}　售出佣金 ${gpFormat(cut)} → 實收 ${gpFormat(buyout - cut)}`;
+        submit.disabled = Boolean(problem);
+    };
+    const field = (label, input) => {
+        const wrap = gpEl('label', 'ah-field');
+        wrap.append(gpEl('span', '', label), input);
+        return wrap;
+    };
+    const input = (name, placeholder) => ahNumber(`sell-${name}`, sell[name], placeholder, text => { sell[name] = text; refresh(); });
+    if (view.maxCount > 1) form.append(field(`數量 (最多 ${view.maxCount})`, input('count', '數量')));
+    form.append(field('直購價', input('buyout', '整筆價格')), field('起標價', input('startBid', '選填')), days, preview, submit);
+    refresh();
+    return form;
+}
+
+function ahRenderSell() {
+    const { bag, rules, level, account } = ahState.data;
+    let note = '';
+    if (level < rules.listLevel) note = `需要達到等級 ${rules.listLevel} 才能上架物品。`;
+    else if (!account.verified) note = '請先完成信箱驗證才能上架 (指令：config mail <信箱>，或到冒險者設定)。';
+    if (note) return { rows: [], empty: '', note };
+    return {
+        note: `帳號已上架 ${account.used}/${account.max}。點物品設定價格。`,
+        empty: '背包是空的',
+        rows: bag.map(view => {
+            const selected = !view.reason && view.uid === ahState.sell.uid;
+            const row = gpEl('li', `gp-item${view.reason ? ' ah-locked' : ''}`);
+            const head = gpEl('div', 'gp-item-head');
+            const main = gpEl('button', 'gp-item-main');
+            main.type = 'button';
+            main.disabled = Boolean(view.reason);
+            main.setAttribute('aria-expanded', String(selected));
+            main.append(gpItemName(view), gpItemMeta(view, ''));
+            head.append(main);
+            if (view.reason) head.append(gpEl('span', 'gp-item-meta', view.reason));
+            main.addEventListener('click', () => {
+                ahState.sell = { uid: selected ? '' : view.uid, count: view.maxCount, buyout: '', startBid: '', days: ahState.sell.days };
+                renderAuction();
+            });
+            row.append(head);
+            if (selected) row.append(ahSellForm(view));
+            return row;
+        })
+    };
+}
+
+function renderAuction() {
+    const root = $('inventoryAuction');
+    root.querySelectorAll('#ahViews .ah-chip').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.view === ahState.view)));
+    const browsing = ahState.view === 'browse';
+    $('ahFilters').hidden = !browsing;
+    $('ahSubFilters').hidden = !browsing;
+    if (!ahState.data) {
+        $('ahList').replaceChildren();
+        $('ahEmpty').hidden = false;
+        $('ahEmpty').textContent = '讀取中…';
+        return;
+    }
+    // 重畫時保留正在輸入的欄位與清單捲動位置
+    const focused = root.contains(document.activeElement) ? document.activeElement.dataset.field : '';
+    const scroll = $('ahList').scrollTop;
+    $('ahGold').textContent = `金幣 ${gpFormat(ahState.data.gold)}`;
+    if (!browsing) $('ahPager').hidden = true;
+    const view = browsing ? ahRenderBrowse() : ahState.view === 'mine' ? ahRenderMine() : ahRenderSell();
+    $('ahNote').hidden = !view.note;
+    $('ahNote').textContent = view.note || '';
+    $('ahList').replaceChildren(...view.rows);
+    $('ahList').scrollTop = scroll;
+    $('ahEmpty').hidden = view.rows.length > 0 || !view.empty;
+    $('ahEmpty').textContent = view.empty;
+    if (focused) root.querySelector(`[data-field="${focused}"]`)?.focus({ preventScroll: true });
+}
+
+$('ahViews').querySelectorAll('.ah-chip').forEach(chip => chip.addEventListener('click', () => {
+    ahState.view = chip.dataset.view;
+    ahState.page = 1;
+    renderAuction();
+}));
+$('ahPrev').addEventListener('click', () => { ahState.page -= 1; $('ahList').scrollTop = 0; renderAuction(); });
+$('ahNext').addEventListener('click', () => { ahState.page += 1; $('ahList').scrollTop = 0; renderAuction(); });

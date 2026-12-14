@@ -169,12 +169,12 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=25c13a1fdc">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=abf91ba9c2">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=7de369858d">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=c24ce68374">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=bc772d497b">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=f7122c558e">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -784,16 +784,18 @@
             </form>
         </div>
     </section>
-    <!-- 背包 / 裝備:快捷列的「物品」打開 (gamepanels.js),手機用分頁切換背包與裝備,寬螢幕兩欄並排。資料來自伺服器隨時推送的 eqinv;
-         點物品展開說明與操作按鈕 (使用、穿戴、左右手、丟棄、卸下),按鈕送出的就是對應的文字指令 -->
+    <!-- 背包 / 裝備 / 拍賣場:快捷列的「物品」打開 (gamepanels.js),手機用分頁切換背包、裝備、拍賣場;寬螢幕是「行囊 (背包、裝備兩欄並排)」
+         與「拍賣場」兩個分頁。背包資料來自伺服器隨時推送的 eqinv,拍賣場資料是 { type: 'auction' } (src/service/ui/auctionUi.js);
+         點物品展開說明與操作按鈕,按鈕送出的就是對應的文字指令 -->
     <section id="inventoryPanel" class="gp-panel" role="dialog" aria-labelledby="inventoryPanelTitle" hidden>
         <header class="gp-header">
             <h2 id="inventoryPanelTitle">行囊</h2>
             <button id="inventoryPanelClose" class="gp-close" type="button" aria-label="關閉行囊">×</button>
         </header>
-        <nav class="gp-tabs" role="tablist" aria-label="背包與裝備">
-            <button id="inventoryTabBag" class="gp-tab" type="button" role="tab" aria-controls="inventoryBag" data-tab="bag">背包 <span id="inventoryBagCount" class="gp-count"></span></button>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="背包、裝備與拍賣場">
+            <button id="inventoryTabBag" class="gp-tab" type="button" role="tab" aria-controls="inventoryBag" data-tab="bag"><span class="ah-narrow">背包</span><span class="ah-wide">行囊</span> <span id="inventoryBagCount" class="gp-count"></span></button>
             <button id="inventoryTabEquip" class="gp-tab" type="button" role="tab" aria-controls="inventoryEquip" data-tab="equip">裝備</button>
+            <button id="inventoryTabAuction" class="gp-tab" type="button" role="tab" aria-controls="inventoryAuction" data-tab="auction">拍賣場</button>
         </nav>
         <div class="gp-columns">
             <section id="inventoryBag" class="gp-column" role="tabpanel" aria-labelledby="inventoryTabBag">
@@ -806,6 +808,26 @@
                 <ul id="inventoryEquipList" class="gp-list"></ul>
             </section>
         </div>
+        <section id="inventoryAuction" class="ah" role="tabpanel" aria-labelledby="inventoryTabAuction">
+            <div class="ah-bar">
+                <nav id="ahViews" class="ah-chips" aria-label="拍賣場分頁">
+                    <button class="ah-chip" type="button" data-view="browse">瀏覽</button>
+                    <button class="ah-chip" type="button" data-view="mine">我的拍賣</button>
+                    <button class="ah-chip" type="button" data-view="sell">上架</button>
+                </nav>
+                <span id="ahGold" class="ah-gold"></span>
+            </div>
+            <div id="ahFilters" class="ah-chips ah-filters" aria-label="分類"></div>
+            <div id="ahSubFilters" class="ah-chips ah-filters"></div>
+            <p id="ahNote" class="gp-note ah-note" hidden></p>
+            <ul id="ahList" class="gp-list"></ul>
+            <p id="ahEmpty" class="gp-empty" hidden></p>
+            <div id="ahPager" class="ah-pager" hidden>
+                <button id="ahPrev" class="gp-btn" type="button" aria-label="上一頁">‹</button>
+                <span id="ahPage"></span>
+                <button id="ahNext" class="gp-btn" type="button" aria-label="下一頁">›</button>
+            </div>
+        </section>
     </section>
     <!-- 商店 / 鐵匠維修:buy、sell、repair 指令或商人 / 鐵匠的 [互動] 打開 (shop.js)。
          商店:寬螢幕左右兩欄同時顯示「購買」「販售」,手機用分頁切換;點「買」「賣」就成交。
@@ -1236,7 +1258,7 @@
         <ul>
             <li>組隊與副本：與夥伴分擔坦克、治療與輸出，挑戰試煉塔、血龍巢穴與邪龍領地。</li>
             <li>任務與每日獎勵：新手任務鏈、職業任務與每日登入獎勵，逐步帶你認識世界。</li>
-            <li>拍賣與交易：玩家之間可以用拍賣場買賣裝備，離線時得標的物品也會在上線時送到手上。</li>
+            <li>拍賣場：掛售物品 3～7 天，可直購或競標；離線時成交的物品與貨款，上線時送到手上。</li>
             <li>冒險者商會：七座主城都有商會。同一個已驗證信箱的角色屬於同一個帳號，可以共用寄物櫃與存款。</li>
             <li>休息經驗：在主城登出休息，下次登入時擊殺怪物與完成任務的經驗加倍。</li>
             <li>賭場：輪盤、哥布林二十一點、矮人高低骰、符文轉輪機與精靈德州撲克，以金幣下注、贏得賭場代幣。</li>
@@ -1253,14 +1275,14 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=12d9074329"></script>
+    <script src="./assets/js/game.js?v=4187448a53"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=8fd692c7ac"></script>
     <script src="./assets/js/adventurerguild.js?v=cacdd3d721"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=61bea0f111"></script>
+    <script src="./assets/js/gamepanels.js?v=c445665cc7"></script>
     <script src="./assets/js/charpanels.js?v=7fa2ce338b"></script>
     <script src="./assets/js/hotbar.js?v=18775907db"></script>
     <script src="./assets/js/guide.js?v=e350406506"></script>

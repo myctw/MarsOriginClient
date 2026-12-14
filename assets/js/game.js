@@ -1501,7 +1501,7 @@ function renderConfigToggles(options) {
 
 // 純文字模式 (config 15,isTextMode 宣告在設定那裡):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity', 'guide', 'welcome']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity', 'guide', 'welcome', 'auction']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1733,6 +1733,7 @@ const MESSAGE_HANDLERS = {
     scorePanel: data => updateStatusPanel(data),
     // 貨幣兌換 (快捷列「貨幣」) 在 charpanels.js
     currency: data => updateCurrencyPanel(data),
+    auction: data => updateAuctionPanel(data),
     reputation: data => updateReputationPanel(data),
     // 吟遊詩人的謎題 (charpanels.js)
     riddle: data => updateRiddlePanel(data),

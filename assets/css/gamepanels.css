@@ -103,6 +103,12 @@
     .gp-columns { grid-template-columns: 1fr 1fr; margin-top: 12px; }
     .gp-column-title { display: block; }
     .gp-panel[data-tab] .gp-column { display: flex !important; }
+    /* 行囊:寬螢幕的背包、裝備並排,分頁只剩「行囊」與「拍賣場」(data-tab 是 equip 時也算「行囊」) */
+    #inventoryTabEquip, #inventoryTabBag .ah-narrow { display: none; }
+    #inventoryPanel[data-tab="equip"] #inventoryTabBag { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #fff1c4; }
+}
+@media (max-width: 768px) {
+    #inventoryTabBag .ah-wide { display: none; }
 }
 
 /* ---------- 列表 ---------- */
@@ -427,3 +433,53 @@ div.gp-who-main { cursor: default; }
 @media (max-width: 480px) {
     .rd-choices { grid-template-columns: 1fr; }
 }
+
+/* ---------- 拍賣場 (行囊的分頁) ---------- */
+.ah { display: none; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.gp-panel[data-tab="auction"] .ah { display: flex; }
+.gp-panel[data-tab="auction"] .gp-columns { display: none; }
+.ah-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ah-gold { color: var(--gp-brass-hi); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ah-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ah-chips[hidden], .ah-filters:empty { display: none; }
+.ah-chip {
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--gp-muted);
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--gp-surface);
+    border: 1px solid var(--gp-brass-lo);
+    border-radius: 18px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.ah-chip[aria-pressed="true"] { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #fff1c4; }
+.ah-note { line-height: 1.6; }
+.ah-note[hidden] { display: none; }
+.ah .gp-list { flex: 0 1 auto; max-height: min(52dvh, 520px); }
+.ah-head { padding: 6px 2px 0; color: var(--gp-brass-hi); font-size: 14px; font-weight: 700; }
+.ah-price { display: flex; flex: none; flex-direction: column; align-items: flex-end; line-height: 1.4; }
+.ah-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 8px 8px; }
+.ah-actions > .gp-item-meta { margin-right: auto; }
+.ah-input {
+    width: 8.5em;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 8px;
+    color: var(--gp-ink);
+    font-size: 16px;
+    background: #fffaf0;
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+}
+.ah-input:focus-visible, .ah-chip:focus-visible { outline: 3px solid var(--gp-brass); outline-offset: 1px; }
+.ah-locked { opacity: .6; }
+.ah-locked .gp-item-main { cursor: default; }
+.ah-form { display: grid; gap: 8px; padding: 8px 10px 10px; border-top: 1px dashed #b4935e; }
+.ah-form .ah-chip { color: var(--gp-ink); background: #e6d3a8; border-color: #b4935e; }
+.ah-form .ah-chip[aria-pressed="true"] { color: #2a1a08; background: linear-gradient(180deg, var(--gp-brass-hi), var(--gp-brass)); border-color: #8a6038; }
+.ah-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.ah-preview { margin: 0; font-size: 13px; }
+.ah-pager { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; }
+.ah-pager[hidden] { display: none; }

@@ -254,6 +254,13 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .rd-note { font-size: calc(13px + var(--font-delta, 0px)); }
 .rd-choice { font-size: calc(15px + var(--font-delta, 0px)); }
 .rd-key { font-size: calc(13px + var(--font-delta, 0px)); }
+.ah-gold { font-size: calc(14px + var(--font-delta, 0px)); }
+.ah-chip { font-size: calc(14px + var(--font-delta, 0px)); }
+.ah-head { font-size: calc(14px + var(--font-delta, 0px)); }
+.ah-input { font-size: calc(16px + var(--font-delta, 0px)); }
+.ah-field { font-size: calc(14px + var(--font-delta, 0px)); }
+.ah-preview { font-size: calc(13px + var(--font-delta, 0px)); }
+.ah-pager { font-size: calc(14px + var(--font-delta, 0px)); }
 
 /* assets/css/areamap.css */
 .am-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }
