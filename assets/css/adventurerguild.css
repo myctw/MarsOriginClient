@@ -1,4 +1,4 @@
-/* 冒險者商會畫面 (帳號角色、冒險者寄物櫃)。由 index.html 載入,結構見 #adventurerGuildPanel,程式在 adventurerGuild.js
+/* 冒險者商會畫面 (冒險者寄物櫃、背包擴充)。由 index.html 載入,結構見 #adventurerGuildPanel,程式在 adventurerGuild.js
    風格:老舊的商會帳冊 — 皮革、羊皮紙、黃銅 */
 #adventurerGuildPanel {
     --gd-bg: #1b140e;

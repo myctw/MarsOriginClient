@@ -199,15 +199,29 @@ const inventoryState = { data: null, expanded: new Set() };
 function renderBagSources(b) {
     $('inventoryBagInfo').hidden = !b;
     $('inventoryBagHistory').hidden = !b?.history?.length;
+    $('inventoryMailBonus').hidden = !b?.mailBonus;
+    if (b?.mailBonus) $('inventoryMailBonusText').textContent = `完成信箱驗證，背包上限 +${b.mailBonus} 格！`;
     if (!b) return;
+    const milestones = (b.milestones || []).map(m => gpEl('li', '', `${m.label},獲得 ${m.slots} 格背包擴充 (${m.done ? '已達成' : `${m.count}/${m.need}`})`));
     $('inventoryBagRecords').replaceChildren(...(b.history || []).map(h => gpEl('li', '', `${h.at}　${h.source} +${h.slots}`)));
     $('inventoryBagSources').replaceChildren(
         gpEl('li', '', `目前上限 ${b.max} 格:基本 ${b.base}、遊戲內容 +${b.gifted}、商會擴充 +${b.bought}。`),
         gpEl('li', '', b.next
             ? `冒險者商會擴充 (${b.tier}/${b.maxTier} 階):下一階 +${b.next.slots} 格,${gpFormat(b.next.fee)} 金幣。${b.where}。`
-            : `冒險者商會擴充 (${b.tier}/${b.maxTier} 階):已經全部買完。`)
+            : `冒險者商會擴充 (${b.tier}/${b.maxTier} 階):已經全部買完。`),
+        ...milestones
     );
 }
+
+// 行囊的「前往驗證」:關掉行囊、打開設定的帳號分群,游標放在信箱欄
+$('inventoryMailBonusButton').addEventListener('click', () => {
+    gpClosePanel('inventory');
+    setSettingsPanelOpen(true);
+    const group = $('mailRow').closest('.settings-group');
+    group.classList.add('is-open');
+    group.querySelector('.settings-group-toggle').setAttribute('aria-expanded', 'true');
+    $('mailInput').focus();
+});
 
 function renderInventoryPanel() {
     const data = inventoryState.data;

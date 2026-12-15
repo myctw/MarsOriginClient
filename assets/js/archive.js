@@ -152,7 +152,7 @@
                     : '完成公會任務得到的貢獻 pt 會列入排行。';
     }
 
-    // 冒險者商會的擴充:帳號角色上限、寄物櫃格數、背包擴充 (付費擴充沒開放時標示「尚未開放」)
+    // 冒險者商會的擴充:寄物櫃格數、背包擴充 (付費擴充沒開放時標示「尚未開放」)
     function renderServices(data) {
         const s = data.services;
         if (!s) return;
@@ -165,11 +165,6 @@
             return tr;
         };
         const gold = n => `${fmt(n)} 金幣`;
-        $('serviceRoster').replaceChildren(
-            row(['基本', `${s.roster.base} 個角色`, '免費']),
-            ...s.roster.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 個`, '全服公會等級'], 'is-free')),
-            ...s.roster.expansion.map(e => row([`擴充第 ${e.step} 次`, '+1 個', paidNote || gold(e.fee)], closed ? 'is-closed' : 'is-paid'))
-        );
         $('serviceLocker').replaceChildren(
             row(['基本', `${s.locker.base} 格`, '免費']),
             ...s.locker.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 格`, '全服公會等級'], 'is-free')),
@@ -179,7 +174,7 @@
         $('serviceBag').replaceChildren(...s.bag.map(b => row([`第 ${b.tier} 階`, `+${b.slots} 格`, gold(b.fee)])));
         const status = $('servicesStatus');
         status.hidden = !closed;
-        status.textContent = closed ? '帳號角色擴充與寄物櫃擴充訂閱尚未開放，開放時會在遊戲公告。' : '';
+        status.textContent = closed ? '寄物櫃擴充訂閱尚未開放，開放時會在遊戲公告。' : '';
     }
 
     function renderHistory(data) {

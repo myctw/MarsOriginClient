@@ -204,6 +204,10 @@
 .inv-baginfo[hidden] { display: none; }
 .inv-baginfo summary { cursor: pointer; padding: 4px 0; color: var(--gp-brass-hi); }
 .inv-baginfo ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; }
+/* 信箱驗證送背包格數的提醒 */
+.inv-mailbonus { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--gp-brass-hi); border-radius: 6px; color: var(--gp-brass-hi); font-size: 13px; }
+.inv-mailbonus[hidden] { display: none; }
+.inv-mailbonus button { flex: none; padding: 3px 10px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 /* 任務日誌「已完成」分頁上方的說明 (每日 / 每週任務不列出) */
 #questDoneNote { margin: 0 0 8px; }
 

@@ -1,33 +1,27 @@
 // 冒險者商會的畫面 (各王國主城的服務生,adventurerGuild 指令)。由 index.html 在 game.js 之後載入
 // 使用 game.js 的 $、ws、isOpen、getClientView、resetInactivityTimer
 // 伺服器送 { type: 'adventurerGuild', action }:
-//   account { mail, limit, baseLimit, guildBonus, expansionBonus, removeFee, gold, storedGold, isMember, members: [角色], others: [角色],
-//             expansion: { bought, max, steps: [{ step, fee }] } | null, message? }   帳號角色畫面 (expansion:帳號角色擴充,一次性購買)
 //   locker  { capacity, baseCapacity, guildBonus, repBonus, subBonus, overCapacity, gold, storedGold, inventoryMax, locker: [物品], inventory: [物品],
 //             subscription: { level, paidUntil, renew, periodDays, levels: [{ level, slots, fee }] } | null, message?, warn? }  寄物櫃畫面
 //             warn:message 是超過格數的警告 (紅色)
 //   bag     { tier, maxTier, gold, inventoryMax, bonus, tiers: [{ tier, slots, total, fee }], title, message? }  背包擴充畫面
 //           購買送 { adventurerGuild: { action: 'buyBag', tier } } (按兩次確認)
 //   error   { message, close }
-//   account 帶 toggle (角色名稱):文字指令 guild account <角色>,把該角色移到另一區 (畫面已開著就沿用目前的暫存)
-//   confirmAccount:文字指令 guild account ok,等同按「儲存」
-//   暫存 (left / right) 只在畫面上,關閉畫面就放棄;送出後由伺服器逐一檢查,不符合就全部退回
-//   角色 { name, cnName, level, className, online, self };物品 { uid, label, count, locked?, reason? }
-// 點選名稱 / 物品在兩區之間移動 (只改畫面),按儲存 / 確認才送出結構化訊息:
-//   { adventurerGuild: { action: 'saveAccount', members: [name] } }
+//   物品 { uid, label, count, locked?, reason? }
+// 點選物品在兩區之間移動 (只改畫面),按儲存 / 確認才送出結構化訊息:
 //   { adventurerGuild: { action: 'applyLocker', deposit: [uid], withdraw: [uid] } }
 // 存款、訂閱與購買立即送出 (訂閱 / 取消續訂 / 購買要按兩次確認):
 //   { adventurerGuild: { action: 'depositGold' | 'withdrawGold', amount } }
-//   { adventurerGuild: { action: 'subscribe', level } }、{ adventurerGuild: { action: 'cancelSubscription' } }、{ adventurerGuild: { action: 'buyRoster', step } }
+//   { adventurerGuild: { action: 'subscribe', level } }、{ adventurerGuild: { action: 'cancelSubscription' } }
 const adventurerGuildPanel = $('adventurerGuildPanel');
 const adventurerGuildConfirm = $('adventurerGuildConfirm');
 const adventurerGuildBanner = $('adventurerGuildBanner');
 
 const adventurerGuild = {
-    mode: '',            // 'account' | 'locker' | 'bag'
+    mode: '',            // 'locker' | 'bag'
     data: null,          // 伺服器送來的原始資料
-    left: [],            // 帳號角色 / 寄物櫃
-    right: [],           // 非帳號角色 / 背包
+    left: [],            // 寄物櫃
+    right: [],           // 背包
     pending: false
 };
 
@@ -46,12 +40,6 @@ function setAdventurerGuildBanner(message, state = '') {
     adventurerGuildBanner.className = `adventurerguild-banner${state ? ` is-${state}` : ''}`;
 }
 
-// 帳號模式:原本在帳號內、現在不在的角色 = 移出
-function adventurerGuildRemovedCount() {
-    const original = new Set(adventurerGuild.data.members.map(c => c.name));
-    return [...original].filter(name => !adventurerGuild.left.some(c => c.name === name)).length;
-}
-
 // 寄物櫃模式:原本在寄物櫃、現在在背包的物品 = 取出
 function adventurerGuildWithdrawUids() {
     const original = new Set(adventurerGuild.data.locker.map(i => i.uid));
@@ -65,24 +53,16 @@ function adventurerGuildDepositUids() {
 
 function adventurerGuildCost() {
     if (!adventurerGuild.data) return 0;
-    if (adventurerGuild.mode === 'account') return adventurerGuildRemovedCount() * adventurerGuild.data.removeFee;
     const fees = new Map(adventurerGuild.data.locker.map(i => [i.uid, i.fee]));
     return adventurerGuildWithdrawUids().reduce((sum, uid) => sum + fees.get(uid), 0);
 }
 
 function adventurerGuildChanged() {
     if (!adventurerGuild.data) return false;
-    if (adventurerGuild.mode === 'account') {
-        return adventurerGuild.left.map(c => c.name).join('\n') !== adventurerGuild.data.members.map(c => c.name).join('\n');
-    }
     return adventurerGuildWithdrawUids().length > 0 || adventurerGuildDepositUids().length > 0;
 }
 
 function adventurerGuildItemLabel(item) {
-    if (adventurerGuild.mode === 'account') {
-        const tags = [item.self ? '目前角色' : '', item.online ? '在線上' : ''].filter(Boolean).join('・');
-        return { main: `${item.cnName || item.name}(${item.name})`, sub: `Lv${item.level} ${item.className || ''}${tags ? `・${tags}` : ''}` };
-    }
     const fee = item.fee ? `取出 ${adventurerGuildFormat(item.fee)} 金幣` : '';
     return { main: item.label, sub: [item.count > 1 ? `×${item.count}` : '', fee, item.reason || ''].filter(Boolean).join('・') };
 }
@@ -109,17 +89,13 @@ function renderAdventurerGuildList(listEl, items, side) {
         subEl.className = 'adventurerguild-item-sub';
         subEl.textContent = sub;
         button.append(mainEl, subEl);
-        const moved = adventurerGuild.mode === 'account'
-            ? (side === 'left') !== adventurerGuild.data.members.some(c => c.name === item.name)
-            : (side === 'left') !== adventurerGuild.data.locker.some(i => i.uid === item.uid);
+        const moved = (side === 'left') !== adventurerGuild.data.locker.some(i => i.uid === item.uid);
         if (moved) button.classList.add('is-moved');
         if (item.locked) {
             button.disabled = true;
             button.title = item.reason || '';
         }
-        const target = adventurerGuild.mode === 'account'
-            ? (side === 'left' ? '非帳號角色區' : '帳號角色區')
-            : (side === 'left' ? '背包' : '寄物櫃');
+        const target = side === 'left' ? '背包' : '寄物櫃';
         button.setAttribute('aria-label', `${main}，移到${target}`);
         button.addEventListener('click', () => moveAdventurerGuildItem(side, index));
         li.appendChild(button);
@@ -132,44 +108,38 @@ function moveAdventurerGuildItem(side, index) {
     const from = side === 'left' ? adventurerGuild.left : adventurerGuild.right;
     const to = side === 'left' ? adventurerGuild.right : adventurerGuild.left;
     const item = from[index];
-    if (!item || item.locked) return { ok: false };
+    if (!item || item.locked) return;
+    let error = '';
     if (side === 'right') {
-        // 移入帳號 / 寄物櫃:檢查上限
-        const limit = adventurerGuild.mode === 'account' ? adventurerGuild.data.limit : adventurerGuild.data.capacity;
-        if (adventurerGuild.left.length >= limit) {
-            const message = adventurerGuild.mode === 'account' ? `帳號最多 ${limit} 個角色` : `寄物櫃只有 ${limit} 格`;
-            setAdventurerGuildBanner(message, 'error');
-            return { ok: false, message };
-        }
-    } else if (adventurerGuild.mode === 'locker' && adventurerGuild.data.inventoryMax && adventurerGuild.right.length >= adventurerGuild.data.inventoryMax) {
-        const message = `背包只能放 ${adventurerGuild.data.inventoryMax} 件`;
-        setAdventurerGuildBanner(message, 'error');
-        return { ok: false, message };
+        // 移入寄物櫃:檢查格數
+        if (adventurerGuild.left.length >= adventurerGuild.data.capacity) error = `寄物櫃只有 ${adventurerGuild.data.capacity} 格`;
+    } else if (adventurerGuild.data.inventoryMax && adventurerGuild.right.length >= adventurerGuild.data.inventoryMax) {
+        error = `背包只能放 ${adventurerGuild.data.inventoryMax} 件`;
+    }
+    if (error) {
+        setAdventurerGuildBanner(error, 'error');
+        return;
     }
     from.splice(index, 1);
     to.push(item);
     setAdventurerGuildBanner('');
     renderAdventurerGuild();
-    return { ok: true };
 }
 
 function renderAdventurerGuild() {
-    const isAccount = adventurerGuild.mode === 'account';
     const d = adventurerGuild.data;
     $('adventurerGuildBagBox').hidden = adventurerGuild.mode !== 'bag';
     if (adventurerGuild.mode === 'bag') {
         renderAdventurerGuildBag();
         return;
     }
-    $('adventurerGuildTitle').textContent = isAccount ? '帳號角色' : "冒險者寄物櫃";
-    $('adventurerGuildSub').textContent = isAccount ? `冒險者商會・${d.mail}` : "冒險者商會・Adventurer's Locker (帳號共用)";
-    $('adventurerGuildLeftName').textContent = isAccount ? '帳號角色區' : '寄物櫃';
-    $('adventurerGuildRightName').textContent = isAccount ? '非帳號角色區' : '背包';
-    $('adventurerGuildLeftCount').textContent = `${adventurerGuild.left.length}/${isAccount ? d.limit : d.capacity}`;
-    $('adventurerGuildRightCount').textContent = isAccount ? `${adventurerGuild.right.length}` : `${adventurerGuild.right.length}/${d.inventoryMax ?? '-'}`;
-    $('adventurerGuildNote').textContent = isAccount
-        ? `點選角色名稱即可在兩區之間移動，按「儲存」才生效。帳號最多 ${d.limit} 個角色 (${adventurerGuildLimitText(d)})；每移出一個角色需要 ${adventurerGuildFormat(d.removeFee)} 金幣，移入免費。`
-        : `點選物品即可在寄物櫃與背包之間移動，按「確認」才生效。存入免費；取出每件收物品價值 10% (最低 100 金幣)。已綁定的物品不能存入。`;
+    $('adventurerGuildTitle').textContent = "冒險者寄物櫃";
+    $('adventurerGuildSub').textContent = "冒險者商會・Adventurer's Locker (帳號共用)";
+    $('adventurerGuildLeftName').textContent = '寄物櫃';
+    $('adventurerGuildRightName').textContent = '背包';
+    $('adventurerGuildLeftCount').textContent = `${adventurerGuild.left.length}/${d.capacity}`;
+    $('adventurerGuildRightCount').textContent = `${adventurerGuild.right.length}/${d.inventoryMax ?? '-'}`;
+    $('adventurerGuildNote').textContent = '點選物品即可在寄物櫃與背包之間移動，按「確認」才生效。存入免費；取出每件收物品價值 10% (最低 100 金幣)。已綁定的物品不能存入。';
     renderAdventurerGuildList($('adventurerGuildLeftList'), adventurerGuild.left, 'left');
     renderAdventurerGuildList($('adventurerGuildRightList'), adventurerGuild.right, 'right');
 
@@ -178,7 +148,7 @@ function renderAdventurerGuild() {
     $('adventurerGuildCost').textContent = adventurerGuildFormat(cost);
     $('adventurerGuildCost').classList.toggle('is-short', !enough);
     $('adventurerGuildGold').textContent = adventurerGuildFormat(d.gold);
-    adventurerGuildConfirm.textContent = adventurerGuild.pending ? '處理中…' : (isAccount ? '儲存' : '確認');
+    adventurerGuildConfirm.textContent = adventurerGuild.pending ? '處理中…' : '確認';
     adventurerGuildConfirm.disabled = adventurerGuild.pending || !adventurerGuildChanged() || !enough;
     $('adventurerGuildReset').disabled = adventurerGuild.pending || !adventurerGuildChanged();
     if (adventurerGuildChanged() && !enough) setAdventurerGuildBanner(`金幣不足，需要 ${adventurerGuildFormat(cost)} 金幣`, 'error');
@@ -251,14 +221,6 @@ function adventurerGuildDate(ms) {
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// 帳號角色上限的組成 (基本、冒險者公會等級、帳號角色擴充)
-function adventurerGuildLimitText(d) {
-    const parts = [`基本 ${(d.baseLimit || 0) - (d.guildBonus || 0)}`];
-    if (d.guildBonus) parts.push(`冒險者公會等級 +${d.guildBonus}`);
-    if (d.expansionBonus) parts.push(`擴充 +${d.expansionBonus}`);
-    return parts.join('、');
-}
-
 // 寄物櫃格數的組成 (基本、冒險者公會等級、公會聲望崇拜)
 function adventurerGuildBonusText(d) {
     const parts = [];
@@ -302,8 +264,7 @@ function adventurerGuildSubRow(tbody, { cells, rowClass, label, disabled, title,
 
 function renderAdventurerGuildSubscription() {
     const d = adventurerGuild.data;
-    const isLocker = adventurerGuild.mode === 'locker';
-    const info = isLocker ? d.subscription : d.expansion;
+    const info = adventurerGuild.mode === 'locker' ? d.subscription : null;
     const box = $('adventurerGuildSubBox');
     box.hidden = !info;
     if (!info) return;
@@ -316,8 +277,7 @@ function renderAdventurerGuildSubscription() {
     const cancel = $('adventurerGuildSubCancel');
     cancel.textContent = '取消續訂';
     cancel.classList.remove('is-armed');
-    if (isLocker) renderAdventurerGuildLockerSub(info, tbody, cancel);
-    else renderAdventurerGuildRosterExpansion(info, tbody, cancel);
+    renderAdventurerGuildLockerSub(info, tbody, cancel);
 }
 
 // 寄物櫃擴充訂閱 (1~3 級,每期從寄物櫃存款扣款)
@@ -352,34 +312,6 @@ function renderAdventurerGuildLockerSub(sub, tbody, cancel) {
     cancel.hidden = !(sub.level && sub.renew);
     cancel.disabled = adventurerGuild.pending;
     cancel.onclick = () => armAdventurerGuild('cancel', cancel, '取消續訂', () => sendAdventurerGuildSub({ action: 'cancelSubscription' }));
-}
-
-// 帳號角色擴充 (依序購買,每次 +1,永久有效,從寄物櫃存款扣)
-function renderAdventurerGuildRosterExpansion(exp, tbody, cancel) {
-    const d = adventurerGuild.data;
-    $('adventurerGuildSubTitle').textContent = '帳號角色擴充';
-    $('adventurerGuildSubState').textContent = `已購買 ${exp.bought}/${exp.max} 次・寄物櫃存款 ${adventurerGuildFormat(d.storedGold)} 金幣`;
-    $('adventurerGuildSubRule').textContent =
-        `依序購買，每次帳號角色上限 +1，永久有效。費用從寄物櫃存款扣除 (在寄物櫃畫面存入)。`
-        + (d.isMember ? '' : ' (只有帳號內的角色可以購買)');
-    adventurerGuildSubHead(['次數', '效果', '費用']);
-    exp.steps.forEach(({ step, fee }) => {
-        const bought = step <= exp.bought;
-        const next = step === exp.bought + 1;
-        const short = next && (d.storedGold || 0) < fee;
-        const label = bought ? '已購買' : '購買';
-        adventurerGuildSubRow(tbody, {
-            cells: [`第 ${step} 次`, '+1 角色', `${adventurerGuildFormat(fee)} 金幣`],
-            rowClass: bought ? 'is-bought' : (next ? 'is-current' : ''),
-            label,
-            disabled: !next || !d.isMember || adventurerGuild.pending || short,
-            title: short ? '寄物櫃存款不足' : '',
-            ariaLabel: `${label}第 ${step} 次帳號角色擴充，+1 角色，${adventurerGuildFormat(fee)} 金幣`,
-            armKey: `roster-${step}`,
-            payload: { action: 'buyRoster', step }
-        });
-    });
-    cancel.hidden = true;
 }
 
 // ---------- 背包擴充 ----------
@@ -443,10 +375,7 @@ function openAdventurerGuildPanel(mode, data) {
     adventurerGuild.mode = mode;
     adventurerGuild.data = data;
     adventurerGuild.pending = false;
-    if (mode === 'account') {
-        adventurerGuild.left = [...(data.members || [])];
-        adventurerGuild.right = [...(data.others || [])];
-    } else if (mode === 'bag') {
+    if (mode === 'bag') {
         adventurerGuild.left = [];
         adventurerGuild.right = [];
     } else {
@@ -461,7 +390,7 @@ function openAdventurerGuildPanel(mode, data) {
     $('adventurerGuildClose').focus();
 }
 
-// 關閉畫面就放棄還沒送出的暫存 (之後的 guild account <角色> / ok 都從伺服器的最新資料重新開始)
+// 關閉畫面就放棄還沒送出的暫存
 function closeAdventurerGuildPanel() {
     adventurerGuildPanel.hidden = true;
     adventurerGuild.pending = false;
@@ -471,63 +400,6 @@ function closeAdventurerGuildPanel() {
     adventurerGuild.right = [];
 }
 
-// ---------- 文字指令:guild account <角色> / guild account ok ----------
-function isAccountPanelOpen() {
-    return !adventurerGuildPanel.hidden && adventurerGuild.mode === 'account' && Boolean(adventurerGuild.data);
-}
-
-// 每次切換後在輸出區列出兩區名單、人數、預計費用,並提醒還沒儲存
-function printAdventurerGuildAccountStatus(headline) {
-    const d = adventurerGuild.data;
-    const names = list => list.map(c => escapeHtml(`${c.cnName || c.name}(${c.name})`)).join('、') || '無';
-    const cost = adventurerGuildCost();
-    const lines = [
-        headline,
-        `帳號角色 (${adventurerGuild.left.length}/${d.limit}):${names(adventurerGuild.left)}`,
-        `非帳號角色:${names(adventurerGuild.right)}`
-    ];
-    if (adventurerGuildChanged()) {
-        lines.push(`預計費用:${adventurerGuildFormat(cost)} 金幣 (持有 ${adventurerGuildFormat(d.gold)})${(d.gold || 0) < cost ? ' <span style="color: red;">金幣不足</span>' : ''}`);
-        lines.push('<span style="color: yellow;">尚未儲存:輸入 guild account ok 儲存,關閉畫面即放棄變更。</span>');
-    } else {
-        lines.push('帳號角色與目前相同,沒有需要儲存的變更。');
-    }
-    appendOutput(`${lines.join('\n')}\n`);
-}
-
-function toggleAdventurerGuildAccount(data) {
-    // 畫面已經開著同一個帳號:沿用目前的暫存;否則用伺服器的最新資料開啟
-    if (!isAccountPanelOpen() || adventurerGuild.data.mail !== data.mail || adventurerGuild.pending) {
-        openAdventurerGuildPanel('account', { ...data, toggle: undefined });
-        // 文字指令開的畫面:焦點留在輸入框,方便接著輸入下一個角色或 ok
-        restoreInputFocus();
-    }
-    const name = data.toggle;
-    const leftIndex = adventurerGuild.left.findIndex(c => c.name === name);
-    const side = leftIndex >= 0 ? 'left' : 'right';
-    const index = leftIndex >= 0 ? leftIndex : adventurerGuild.right.findIndex(c => c.name === name);
-    if (index < 0) {
-        appendOutput(`<span style="color: red;">找不到角色 ${escapeHtml(name)}。</span>\n`);
-        return;
-    }
-    const item = (side === 'left' ? adventurerGuild.left : adventurerGuild.right)[index];
-    const label = escapeHtml(`${item.cnName || item.name}(${item.name})`);
-    const result = moveAdventurerGuildItem(side, index);
-    if (!result.ok) {
-        printAdventurerGuildAccountStatus(`<span style="color: red;">無法移入 ${label}:${escapeHtml(result.message || '')}</span>`);
-        return;
-    }
-    printAdventurerGuildAccountStatus(side === 'left' ? `${label} 移到非帳號角色區。` : `${label} 移到帳號角色區。`);
-}
-
-function confirmAdventurerGuildAccount() {
-    if (!isAccountPanelOpen() || !adventurerGuildChanged()) {
-        appendOutput('沒有尚未儲存的帳號角色變更。(先輸入 guild account &lt;角色&gt; 移動角色)\n');
-        return;
-    }
-    confirmAdventurerGuild();
-}
-
 function resetAdventurerGuild() {
     if (!adventurerGuild.data || adventurerGuild.pending) return;
     openAdventurerGuildPanel(adventurerGuild.mode, { ...adventurerGuild.data, message: '' });
@@ -535,9 +407,7 @@ function resetAdventurerGuild() {
 
 function confirmAdventurerGuild() {
     if (!adventurerGuild.data || adventurerGuild.pending || !adventurerGuildChanged()) return;
-    const payload = adventurerGuild.mode === 'account'
-        ? { action: 'saveAccount', members: adventurerGuild.left.map(c => c.name) }
-        : { action: 'applyLocker', deposit: adventurerGuildDepositUids(), withdraw: adventurerGuildWithdrawUids() };
+    const payload = { action: 'applyLocker', deposit: adventurerGuildDepositUids(), withdraw: adventurerGuildWithdrawUids() };
     if (!sendAdventurerGuild(payload)) {
         setAdventurerGuildBanner('尚未連線，請稍候再試', 'error');
         return;
@@ -548,12 +418,8 @@ function confirmAdventurerGuild() {
 }
 
 function updateAdventurerGuildPanel(data) {
-    if (data.action === 'account' && data.toggle) {
-        toggleAdventurerGuildAccount(data);
-    } else if (data.action === 'account' || data.action === 'locker' || data.action === 'bag') {
+    if (data.action === 'locker' || data.action === 'bag') {
         openAdventurerGuildPanel(data.action, data);
-    } else if (data.action === 'confirmAccount') {
-        confirmAdventurerGuildAccount();
     } else if (data.action === 'error') {
         if (adventurerGuildPanel.hidden) return;
         adventurerGuild.pending = false;

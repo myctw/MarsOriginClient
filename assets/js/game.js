@@ -1544,6 +1544,7 @@ function updateProfile(p) {
     $('mailStatus').textContent = p.mailVerified ? '已驗證' : p.mail ? '未驗證' : '未設定';
     // 信箱已驗證:信箱列與驗證列都不再顯示;還沒設定信箱時先不顯示驗證碼欄
     $('mailRow').hidden = p.mailVerified === true;
+    $('mailBonusHint').hidden = p.mailVerified === true;
     $('verifyRow').hidden = p.mailVerified || !p.mail;
     // 已經寄過驗證碼:按鈕改成「再次發送」(伺服器的訊息會說明還要等多久)
     $('sendVerifyMailButton').textContent = p.mailCodeSent ? '再次發送' : '發送驗證信';
@@ -1718,7 +1719,7 @@ const MESSAGE_HANDLERS = {
     casino: data => updateCasino(data),
     // 英雄額外屬性點數的分配畫面在 hero.js
     heroAttr: data => updateHeroAttrPanel(data),
-    // 冒險者商會 (帳號角色、寄物櫃) 在 adventurerguild.js
+    // 冒險者商會 (寄物櫃、背包擴充) 在 adventurerguild.js
     adventurerGuild: data => updateAdventurerGuildPanel(data),
     // 留言板看板在 bulletin.js
     bulletin: data => updateBulletinPanel(data),

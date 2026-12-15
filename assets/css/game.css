@@ -450,6 +450,8 @@ body.theme-dark-fantasy .status-combat[hidden] {
 #settingsPanel .account-row .form-control { flex: 1 1 auto; min-width: 0; }
 #settingsPanel .account-mail { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #settingsPanel .account-mail-status { flex: 0 0 auto; }
+#settingsPanel .account-bonus-hint { margin: 0 0 6px; color: #f0d79b; font-size: 14px; }
+#settingsPanel .account-bonus-hint[hidden] { display: none; }
 #settingsPanel .account-danger { margin-top: 8px; color: #ff6b6b; border-color: #ff6b6b; }
 /* 修改密碼 (信箱驗證後顯示) */
 #settingsPanel .password-change { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ffffff22; }

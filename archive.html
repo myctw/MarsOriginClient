@@ -256,24 +256,19 @@
             <ol class="guild-levels" id="guildLevels"></ol>
 
             <h2>個人聲望</h2>
-            <p>完成公會任務也會提升冒險者公會的個人聲望。聲望由同一個帳號 (冒險者商會的帳號角色) 裡的角色共享，每個帳號每天只有第一則完成的公會任務會給聲望；全服的建設點則每一則都算。聲望到達每一個階級，都能得到專屬的好處。在遊戲裡輸入 <code>guild</code>，或點快捷列的「聲望」，就能看到自己的聲望。</p>
+            <p>完成公會任務也會提升冒險者公會的個人聲望。聲望由同一個帳號 (同一個已驗證信箱) 裡的角色共享，每個帳號每天只有第一則完成的公會任務會給聲望；全服的建設點則每一則都算。聲望到達每一個階級，都能得到專屬的好處。在遊戲裡輸入 <code>guild</code>，或點快捷列的「聲望」，就能看到自己的聲望。</p>
             <table class="rep-tiers">
                 <thead><tr><th scope="col">階級</th><th scope="col">需要聲望</th><th scope="col">好處</th></tr></thead>
                 <tbody id="repTiers"></tbody>
             </table>
 
             <h2 id="services">冒險者商會的擴充</h2>
-            <p>七座主城的冒險者商會提供帳號共用的服務。全服公會等級與帳號的公會聲望會免費增加帳號角色上限與寄物櫃格數，也可以在商會付費擴充。付費擴充的費用都從<strong>寄物櫃存款</strong>扣除，需要先完成信箱驗證。在遊戲裡對商會服務生輸入 <code>adventurerguild</code> 查看。</p>
+            <p>七座主城的冒險者商會提供帳號共用的服務。全服公會等級與帳號的公會聲望會免費增加寄物櫃格數，也可以在商會付費擴充。付費擴充的費用都從<strong>寄物櫃存款</strong>扣除，需要先完成信箱驗證。在遊戲裡對商會服務生輸入 <code>adventurerguild</code> 查看。</p>
             <p id="servicesStatus" class="archive-status" hidden></p>
             <div class="service-grid">
-                <section class="card service-card" aria-labelledby="serviceRosterTitle">
-                    <h3 id="serviceRosterTitle">帳號角色上限</h3>
-                    <p class="meta">同一個已驗證信箱的角色是一個帳號，帳號內的角色共用寄物櫃與聲望。帳號角色擴充是一次性購買，永久有效，依序購買。</p>
-                    <table class="service-table"><thead><tr><th scope="col">來源</th><th scope="col">效果</th><th scope="col">條件 / 費用</th></tr></thead><tbody id="serviceRoster"></tbody></table>
-                </section>
                 <section class="card service-card" aria-labelledby="serviceLockerTitle">
                     <h3 id="serviceLockerTitle">冒險者寄物櫃格數</h3>
-                    <p class="meta" id="serviceLockerNote">寄物櫃擴充是訂閱制，訂閱時立即扣一期；到期後帳號角色登入時自動續扣，存款不足就結束訂閱，超過格數的物品只能取出。</p>
+                    <p class="meta" id="serviceLockerNote">寄物櫃擴充是訂閱制，訂閱時立即扣一期；到期後帳號內的角色登入時自動續扣，存款不足就結束訂閱，超過格數的物品只能取出。</p>
                     <table class="service-table"><thead><tr><th scope="col">來源</th><th scope="col">效果</th><th scope="col">條件 / 費用</th></tr></thead><tbody id="serviceLocker"></tbody></table>
                 </section>
                 <section class="card service-card" aria-labelledby="serviceBagTitle">

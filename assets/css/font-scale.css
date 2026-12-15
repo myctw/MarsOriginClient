@@ -16,6 +16,7 @@
 #settingsPanel .settings-group-body .settings-notification-option { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .settings-option-hint { font-size: 0.85em; }
 #settingsPanel .settings-reset-button, #settingsPanel .form-control, #settingsPanel .form-select, #settingsPanel .form-select option, #settingsPanel .account-row label, #settingsPanel .redeem-code-row label, #settingsPanel .settings-credential-row label, #settingsPanel .account-mail-status, #settingsPanel #savedAccountLabel, #settingsPanel output { font-size: calc(14px + var(--font-delta, 0px)); }
+#settingsPanel .account-bonus-hint { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .password-change-status { font-size: calc(13px + var(--font-delta, 0px)); }
 #settingsError { font-size: calc(13px + var(--font-delta, 0px)); }
 .dot-float { font-size: 1.1em; }
@@ -209,6 +210,7 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-btn { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-note { font-size: calc(13px + var(--font-delta, 0px)); }
 .inv-baginfo { font-size: calc(13px + var(--font-delta, 0px)); }
+.inv-mailbonus { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-activity-row { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-activity-chest { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-activity-title { font-size: calc(13px + var(--font-delta, 0px)); }
