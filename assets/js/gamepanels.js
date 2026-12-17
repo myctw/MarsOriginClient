@@ -422,6 +422,7 @@ function questCard(quest, kind) {
     if (period) head.append(gpEl('span', `gp-badge ${period[1]}`, period[0]));
     if (quest.level) head.append(gpEl('span', 'gp-badge', `Lv${quest.level}`));
     if (kind === 'active' && quest.stageCount) head.append(gpEl('span', 'gp-item-meta', `階段 ${Math.min(quest.stageIndex, quest.stageCount)}/${quest.stageCount}`));
+    if (kind === 'active' && quest.objective && quest.objective.type === 'puzzle') head.append(gpEl('span', 'gp-badge is-puzzle', '謎題'));
     card.append(head);
 
     if (kind === 'done') {
@@ -449,8 +450,8 @@ function questCard(quest, kind) {
             progress.append(gpEl('span', '', label), bar);
             card.append(progress);
         }
-        // 謎題:伺服器不給目標與按鈕
-        if (o && o.type === 'puzzle') card.append(gpEl('p', 'gp-quest-hint', '這是謎題，答案藏在文字裡'));
+        // 謎題:伺服器不給目標與按鈕;只在第 1 階段 (謎題起點) 說明這是謎題,進到下一階段就不再顯示
+        if (o && o.type === 'puzzle' && quest.puzzleStart) card.append(gpEl('p', 'gp-quest-hint', '這是謎題：沒有目標清單，線索藏在文字裡'));
         if (!quest.action && o && (o.type === 'whisper' || o.type === 'give')) {
             const where = o.type === 'whisper' ? `${o.target} 不在這裡` : (o.type === 'give' && !o.owned ? `身上還沒有${o.item}` : '收件人不在這裡');
             card.append(gpEl('p', 'gp-quest-hint', where));

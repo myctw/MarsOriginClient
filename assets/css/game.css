@@ -443,6 +443,9 @@ body.theme-dark-fantasy .status-combat[hidden] {
     box-sizing: border-box;
 }
 #settingsPanel .settings-reset-button { padding-right: 10px; padding-left: 10px; }
+/* 設定面板底部的檔案館連結 (另開視窗):外觀跟按鈕一樣 */
+#settingsPanel .settings-links { margin: 12px 0 0; }
+#settingsPanel .settings-link-button { display: inline-flex; align-items: center; text-decoration: none; }
 #settingsPanel .form-control { padding-right: 10px; padding-left: 10px; }
 #settingsPanel .form-select { padding-right: 28px; padding-left: 10px; background-position: right 8px center; }
 #settingsPanel .account-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }

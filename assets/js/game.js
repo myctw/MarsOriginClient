@@ -1925,12 +1925,38 @@ function isChatCommand(message) {
 
 // 不帶參數時送出輸入框內容
 // silent: true 時不回顯送出的指令文字、也不記錄到指令歷史 (給 [點擊參加] 連結、活動按鈕這類不是玩家手動輸入的指令用)
+// 手機版自己輸入的指令 (不含參數) 有對應的畫面時,直接開畫面、不送伺服器 (網頁版與經典 MUD 模式照舊送文字);
+// 名稱與別名同 src/command/summary.js,畫面同快捷列的按鈕 (gamepanels.js QUICK_PANEL_OPEN、charpanels.js)
+const MOBILE_PANEL_COMMANDS = {
+    score: 'score', sc: 'score',
+    inventory: 'inventory', i: 'inventory',
+    equipment: 'equipment', eq: 'equipment',
+    quest: 'quest', q: 'quest',
+    spell: 'spell', sp: 'spell',
+    who: 'social',
+    activity: 'activity',
+    title: 'title', ti: 'title'
+};
+function openPanelForMobileCommand(message) {
+    if (!isMobileLayout() || isTextMode || isPasswordInput) return false;
+    const panel = MOBILE_PANEL_COMMANDS[message.toLowerCase()];
+    if (!panel) return false;
+    const open = panel === 'title' ? openTitlePanel : QUICK_PANEL_OPEN[panel];
+    if (typeof open !== 'function') return false;
+    open();
+    return true;
+}
+
 function sendMessage(message, { silent = false } = {}) {
     const fromInput = !message;
     if (fromInput) message = inputBox.value.trim();
     if (!message) return;
     if (!isOpen()) {
         appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
+        return;
+    }
+    if (fromInput && openPanelForMobileCommand(message)) {
+        inputBox.select();
         return;
     }
     sendRaw(message);

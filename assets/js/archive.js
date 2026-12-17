@@ -1,4 +1,5 @@
-// 檔案館 (archive.html):四個分頁用網址 # 切換;王國分頁用按鈕切換七座王國 (#kingdom-<王國>)
+// 檔案館 (archive.html):五個分頁用網址 # 切換;王國分頁用按鈕切換七座王國 (#kingdom-<王國>)
+// 資料區:子分頁「地圖」(#map-<world|王國>)、「新手英雄」(#hero-<tank|int|str|dex>,內容讀 assets/data/heroes.json)
 // 冒險者公會與大事紀的資料來自遊戲伺服器 GET /api/archive (src/service/archiveApi.js);
 // 連不上時改用 assets/data/archive.json (npm run build:web 產生:只有定義,等級為 0)
 // 玩家名稱等伺服器資料一律用 textContent 寫入
@@ -13,7 +14,8 @@
         : isLocal ? 'http://localhost:9999/api/archive' : 'https://wssmo.myctw.cc/api/archive';
     const FALLBACK_URL = './assets/data/archive.json';
     const TIMEOUT_MS = 8000;
-    const VIEWS = ['classes', 'kingdoms', 'guild', 'history'];
+    const HEROES_URL = './assets/data/heroes.json';
+    const VIEWS = ['classes', 'kingdoms', 'guild', 'history', 'data'];
     const DEFAULT_KINGDOM = 'haliya';
 
     const $ = id => document.getElementById(id);
@@ -28,53 +30,74 @@
     // ---------- 分頁 ----------
     const views = [...document.querySelectorAll('[data-view]')];
     const viewLinks = [...document.querySelectorAll('[data-view-link]')];
-    const kingdomTabs = [...document.querySelectorAll('[data-kingdom-tab]')];
-    const kingdoms = [...document.querySelectorAll('[data-kingdom]')];
 
-    function selectKingdom(key, focus = false) {
-        if (!kingdoms.some(k => k.dataset.kingdom === key)) key = DEFAULT_KINGDOM;
-        for (const tab of kingdomTabs) {
-            const on = tab.dataset.kingdomTab === key;
-            tab.setAttribute('aria-selected', on ? 'true' : 'false');
-            tab.tabIndex = on ? 0 : -1;
-            if (on && focus) tab.focus();
-        }
-        for (const panel of kingdoms) panel.hidden = panel.dataset.kingdom !== key;
+    // 一組按鈕切換內容:按鈕 data-<name>-tab="<key>",內容 data-<name>="<key>";點選 / 方向鍵切換時把網址 # 換成 hashOf(key)
+    function makeTabs(name, defaultKey, hashOf) {
+        const tabs = [...document.querySelectorAll(`[data-${name}-tab]`)];
+        const panels = [...document.querySelectorAll(`[data-${name}]`)];
+        const keyOf = tab => tab.dataset[`${name}Tab`];
+        const group = { current: defaultKey, onSelect: null };
+        group.select = (key, focus = false) => {
+            if (!panels.some(p => p.dataset[name] === key)) key = defaultKey;
+            group.current = key;
+            for (const tab of tabs) {
+                const on = keyOf(tab) === key;
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+                tab.tabIndex = on ? 0 : -1;
+                if (on && focus) tab.focus();
+            }
+            for (const panel of panels) panel.hidden = panel.dataset[name] !== key;
+            group.onSelect?.(key);
+        };
+        const choose = (key, focus) => {
+            history.replaceState(null, '', `#${hashOf(key)}`);
+            group.select(key, focus);
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => choose(keyOf(tab)));
+            tab.addEventListener('keydown', event => {
+                const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                choose(keyOf(tabs[(index + step + tabs.length) % tabs.length]), true);
+            });
+        });
+        return group;
     }
+
+    const kingdomTabs = makeTabs('kingdom', DEFAULT_KINGDOM, key => `kingdom-${key}`);
+    const mapTabs = makeTabs('map', 'world', key => `map-${key}`);
+    const heroTabs = makeTabs('hero', 'tank', key => `hero-${key}`);
+    // 資料區的子分頁:網址記住子分頁裡目前選的項目 (#map-<key> / #hero-<key>)
+    const subTabs = makeTabs('sub', 'maps', key => (key === 'heroes' ? `hero-${heroTabs.current}` : `map-${mapTabs.current}`));
+    subTabs.onSelect = key => (key === 'heroes' ? heroTabs : mapTabs).select((key === 'heroes' ? heroTabs : mapTabs).current);
 
     function parseHash() {
         const hash = decodeURIComponent(location.hash.slice(1));
         if (hash.startsWith('kingdom-')) return { view: 'kingdoms', kingdom: hash.slice(8) };
-        return { view: VIEWS.includes(hash) ? hash : 'classes', kingdom: null };
+        if (hash.startsWith('map-')) return { view: 'data', sub: 'maps', item: hash.slice(4) };
+        if (hash.startsWith('hero-')) return { view: 'data', sub: 'heroes', item: hash.slice(5) };
+        if (hash === 'maps' || hash === 'heroes') return { view: 'data', sub: hash };
+        return { view: VIEWS.includes(hash) ? hash : 'classes' };
     }
 
     let currentView = null;
     function route() {
-        const { view, kingdom } = parseHash();
+        const { view, kingdom, sub, item } = parseHash();
         for (const section of views) section.hidden = section.dataset.view !== view;
         for (const link of viewLinks) {
             if (link.dataset.viewLink === view) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         }
-        if (view === 'kingdoms') selectKingdom(kingdom || kingdomTabs.find(t => t.getAttribute('aria-selected') === 'true')?.dataset.kingdomTab || DEFAULT_KINGDOM);
+        if (view === 'kingdoms') kingdomTabs.select(kingdom || kingdomTabs.current);
+        if (view === 'data') {
+            if (item) (sub === 'heroes' ? heroTabs : mapTabs).current = item;
+            subTabs.select(sub || subTabs.current);
+        }
         if (view !== currentView) window.scrollTo({ top: 0, behavior: 'instant' });
         currentView = view;
     }
 
-    kingdomTabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => {
-            history.replaceState(null, '', `#kingdom-${tab.dataset.kingdomTab}`);
-            selectKingdom(tab.dataset.kingdomTab);
-        });
-        tab.addEventListener('keydown', event => {
-            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-            if (!step) return;
-            event.preventDefault();
-            const next = kingdomTabs[(index + step + kingdomTabs.length) % kingdomTabs.length];
-            history.replaceState(null, '', `#kingdom-${next.dataset.kingdomTab}`);
-            selectKingdom(next.dataset.kingdomTab, true);
-        });
-    });
     window.addEventListener('hashchange', route);
     route();
     // 網址帶 # 開啟時,瀏覽器載入完成後還會自己捲到該元素 (地圖圖片載入後版面會變):分頁一律從頂端開始
@@ -230,5 +253,46 @@
         }
     }
 
+    // 資料區 → 新手英雄:四類的說明 (intro) 與裝備表 (部位、名稱、出處);id 為 null 的部位顯示「空」
+    const SOURCE_CLASS = { 商店: 'is-shop', 掉落: 'is-drop', 菁英掉落: 'is-elite', 首領掉落: 'is-boss', 世界事件王: 'is-event' };
+    function renderHeroes(data) {
+        const roles = new Map((data.roles || []).map(r => [r.key, r]));
+        for (const panel of document.querySelectorAll('[data-hero]')) {
+            const role = roles.get(panel.dataset.hero);
+            const intro = panel.querySelector('.hero-intro');
+            const paragraphs = (role?.intro || []).filter(t => typeof t === 'string' && t.trim());
+            intro.replaceChildren(...(paragraphs.length
+                ? paragraphs.map(t => el('p', null, t))
+                : [el('p', 'hero-pending', '說明整理中，敬請期待。')]));
+            panel.querySelector('.hero-gear tbody').replaceChildren(...(role?.gear || []).map(g => {
+                const tr = el('tr', g.id ? null : 'is-empty');
+                tr.append(el('th', null, g.slot));
+                tr.firstChild.scope = 'row';
+                const name = el('td', null, g.id ? g.name : '空');
+                if (g.id && g.note) name.append(el('span', 'hg-note', g.note));
+                const source = el('td');
+                if (!g.id) source.textContent = '—';
+                for (const s of g.sources || []) {
+                    const line = el('span', 'hg-src', `${s.area}・${s.npc}`);
+                    line.append(el('span', `hg-type ${SOURCE_CLASS[s.type] || ''}`, s.type));
+                    source.append(line);
+                }
+                tr.append(name, source);
+                return tr;
+            }));
+        }
+        $('heroesStatus').textContent = data.updated ? `資料更新：${data.updated}` : '';
+    }
+
+    async function loadHeroes() {
+        try {
+            renderHeroes(await fetchJson(HEROES_URL, TIMEOUT_MS));
+        } catch {
+            $('heroesStatus').textContent = '暫時無法讀取資料，請稍後再試。';
+            $('heroesStatus').classList.add('is-error');
+        }
+    }
+
     load();
+    loadHeroes();
 })();

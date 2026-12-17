@@ -257,6 +257,7 @@
 .gp-badge.is-done { background: var(--gp-ok); }
 .gp-badge.is-passive { background: #5a4a8a; }
 .gp-badge.is-hero { background: #a67c1a; }
+.gp-badge.is-puzzle { background: #2f7d5b; }
 /* 絕版稱號 (constant/title.js discontinued) */
 .gp-badge.is-discontinued { background: #8a2c22; }
 /* 聲望:尚未達到的階級 / 尚未開放的等級、貢獻排行 (自己那一列標色)、大事紀的連結 */

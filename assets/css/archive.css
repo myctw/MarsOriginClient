@@ -127,3 +127,31 @@
 .kingdom-map img { display: block; width: 100%; height: auto; }
 .kingdom-map a:hover { border-color: #f0c87a; }
 .kingdom-map figcaption { margin-top: 4px; color: #9c8a6a; font-size: 13px; text-align: center; }
+
+/* 資料區:子分頁 (地圖、新手英雄) 用底線分頁;地圖與新手英雄的類型沿用王國的圓角按鈕 (.kingdom-picker) */
+.sub-picker { display: flex; flex-wrap: wrap; gap: 4px; margin: 18px 0 0; border-bottom: 1px solid #5c4a26; }
+.sub-picker button { margin-bottom: -1px; padding: 8px 18px; color: #cbbd9f; font: inherit; font-size: 17px; cursor: pointer; background: none; border: 0; border-bottom: 3px solid transparent; }
+.sub-picker button:hover { color: #fff; }
+.sub-picker button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+.sub-picker button[aria-selected="true"] { color: #f3dc9b; font-weight: 700; border-bottom-color: #f0c87a; }
+.data-panel[hidden], .data-map[hidden], .hero-role[hidden] { display: none; }
+.data-panel { padding-top: 6px; }
+.hero-role { margin: 0 0 18px; padding: 16px 20px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 10px; }
+.hero-role h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 22px; }
+.hero-intro p { margin: 0 0 8px; color: #d8ccb2; line-height: 1.7; }
+.hero-intro .hero-pending { color: #9c8a6a; }
+.hero-gear { margin-top: 10px; }
+.hero-gear th[scope="row"] { color: #f3dc9b; white-space: nowrap; }
+.hero-gear tr.is-empty th, .hero-gear tr.is-empty td { color: #7d6e55; }
+.hg-note { display: block; color: #ffb38a; font-size: 13px; }
+.hg-src { display: block; }
+.hg-type { display: inline-block; margin-left: 6px; padding: 0 7px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; border-radius: 999px; vertical-align: 1px; }
+.hg-type.is-shop { color: #9fd38a; }
+.hg-type.is-drop { color: #cbbd9f; }
+.hg-type.is-elite { color: #69ccf0; }
+.hg-type.is-boss { color: #f0c87a; }
+.hg-type.is-event { color: #ff8a6a; }
+@media (max-width: 600px) {
+    .hero-role { padding: 12px; }
+    .hero-gear th, .hero-gear td { padding: 6px; font-size: 14px; }
+}

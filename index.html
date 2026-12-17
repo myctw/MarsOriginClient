@@ -159,7 +159,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=9ea7948869">
+    <link rel="stylesheet" href="./assets/css/game.css?v=4d38370076">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=fb8c7106b8" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=3a50cb7545" media="(min-width: 769px)">
@@ -170,7 +170,7 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=0fe63315ef">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=6da86f9105">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=c979dd1ee8">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=8c734ba25e">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
@@ -427,6 +427,10 @@
                                 </div>
                             </fieldset>
                         </div>
+                        <!-- 檔案館 (另開視窗):職業、王國、公會、地圖與新手裝備等資料 -->
+                        <p class="settings-links">
+                            <a id="settingsArchiveLink" class="settings-reset-button settings-link-button" href="https://marsorigin.myctw.cc/archive.html" target="_blank" rel="noopener">📜 檔案館</a>
+                        </p>
                         <div id="settingsError" role="status" aria-live="polite"></div>
                     </section>
                 </div>
@@ -1290,14 +1294,14 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=67c2f3c300"></script>
+    <script src="./assets/js/game.js?v=d4e7c0cf74"></script>
     <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
     <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=40d6e50004"></script>
     <script src="./assets/js/adventurerguild.js?v=70986fc4ab"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=c65efa4323"></script>
+    <script src="./assets/js/gamepanels.js?v=5f04e87080"></script>
     <script src="./assets/js/charpanels.js?v=0c4d1b2a66"></script>
     <script src="./assets/js/hotbar.js?v=18775907db"></script>
     <script src="./assets/js/guide.js?v=b2051c2442"></script>

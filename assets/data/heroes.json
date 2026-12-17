@@ -1,0 +1,90 @@
+{
+  "//": "檔案館「資料區 → 新手英雄」(archive.html、assets/js/archive.js 讀取)。intro:每一類的說明段落;gear:Lv45 以上最容易取得的裝備 (排除 tier 2 與團隊區域),id 為 null 表示沒有合適的裝備。tests/archive_page.case.js 會檢查名稱與出處是否和區域檔一致",
+  "updated": "2026/12/16",
+  "roles": [
+    {
+      "key": "tank",
+      "name": "坦克",
+      "intro": [],
+      "gear": [
+        {"slot": "頭部", "id": 15807, "name": "矮人鐵盔(dwarf helm)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "矮人族守衛", "type": "掉落"}]},
+        {"slot": "項鍊", "id": 16702, "name": "荊棘頸環(thorn collar)", "level": 45, "sources": [{"area": "瘴氣荒原", "npc": "紫色荊棘怪", "type": "掉落"}]},
+        {"slot": "披風", "id": 16618, "name": "骨羽斗篷(bonewing mantle)", "level": 50, "sources": [{"area": "薩麥爾之陵", "npc": "墮落醫神─薩麥爾", "type": "首領掉落"}]},
+        {"slot": "衣服", "id": 15808, "name": "矮人鎖子甲(dwarf chainmail)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "矮人族戰士", "type": "掉落"}]},
+        {"slot": "手腕", "id": 15811, "name": "矮人護腕(dwarf bracer)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "矮人族戰士、矮人拳師、古代守衛傀儡", "type": "掉落"}, {"area": "鐵鬚村", "npc": "戰斧教官格倫", "type": "菁英掉落"}]},
+        {"slot": "腰帶", "id": 15823, "name": "矮人寬腰帶(dwarf belt)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}]},
+        {"slot": "手套", "id": 15824, "name": "礦工手套(miner gloves)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "墮落礦工", "type": "掉落"}]},
+        {"slot": "腿部", "id": 15810, "name": "矮人脛甲(dwarf greaves)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "矮人族戰士", "type": "掉落"}]},
+        {"slot": "腳部", "id": 15822, "name": "矮人皮靴(dwarf boots)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "石像鬼", "type": "掉落"}]},
+        {"slot": "戒指", "id": 16707, "name": "紫雷戒指(purple thunder ring)", "level": 47, "sources": [{"area": "瘴氣荒原", "npc": "沼氣魔獸-狼", "type": "掉落"}]},
+        {"slot": "照明", "id": null},
+        {"slot": "盾牌", "id": 15803, "name": "矮人圓盾(dwarf round shield)", "level": 50, "sources": [{"area": "鐵鬚村", "npc": "防具商烏爾夫", "type": "商店"}, {"area": "鐵鬚村", "npc": "矮人族守衛", "type": "掉落"}, {"area": "鐵鬚村", "npc": "戰斧教官格倫", "type": "菁英掉落"}]},
+        {"slot": "武器 (斧)", "id": null},
+        {"slot": "武器 (長槍)", "id": 16710, "name": "永恆之槍(eternal lance)", "level": 47, "sources": [{"area": "瘴氣荒原", "npc": "岩石巨人", "type": "菁英掉落"}], "note": "雙手武器，不能搭配盾牌"}
+      ]
+    },
+    {
+      "key": "int",
+      "name": "智力系",
+      "intro": [],
+      "gear": [
+        {"slot": "頭部", "id": 16701, "name": "孢子頭巾(spore hood)", "level": 45, "sources": [{"area": "瘴氣荒原", "npc": "毒蘑菇", "type": "掉落"}]},
+        {"slot": "項鍊", "id": 16626, "name": "聖血頸鍊(holy blood pendant)", "level": 50, "sources": [{"area": "薩麥爾之陵", "npc": "第一號試煉體", "type": "首領掉落"}]},
+        {"slot": "披風", "id": 40016, "name": "暮光披風(twilight cape)", "level": 50, "sources": [{"area": "世界事件", "npc": "蛇夫座 夏依娜、天鷹座 魔鈴、暗黑天鵝座", "type": "世界事件王"}]},
+        {"slot": "衣服", "id": 14801, "name": "魔雲鏡袍(magic cloud robe)", "level": 50, "sources": [{"area": "雲端", "npc": "雲巫師", "type": "掉落"}]},
+        {"slot": "手腕", "id": 16715, "name": "毒蟒護腕(python scale bracer)", "level": 48, "sources": [{"area": "瘴氣荒原", "npc": "巨大毒蟒", "type": "首領掉落"}]},
+        {"slot": "腰帶", "id": null},
+        {"slot": "手套", "id": 40002, "name": "星軌絲手套(stellar silken glove)", "level": 50, "sources": [{"area": "世界事件", "npc": "蛇夫座 夏依娜、天鷹座 魔鈴、暗黑天鵝座", "type": "世界事件王"}]},
+        {"slot": "腿部", "id": 12107, "name": "神舞綁腿(divinedance leggings)", "level": 50, "sources": [{"area": "音樂之都", "npc": "潔蘿麗", "type": "首領掉落"}]},
+        {"slot": "腳部", "id": 12106, "name": "戰舞靴(wardance boots)", "level": 50, "sources": [{"area": "音樂之都", "npc": "潔蘿麗", "type": "首領掉落"}], "note": "限盜賊、走唱藝人"},
+        {"slot": "戒指", "id": 16713, "name": "沼光指環(miasma glow ring)", "level": 48, "sources": [{"area": "瘴氣荒原", "npc": "黑暗法師", "type": "菁英掉落"}]},
+        {"slot": "戒指", "id": 16707, "name": "紫雷戒指(purple thunder ring)", "level": 47, "sources": [{"area": "瘴氣荒原", "npc": "沼氣魔獸-狼", "type": "掉落"}]},
+        {"slot": "照明", "id": 40007, "name": "奧術之球(arcane orb)", "level": 50, "sources": [{"area": "世界事件", "npc": "蛇夫座 夏依娜、天鷹座 魔鈴、暗黑天鵝座", "type": "世界事件王"}]},
+        {"slot": "武器 (雙手杖)", "id": 11104, "name": "使者法杖(staff of master)", "level": 50, "sources": [{"area": "菲尼克斯城", "npc": "魔法使", "type": "菁英掉落"}]},
+        {"slot": "武器 (樂器)", "id": 16718, "name": "蛇鱗號角(serpent scale horn)", "level": 48, "sources": [{"area": "瘴氣荒原", "npc": "巨大毒蟒", "type": "首領掉落"}]},
+        {"slot": "武器 (劍)", "id": 16717, "name": "蟒骨魔劍(python bone sword)", "level": 48, "sources": [{"area": "瘴氣荒原", "npc": "巨大毒蟒", "type": "首領掉落"}]}
+      ]
+    },
+    {
+      "key": "str",
+      "name": "力量系",
+      "intro": [],
+      "gear": [
+        {"slot": "頭部", "id": 15507, "name": "蠻族頭盔(savage helmet)", "level": 50, "sources": [{"area": "洛克島", "npc": "古納德城門守衛", "type": "菁英掉落"}]},
+        {"slot": "項鍊", "id": 40005, "name": "虎牙項圈(tiger fang collar)", "level": 49, "sources": [{"area": "世界事件", "npc": "蛇夫座 夏依娜、天鷹座 魔鈴、暗黑天鵝座", "type": "世界事件王"}]},
+        {"slot": "披風", "id": 15603, "name": "古納德披風(Gunard cape)", "level": 50, "sources": [{"area": "古納德城", "npc": "貝魯特", "type": "首領掉落"}]},
+        {"slot": "衣服", "id": 15627, "name": "黑騎士鎧(dark knight armor)", "level": 50, "sources": [{"area": "古納德城", "npc": "黑騎士近衛隊", "type": "掉落"}]},
+        {"slot": "手腕", "id": 16705, "name": "怒濤護臂(raging tide bracer)", "level": 46, "sources": [{"area": "瘴氣荒原", "npc": "吞噬者", "type": "掉落"}]},
+        {"slot": "腰帶", "id": null},
+        {"slot": "手套", "id": 16623, "name": "縫合手套(stitched gauntlets)", "level": 50, "sources": [{"area": "薩麥爾之陵", "npc": "第一號試煉體", "type": "首領掉落"}]},
+        {"slot": "腿部", "id": 15626, "name": "黑騎士脛甲(dark knight leggings)", "level": 50, "sources": [{"area": "古納德城", "npc": "黑騎士近衛隊", "type": "掉落"}]},
+        {"slot": "腳部", "id": 14804, "name": "紅雲靴(red cloud boots)", "level": 50, "sources": [{"area": "雲端", "npc": "紅身黃紋巨蜈蚣", "type": "掉落"}]},
+        {"slot": "戒指", "id": null},
+        {"slot": "照明", "id": null},
+        {"slot": "武器 (雙手斧)", "id": 15606, "name": "古納德刀斧(Gunard blade)", "level": 50, "sources": [{"area": "古納德城", "npc": "古納德城巡邏守衛", "type": "掉落"}]},
+        {"slot": "武器 (長槍)", "id": 15625, "name": "黑騎士長槍(dark knight lance)", "level": 50, "sources": [{"area": "古納德城", "npc": "黑騎士近衛隊", "type": "掉落"}]},
+        {"slot": "武器 (爪)", "id": 16709, "name": "虎牙爪套(tiger fang claw)", "level": 47, "sources": [{"area": "瘴氣荒原", "npc": "沼氣魔獸-虎", "type": "掉落"}]}
+      ]
+    },
+    {
+      "key": "dex",
+      "name": "敏捷系",
+      "intro": [],
+      "gear": [
+        {"slot": "頭部", "id": 40015, "name": "有勝綁帶(you-win scarf)", "level": 50, "sources": [{"area": "世界事件", "npc": "蛇夫座 夏依娜、天鷹座 魔鈴、暗黑天鵝座", "type": "世界事件王"}]},
+        {"slot": "項鍊", "id": 16702, "name": "荊棘頸環(thorn collar)", "level": 45, "sources": [{"area": "瘴氣荒原", "npc": "紫色荊棘怪", "type": "掉落"}]},
+        {"slot": "披風", "id": 16704, "name": "獵鷹羽衣(falcon feather cape)", "level": 46, "sources": [{"area": "瘴氣荒原", "npc": "沼氣魔獸-獵鷹", "type": "掉落"}]},
+        {"slot": "衣服", "id": 15608, "name": "古納德皮甲(Gunard armor)", "level": 50, "sources": [{"area": "古納德城", "npc": "古納德城巡邏守衛", "type": "掉落"}]},
+        {"slot": "手腕", "id": 16705, "name": "怒濤護臂(raging tide bracer)", "level": 46, "sources": [{"area": "瘴氣荒原", "npc": "吞噬者", "type": "掉落"}]},
+        {"slot": "腰帶", "id": null},
+        {"slot": "手套", "id": 16623, "name": "縫合手套(stitched gauntlets)", "level": 50, "sources": [{"area": "薩麥爾之陵", "npc": "第一號試煉體", "type": "首領掉落"}]},
+        {"slot": "腿部", "id": 15626, "name": "黑騎士脛甲(dark knight leggings)", "level": 50, "sources": [{"area": "古納德城", "npc": "黑騎士近衛隊", "type": "掉落"}]},
+        {"slot": "腳部", "id": 14804, "name": "紅雲靴(red cloud boots)", "level": 50, "sources": [{"area": "雲端", "npc": "紅身黃紋巨蜈蚣", "type": "掉落"}]},
+        {"slot": "戒指", "id": 16707, "name": "紫雷戒指(purple thunder ring)", "level": 47, "sources": [{"area": "瘴氣荒原", "npc": "沼氣魔獸-狼", "type": "掉落"}]},
+        {"slot": "照明", "id": null},
+        {"slot": "武器 (匕首)", "id": 15505, "name": "赤銹小刀(red rust knife)", "level": 50, "sources": [{"area": "洛克島", "npc": "赤肌鬼", "type": "掉落"}]},
+        {"slot": "武器 (劍)", "id": 15501, "name": "風刃長劍(wind longsword)", "level": 50, "sources": [{"area": "洛克島", "npc": "黑妖精隊長", "type": "菁英掉落"}]}
+      ]
+    }
+  ]
+}
