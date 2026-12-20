@@ -159,9 +159,11 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=4d38370076">
+    <link rel="stylesheet" href="./assets/css/game.css?v=7c6386a243">
+    <!-- 文字顏色的語意色盤 (<span class="c-…">):由 tools/build_web.js 依 src/constant/colors.js 產生 -->
+    <link rel="stylesheet" href="./assets/css/colors.css?v=2ca37567a6">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
-    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=fb8c7106b8" media="(max-width: 768px)">
+    <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=462029ddd1" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=3a50cb7545" media="(min-width: 769px)">
     <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=a6df5bbbe7">
     <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=783e1e54ee">
@@ -170,12 +172,12 @@
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=0fe63315ef">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=c979dd1ee8">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=5b870894fc">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=8c734ba25e">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=af42faa92b">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=bcdb177283">
 </head>
 <body class="container-fluid p-0 theme-dark-fantasy">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
@@ -369,10 +371,23 @@
                             <fieldset id="accountSection" class="settings-group settings-login-only" data-settings-group="character" hidden>
                                 <legend><button class="settings-group-toggle" type="button" aria-expanded="false">角色</button></legend>
                                 <div class="settings-group-body">
+                                    <!-- 中文名 (含名字顏色):按「修改名稱」開小視窗 (game.js openNameEdit;伺服器 src/service/nameColor.js) -->
                                     <div class="account-row">
-                                        <label for="cnNameInput">中文名</label>
-                                        <input id="cnNameInput" name="cnName" class="form-control" type="text" maxlength="8" autocomplete="off">
-                                        <button id="cnNameButton" class="settings-reset-button" type="button">發送</button>
+                                        <label>中文名</label>
+                                        <span id="cnNameDisplay" class="name-display"></span>
+                                        <button id="nameEditButton" class="settings-reset-button" type="button">修改名稱</button>
+                                    </div>
+                                    <div id="nameEditDialog" class="name-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="nameEditTitle" hidden>
+                                        <div class="name-edit-title" id="nameEditTitle">修改名稱</div>
+                                        <input id="nameEditInput" class="form-control" type="text" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="nameEditHint">
+                                        <div id="nameEditColors" class="name-edit-colors" role="group" aria-label="在游標位置插入顏色"></div>
+                                        <div class="name-edit-preview-label">預覽</div>
+                                        <div id="nameEditPreview" class="name-edit-preview"></div>
+                                        <p id="nameEditHint" class="name-edit-hint"></p>
+                                        <div class="name-edit-actions">
+                                            <button id="nameEditCancel" class="settings-reset-button" type="button">取消</button>
+                                            <button id="nameEditSubmit" class="settings-reset-button" type="button">送出</button>
+                                        </div>
                                     </div>
                                     <div class="redeem-code-row">
                                         <label for="redeemCodeInput">兌換碼</label>
@@ -437,21 +452,38 @@
             </div>
             <!-- 手機版的技能 / 藥水快捷鍵固定區域 (hotbar.js placeHotbar 把 #hotbar 移進來,不能拖曳);網頁版不使用 -->
             <div id="hotbarSlot" class="hotbar-slot" hidden></div>
-            <div id="chatArea"></div>
+            <!-- 手機版:chatArea 旁的兩個直長按鈕「對話 / 地圖」(右手模式在最右側,否則在最左側),預設對話;
+                 地圖顯示附近地圖 (layout-mobile.js),點相鄰房間移動。網頁版 .chat-dock 是 display: contents,排版不變 -->
+            <div id="chatDock" class="chat-dock">
+                <div id="chatArea"></div>
+                <div id="mobileMap" class="mobile-map" aria-label="附近地圖">
+                    <div id="mobileMapTitle" class="mobile-map-title"></div>
+                    <svg id="mobileMapSvg" role="img" aria-label="附近地圖,點相鄰房間移動"></svg>
+                    <p id="mobileMapEmpty" class="mobile-map-empty" hidden>這裡看不到地圖</p>
+                </div>
+                <div class="chat-dock-switch" role="tablist" aria-label="對話 / 地圖">
+                    <button type="button" role="tab" data-chat-view="chat" aria-selected="true">對話</button>
+                    <button type="button" role="tab" data-chat-view="map" aria-selected="false">地圖</button>
+                </div>
+            </div>
             <!-- 戰鬥極簡模式 (config 16):戰鬥中蓋在 chatArea 上,左方玩家、右方對手的名牌,傷害數字從名牌上方飄起;
-                 位置由 game.js 對齊 chatArea。名牌兩行:名稱、血量百分比 (置中)。
-                 普通攻擊 (傷害、閃躲、招架) 飄在名牌右上;技能 (前綴技能名稱) 飄在左上 -->
+                 位置由 game.js 對齊 chatArea。名牌灰底,血條 (自己藍、對手紅) 由左往右填滿,生命減少時從右邊往左縮。
+                 名牌兩行:名稱、血量百分比 (置中);有隊友 / 其他交戰中的 NPC 時,那一側改成一行「名稱 百分比」,
+                 最上面是自己 / 目前目標,下面依序是隊友 (#combatTeamList) / 其他 NPC (#combatEnemyList)。
+                 飄字只有自己與目前目標之間的傷害:普通攻擊 (傷害、閃躲、招架) 飄在名牌右上;技能 (前綴技能名稱) 飄在左上 -->
             <div id="combatMini" class="combat-mini" hidden aria-hidden="true">
                 <div class="combat-units">
                     <div class="combat-unit is-self">
                         <div class="combat-lane is-skill" id="combatSelfSkill"></div>
                         <div class="combat-lane is-hit" id="combatSelfHit"></div>
-                        <div class="combat-name"><span id="combatSelfName"></span><span class="combat-hp" id="combatSelfHp"></span></div>
+                        <div class="combat-name" id="combatSelfBlock"><span id="combatSelfName"></span><span class="combat-hp" id="combatSelfHp"></span></div>
+                        <div class="combat-list" id="combatTeamList"></div>
                     </div>
                     <div class="combat-unit is-target">
                         <div class="combat-lane is-skill" id="combatTargetSkill"></div>
                         <div class="combat-lane is-hit" id="combatTargetHit"></div>
-                        <div class="combat-name"><span id="combatTargetName"></span><span class="combat-hp" id="combatTargetHp"></span></div>
+                        <div class="combat-name" id="combatTargetBlock"><span id="combatTargetName"></span><span class="combat-hp" id="combatTargetHp"></span></div>
+                        <div class="combat-list" id="combatEnemyList"></div>
                     </div>
                 </div>
                 <div class="combat-end" id="combatEnd" hidden>戰鬥結束</div>
@@ -1032,7 +1064,7 @@
         </div>
     </section>
     <!-- 聲望:社交畫面的子頁面「聲望」(快捷列「社交」;charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
-         「個人」分頁下面再分聲望種類 (#reputationSub,目前只有冒險者公會):數值、階級、每一階的門檻與好處;
+         「個人」分頁下面再分聲望種類 (#reputationSub,冒險者公會與七大主城,放不下時換行):數值、階級、每一階的門檻與好處;
          「全服」全服公會等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
          「大事紀」事件紀錄簿 (db/history.json),日期在前。純文字模式改送 guild (另有 guild level、guild rank、history 指令) -->
     <section id="reputationPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="reputationPanelTitle" hidden>
@@ -1294,16 +1326,16 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=d4e7c0cf74"></script>
-    <script src="./assets/js/layout-web.js?v=43a2a3cb13"></script>
-    <script src="./assets/js/layout-mobile.js?v=c898775e00"></script>
+    <script src="./assets/js/game.js?v=a62b443c6f"></script>
+    <script src="./assets/js/layout-web.js?v=30ac15011d"></script>
+    <script src="./assets/js/layout-mobile.js?v=f4da772d9f"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=40d6e50004"></script>
-    <script src="./assets/js/adventurerguild.js?v=70986fc4ab"></script>
+    <script src="./assets/js/adventurerguild.js?v=285a622771"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=5f04e87080"></script>
-    <script src="./assets/js/charpanels.js?v=0c4d1b2a66"></script>
-    <script src="./assets/js/hotbar.js?v=18775907db"></script>
+    <script src="./assets/js/gamepanels.js?v=e325d0ef2b"></script>
+    <script src="./assets/js/charpanels.js?v=80ec6bab45"></script>
+    <script src="./assets/js/hotbar.js?v=a3045efb53"></script>
     <script src="./assets/js/guide.js?v=b2051c2442"></script>
     <script src="./assets/js/auth.js?v=dadcf5301d"></script>
     <script src="./assets/js/areamap.js?v=0f4da49d1f"></script>

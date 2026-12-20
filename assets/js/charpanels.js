@@ -8,7 +8,7 @@ Object.assign(GP_PANELS, { train: $('trainPanel'), spell: $('spellPanel'), title
 
 function cpRequest(key, action) {
     if (gpSend(key, { action })) return true;
-    appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
+    appendOutput('<span class="c-red">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
     return false;
 }
 
@@ -182,7 +182,7 @@ function whoRow(player) {
     if (more.length) head.type = 'button';
     const name = gpEl('span', 'gp-item-name');
     if (player.title) name.append(cpTitleChip(player.title.name, player.title.color), ' ');
-    name.append(`${player.cnName}(${player.name})`);
+    name.append(richText(`${player.coloredCnName ?? player.cnName}(${player.name})`));
     if (player.self) name.append(gpEl('span', 'gp-badge is-done', '你'));
     else if (player.teammate) name.append(gpEl('span', 'gp-badge is-done', '隊友'));
     if (player.hero) name.append(gpEl('span', 'gp-badge is-hero', '英雄'));
@@ -357,7 +357,7 @@ function renderStatusSections(d) {
 
 function renderStatusPanel() {
     const d = statusState.data;
-    $('statusPanelSub').textContent = d ? `${d.cnName}(${d.name}) · Lv${d.level} ${d.className}${d.hero ? ' · 英雄' : ''}` : '';
+    setRichText($('statusPanelSub'), d ? `${d.coloredCnName ?? d.cnName}(${d.name}) · Lv${d.level} ${d.className}${d.hero ? ' · 英雄' : ''}` : '');
     $('statusList').replaceChildren(...(d ? renderStatusSections(d) : []));
     $('statusEmpty').hidden = Boolean(d);
 }

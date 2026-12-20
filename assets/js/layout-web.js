@@ -21,9 +21,13 @@ function svgElement(name, attributes = {}) {
     return element;
 }
 
+// 手機的附近地圖 (layout-mobile.js) 也用這些函式畫,只是畫在 #mobileMapSvg
+const MAP_NODE_WIDTH = 156;
+const MAP_NODE_HEIGHT = 64;
+
 function addMapNode(room, { x, y }, isCurrent, direction) {
-    const width = 156;
-    const height = 64;
+    const width = MAP_NODE_WIDTH;
+    const height = MAP_NODE_HEIGHT;
     const group = svgElement('g', {
         class: `map-room-node${isCurrent ? ' current' : ''}${direction ? ' neighbor' : ''}`,
         transform: `translate(${x - width / 2}, ${y - height / 2})`
@@ -52,11 +56,15 @@ function addMapNode(room, { x, y }, isCurrent, direction) {
     drawTarget.append(group);
 }
 
-function addMapLink(from, to, direction, vertical) {
+function addMapLink(from, to, direction, vertical, withLabel) {
     const line = svgElement('line', {
         class: `map-link${vertical ? ' vertical' : ''}`,
         x1: from.x, y1: from.y, x2: to.x, y2: to.y
     });
+    if (!withLabel) {
+        drawTarget.append(line);
+        return;
+    }
     const label = svgElement('text', {
         class: 'map-direction-label',
         x: (from.x + to.x) / 2,
@@ -67,8 +75,9 @@ function addMapLink(from, to, direction, vertical) {
     drawTarget.append(line, label);
 }
 
-// 畫出房間與連線;pointFor(room) 回傳房間座標;markVertical 時上下樓連線用虛線
-function drawMapRooms(rooms, currentRoom, pointFor, markVertical) {
+// 畫出房間與連線;pointFor(room) 回傳房間座標;markVertical 時上下樓連線用虛線;
+// labels 為 false 時連線不標方向 (手機地圖的房間間距小,方向看位置就知道)
+function drawMapRooms(rooms, currentRoom, pointFor, markVertical, { labels = true } = {}) {
     const roomById = new Map(rooms.map(room => [String(room.id), room]));
     const drawnLinks = new Set();
     for (const room of rooms) {
@@ -79,7 +88,7 @@ function drawMapRooms(rooms, currentRoom, pointFor, markVertical) {
             if (drawnLinks.has(key)) continue;
             drawnLinks.add(key);
             addMapLink(pointFor(room), pointFor(targetRoom), direction,
-                markVertical && VERTICAL_DIRECTIONS.includes(direction));
+                markVertical && VERTICAL_DIRECTIONS.includes(direction), labels);
         }
     }
     const exitByRoomId = new Map(
@@ -146,6 +155,8 @@ function renderMap() {
     $('mapTitle').textContent = data ? data.areaName : '地圖';
     mapSvg.replaceChildren();
     mapSvg.hidden = !currentRoom;
+    // 手機的附近地圖在 layout-mobile.js (這個檔案先載入,呼叫時才查找)
+    if (typeof renderMobileMap === 'function') renderMobileMap();
     if (!currentRoom) {
         if (areaWinOpen()) areaWin.close();
         return;

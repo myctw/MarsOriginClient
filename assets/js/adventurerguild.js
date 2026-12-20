@@ -84,7 +84,7 @@ function renderAdventurerGuildList(listEl, items, side) {
         const { main, sub } = adventurerGuildItemLabel(item);
         const mainEl = document.createElement('span');
         mainEl.className = 'adventurerguild-item-main';
-        mainEl.textContent = main;
+        setRichText(mainEl, main);
         const subEl = document.createElement('span');
         subEl.className = 'adventurerguild-item-sub';
         subEl.textContent = sub;

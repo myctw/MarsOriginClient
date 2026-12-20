@@ -151,6 +151,7 @@
 .gp-item-name { overflow: hidden; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .gp-item-name .gp-rare { color: #b3261e; letter-spacing: -.05em; }
 .gp-item-meta { color: var(--gp-ink-muted); font-size: 12px; }
+.gp-item-note { color: var(--gp-danger); font-size: 12px; font-weight: 700; }
 .gp-item.is-empty .gp-item-meta { color: #8f805f; }
 .gp-slot { display: inline-block; min-width: 3.2em; margin-right: 6px; color: #8a5a1e; font-weight: 700; }
 .gp-item.is-empty .gp-slot { color: var(--gp-muted); }
@@ -268,7 +269,8 @@
 .rp-rank-no { flex: 0 0 3em; text-align: right; color: var(--gp-ink-muted); }
 .rp-rank-name { flex: 1 1 auto; overflow-wrap: anywhere; }
 .rp-rank-pt { flex: 0 0 auto; }
-.rp-sub { margin-top: 0; }
+/* 聲望種類有八種 (冒險者公會 + 七大主城),一行放不下時換行 */
+.rp-sub { margin-top: 0; flex-wrap: wrap; }
 /* 聲望種類 (個人分頁的子分類):比主分頁小、靠左 */
 .rp-sub .gp-tab { flex: 0 0 auto; min-height: 30px; padding: 0 14px; font-size: 13px; border-radius: 15px; }
 .rp-sub[hidden] { display: none; }

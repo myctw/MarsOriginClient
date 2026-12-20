@@ -11,10 +11,11 @@
 const GP_PANELS = { inventory: $('inventoryPanel'), shop: $('shopPanel'), quest: $('questPanel') };
 const gpOnClose = {};
 
+// text 可以含物品名稱的顏色標記 (game.js 的 richText:顏色照樣顯示,其他內容一律當文字)
 function gpEl(tag, className, text) {
     const el = document.createElement(tag);
     if (className) el.className = className;
-    if (text !== undefined && text !== null) el.textContent = text;
+    if (text !== undefined && text !== null) el.append(richText(text));
     return el;
 }
 
@@ -117,7 +118,7 @@ function gpDurability(durability) {
 function gpItemName(view) {
     const name = gpEl('span', 'gp-item-name');
     if (view.rare) name.append(gpEl('span', 'gp-rare', '*'.repeat(view.rare)));
-    name.append(`${view.cnName}(${view.name})`);
+    name.append(richText(`${view.cnName}(${view.name})`));
     if (view.count > 1) name.append(` ×${view.count}`);
     return name;
 }
@@ -147,7 +148,7 @@ function gpItemDetail(view, extra = []) {
     if (view.expireTick) facts.push(`剩餘 ${view.expireTick} 回合`);
     if (view.expiry) facts.push(view.expiry);
     if (view.recycle) facts.push(`可回收 ${view.recycle} 金幣 (回收後消失)`);
-    else if (!view.sellable) facts.push('無法販售 (已交易過)');
+    else if (!view.sellable) facts.push(view.unsellableText || '無法販售 (已交易過)');
     if (facts.length) detail.append(gpEl('p', '', facts.join('　')));
     if (view.stats?.length) {
         const stats = gpEl('ul', 'gp-stats');
@@ -160,8 +161,9 @@ function gpItemDetail(view, extra = []) {
     return detail;
 }
 
-// 一列物品:點名稱展開說明 (展開狀態以 key 記住,重畫後保留);right 是列尾的價格 / 快捷按鈕
-function gpItemRow(view, { key, expanded, slotLabel = '', right = [], detailExtra = [], empty = false }) {
+// 一列物品:點名稱展開說明 (展開狀態以 key 記住,重畫後保留);right 是列尾的價格 / 快捷按鈕;
+// note:名稱下方的紅字 (例如商店不能買的原因;放在按鈕上會把列尾撐開)
+function gpItemRow(view, { key, expanded, slotLabel = '', right = [], detailExtra = [], empty = false, note = '' }) {
     const item = gpEl('li', `gp-item${empty ? ' is-empty' : ''}`);
     const head = gpEl('div', 'gp-item-head');
     const main = gpEl('button', 'gp-item-main');
@@ -176,6 +178,7 @@ function gpItemRow(view, { key, expanded, slotLabel = '', right = [], detailExtr
         return item;
     }
     main.append(gpItemName(view), gpItemMeta(view, slotLabel));
+    if (note) main.append(gpEl('span', 'gp-item-note', note));
     main.setAttribute('aria-expanded', String(expanded.has(key)));
     head.append(main, ...right.filter(Boolean));
     const detail = gpItemDetail(view, detailExtra);
@@ -331,8 +334,11 @@ function renderShop() {
         // limitText:流浪商人的每日限購 (今日剩 n/m)
         right: [view.limitText ? gpEl('span', 'gp-item-meta', view.limitText) : null,
             gpEl('span', 'gp-price', `${gpFormat(view.price)}`),
-            shopActionButton(view.disabled ? view.disabled : '買', view.disabled, { action: 'buy', key: view.key })].filter(Boolean),
-        detailExtra: [view.equipped ? gpEl('p', 'gp-compare', `目前穿著：${view.equipped.label} (Lv${view.equipped.level})`) : null]
+            shopActionButton('買', view.disabled, { action: 'buy', key: view.key })].filter(Boolean),
+        // 不能買的原因 (聲望不足、已買過、金幣不足、背包已滿…) 用紅字放在名稱下方
+        note: view.disabled || '',
+        detailExtra: [view.limitDetail ? gpEl('p', '', view.limitDetail) : null,
+            view.equipped ? gpEl('p', 'gp-compare', `目前穿著：${view.equipped.label} (Lv${view.equipped.level})`) : null]
     })));
     $('shopBuyEmpty').hidden = (d.buy || []).length > 0;
 
@@ -501,7 +507,7 @@ function updateQuestPanel(data) {
 
 function openQuestPanel() {
     if (!gpSend('quest', { action: 'open' })) {
-        appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
+        appendOutput('<span class="c-red">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
     }
 }
 

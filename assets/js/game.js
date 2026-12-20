@@ -2,6 +2,30 @@
 // connect() 由 index.html 在所有腳本載入後呼叫
 const $ = id => document.getElementById(id);
 
+// 名稱裡的顏色:伺服器送 <span class="c-…">文字</span> (色盤在 src/constant/colors.js,CSS 是產生的 assets/css/colors.css)。
+// 圖形畫面不放 HTML (textContent 會把標記原樣顯示、撐破版面),一律經由 richText / setRichText 顯示名稱:
+// 只認得色盤的 class 這一種格式,顏色與文字分開放進 DOM;其他內容照原樣當文字 (不會執行任何 HTML)
+const COLOR_SPAN_RE = /<span class="(c-[a-z]+)">([^<]*)<\/span>/g;
+function richText(text) {
+    const fragment = document.createDocumentFragment();
+    const str = String(text ?? '');
+    let last = 0;
+    for (const match of str.matchAll(COLOR_SPAN_RE)) {
+        if (match.index > last) fragment.append(str.slice(last, match.index));
+        const span = document.createElement('span');
+        span.className = match[1];
+        span.textContent = match[2];
+        fragment.append(span);
+        last = match.index + match[0].length;
+    }
+    if (last < str.length) fragment.append(str.slice(last));
+    return fragment;
+}
+function setRichText(el, text) {
+    el.replaceChildren(richText(text));
+    return el;
+}
+
 // 優先順序: 本機才允許 ?server=ws://host:port  >  本機用開發機  >  正式機
 // 正式站不接受 ?server= 覆寫,避免釣魚伺服器透過連結竊取自動登入的帳密
 const SERVER_URL = (() => {
@@ -18,6 +42,7 @@ const outputTop = $('output-top');
 const outputDiv = $('output');
 const inputBox = $('inputBox');
 const chatArea = $('chatArea');
+const chatDock = $('chatDock');
 const bossEventButton = $('bossEventButton');
 const interactButton = $('interactButton');
 const actionMenu = $('actionMenu');
@@ -238,6 +263,8 @@ function setChatAreaHeight() {
         : Math.max(leftPanelHeight, chatHeight) + verticalPadding;
 
     chatArea.style.height = `${chatHeight}px`;
+    // 手機版:chatArea 與附近地圖放在同一個外框 (#chatDock),外框固定同樣高度,切換時底部區塊不會跳動
+    chatDock.style.height = mobile ? `${chatHeight}px` : '';
     bottomContainer.style.height = `${bottomHeight}px`;
     outputContainer.style.marginBottom = `${bottomHeight}px`;
 
@@ -950,17 +977,21 @@ let combatMiniEnabled = false;
 let combatActive = false;
 let combatEndTimer = null;
 
+// 手機版看地圖時 (layout-mobile.js setChatView) chatArea 隱藏,改蓋在附近地圖上
+const combatAnchor = () => (isMobileLayout() && chatDock.classList.contains('is-map') ? $('mobileMap') : chatArea);
 function layoutCombatMini() {
     if (combatMini.hidden) return;
-    combatMini.style.left = `${chatArea.offsetLeft}px`;
-    combatMini.style.top = `${chatArea.offsetTop}px`;
-    combatMini.style.width = `${chatArea.offsetWidth}px`;
-    combatMini.style.height = `${chatArea.offsetHeight}px`;
+    const anchor = combatAnchor();
+    combatMini.style.left = `${anchor.offsetLeft}px`;
+    combatMini.style.top = `${anchor.offsetTop}px`;
+    combatMini.style.width = `${anchor.offsetWidth}px`;
+    combatMini.style.height = `${anchor.offsetHeight}px`;
 }
 
 function setCombatNames(selfName, targetName) {
-    if (selfName) $('combatSelfName').textContent = selfName;
-    if (targetName) $('combatTargetName').textContent = targetName;
+    // 名字可能帶顏色 (玩家的名字顏色、稀有怪的前綴):用 setRichText
+    if (selfName) setRichText($('combatSelfName'), selfName);
+    if (targetName) setRichText($('combatTargetName'), targetName);
 }
 
 function enterCombatMini(selfName, targetName) {
@@ -971,6 +1002,7 @@ function enterCombatMini(selfName, targetName) {
     combatMini.querySelectorAll('.combat-unit').forEach(unit => { unit.hidden = false; });
     combatMini.hidden = false;
     chatArea.classList.add('is-combat');
+    $('mobileMap').classList.add('is-combat');
     combatActive = true;
     layoutCombatMini();
 }
@@ -980,10 +1012,13 @@ function exitCombatMini({ immediate = false } = {}) {
     if (!combatActive && combatMini.hidden) return;
     combatActive = false;
     chatArea.classList.remove('is-combat');
+    $('mobileMap').classList.remove('is-combat');
     clearTimeout(combatEndTimer);
     combatMini.querySelectorAll('.combat-lane').forEach(lane => lane.replaceChildren());
     $('combatSelfHp').textContent = '';
     $('combatTargetHp').textContent = '';
+    renderCombatSide('self', [], null);
+    renderCombatSide('target', [], null);
     if (immediate) {
         combatMini.hidden = true;
         return;
@@ -1024,10 +1059,48 @@ function showCombatHit(data) {
     removeFloatAfterAnimation(el);
 }
 
-// 名牌第二行:血量百分比 (max 為 0 時不顯示)
+// 名牌的血量百分比 (max 為 0 時不顯示)
 const hpPercent = hp => (hp?.max > 0 ? `${Math.max(0, Math.round(hp.current / hp.max * 100))}%` : '');
+// 血條填滿的比例 (game.css .combat-name --hp);不知道血量時填滿
+const hpFill = hp => (hp?.max > 0 ? `${Math.min(100, Math.max(0, hp.current / hp.max * 100))}%` : '100%');
 
-// status 每 200ms 內有變化就會送:依 fighting 切換;戰鬥中目標改變時更新名牌與血量
+// 名牌清單最多顯示幾個 (自己 / 目前目標以外),其餘顯示「還有 N 個」
+const COMBAT_LIST_MAX = 4;
+
+// 一側的名牌:第一個 (自己 / 目前目標) 加上清單 (隊友 / 其他交戰中的 NPC);有清單時那一側改成一行「名稱 百分比」
+function renderCombatSide(side, others, mainHp) {
+    const unit = combatMini.querySelector(`.combat-unit.is-${side}`);
+    const list = $(side === 'self' ? 'combatTeamList' : 'combatEnemyList');
+    unit.classList.toggle('is-compact', others.length > 0);
+    $(side === 'self' ? 'combatSelfBlock' : 'combatTargetBlock').style.setProperty('--hp', hpFill(mainHp));
+    const shown = others.slice(0, COMBAT_LIST_MAX);
+    // 依序重用名牌元素,血條才會有縮減的動畫
+    const blocks = [...list.querySelectorAll('.combat-name')];
+    shown.forEach((other, index) => {
+        let block = blocks[index];
+        if (!block) {
+            block = document.createElement('div');
+            block.className = 'combat-name';
+            block.append(document.createElement('span'), document.createElement('span'));
+            block.lastChild.className = 'combat-hp';
+            list.append(block);
+        }
+        setRichText(block.firstChild, String(other?.name || ''));
+        block.lastChild.textContent = hpPercent(other?.hp);
+        block.style.setProperty('--hp', hpFill(other?.hp));
+    });
+    blocks.slice(shown.length).forEach(block => block.remove());
+    list.querySelector('.combat-more')?.remove();
+    if (others.length > shown.length) {
+        const more = document.createElement('div');
+        more.className = 'combat-more';
+        more.textContent = `還有 ${others.length - shown.length} 個`;
+        list.append(more);
+    }
+}
+
+// status 每 200ms 內有變化就會送:依 fighting 切換;戰鬥中目標改變時更新名牌與血量。
+// team:同房間的隊友 (不含自己);enemies:其他交戰中的 NPC (不含目前目標),各自顯示在自己 / 目標的名牌下方
 function syncCombatMini(data) {
     if (!combatMiniEnabled) return;
     if (data.fighting) {
@@ -1035,6 +1108,8 @@ function syncCombatMini(data) {
         else setCombatNames(data.selfCn, data.target?.targetCn);
         $('combatSelfHp').textContent = hpPercent(data.hp);
         $('combatTargetHp').textContent = hpPercent(data.target?.targetHp);
+        renderCombatSide('self', Array.isArray(data.team) ? data.team : [], data.hp);
+        renderCombatSide('target', Array.isArray(data.enemies) ? data.enemies : [], data.target?.targetHp);
     } else if (combatActive) {
         exitCombatMini();
     }
@@ -1062,6 +1137,8 @@ function updateChat(data) {
     chatArea.insertAdjacentHTML('beforeend', `<p>${data.msg}</p>`);
     while (chatArea.childNodes.length > MAX_CHAT_LINES) chatArea.firstChild.remove();
     if (stickToBottom) chatArea.scrollTop = chatArea.scrollHeight;
+    // 手機版正在看地圖:「對話」按鈕亮起未讀 (layout-mobile.js)
+    if (typeof markChatUnread === 'function') markChatUnread();
 }
 
 // 每日王城活動的 [參加活動] 浮動按鈕:同時可能有多場活動,只顯示最早開始的一場;
@@ -1177,7 +1254,7 @@ function buildActionMenuItem(item) {
     if (item.note) {
         const note = document.createElement('div');
         note.className = 'scroll-menu-note';
-        note.textContent = item.label;
+        setRichText(note, item.label);
         return note;
     }
     const el = document.createElement('button');
@@ -1203,7 +1280,7 @@ function buildActionMenuItem(item) {
     }
     el.insertAdjacentHTML('afterbegin', icon);
     const label = document.createElement('span');
-    label.textContent = item.label || item.cmd || '';
+    setRichText(label, item.label || item.cmd || '');
     el.append(label);
     if (item.actions) el.insertAdjacentHTML('beforeend', ACTION_MENU_ICONS.more);
     el.title = label.textContent;
@@ -1238,7 +1315,7 @@ function openActionSubMenu(item) {
 // view: 目前顯示的內容 (清單 / 某個對象),房內異動時 refreshOpenActionMenu 依此重畫
 function openActionMenu(owner, getAnchorRect, title, items, { preferAbove = false, animate = true, view = null } = {}) {
     const scrollTop = actionMenuBody.scrollTop;
-    actionMenuTitle.textContent = title || '';
+    setRichText(actionMenuTitle, title || '');
     actionMenuTitle.hidden = !title;
     actionMenuBody.replaceChildren(...items.map(buildActionMenuItem));
     // 刷新時保留捲動位置,不重播展開動畫
@@ -1387,7 +1464,7 @@ document.addEventListener('keydown', event => {
 
 // 名稱 + 生命百分比,例如「哥布林 (35%)」
 function setNameAndHp(nameId, hpId, name, hp) {
-    $(nameId).textContent = name || '';
+    setRichText($(nameId), name || ''); // 名字可能帶顏色 (玩家的名字顏色、稀有怪的前綴)
     $(hpId).textContent = name && hp?.max > 0 ? `(${Math.round(hp.current / hp.max * 100)}%)` : '';
 }
 
@@ -1470,7 +1547,6 @@ function updateEqInv(data) {
     $('inventoryList').innerHTML = data.inv ? linkifyLines(data.inv, data.invCmds) : '無物品';
 }
 
-const cnNameInput = $('cnNameInput');
 // 設定項目由伺服器的 profile.configOptions 提供 (定義在 src/constant/player_config.js),前端不另外維護清單;
 // 依 group 放進設定面板對應的分群 (.config-toggles[data-config-group],沒有或不認得的 group 放在「遊戲訊息顯示」);清單內容變了才重建勾選框
 const configToggleGroups = Object.fromEntries([...document.querySelectorAll('#settingsPanel .config-toggles[data-config-group]')]
@@ -1539,7 +1615,7 @@ function updateProfile(p) {
         $('combatLockHint').hidden = true;
         return;
     }
-    if (document.activeElement !== cnNameInput) cnNameInput.value = p.cnName || '';
+    updateNameEdit(p);
     if (document.activeElement !== $('mailInput')) $('mailInput').value = p.mail || '';
     $('mailStatus').textContent = p.mailVerified ? '已驗證' : p.mail ? '未驗證' : '未設定';
     // 信箱已驗證:信箱列與驗證列都不再顯示;還沒設定信箱時先不顯示驗證碼欄
@@ -1574,9 +1650,116 @@ function submitInput(input, command) {
     sendMessage(command(value));
     input.value = '';
 }
-$('cnNameButton').addEventListener('click', () => {
-    const name = cnNameInput.value.trim();
-    if (name) sendMessage(`config + 0 ${name}`);
+// ===== 修改名稱 (設定 → 角色):小視窗輸入帶顏色標記的中文名,例如 {紅}瑪{黃}爾{綠}斯 =====
+// 點顏色按鈕在游標位置插入 {色名};預覽即時顯示。送出 { nameColor: { action: 'set', text } },
+// 伺服器 (src/service/nameColor.js) 用同樣的規則驗證、收費 (有顏色且改變時),回覆文字訊息並送新的 profile
+const nameEdit = { tagged: '', name: '', palette: [], defaultTag: '預設', price: 0, coloredName: '' };
+const CN_NAME_PATTERN = /^[一-龥A-Za-z0-9]{1,8}$/; // 與 src/util/str_util.js 的 validateCnName 相同
+
+function updateNameEdit(p) {
+    const data = p.nameColor || {};
+    Object.assign(nameEdit, {
+        tagged: data.tagged ?? p.cnName ?? '', name: p.name || '', palette: data.palette || [],
+        defaultTag: data.defaultTag || '預設', price: data.price || 0
+    });
+    const parsed = parseNameTags(nameEdit.tagged);
+    setRichText($('cnNameDisplay'), parsed.error ? (p.cnName || '') : parsed.html);
+}
+
+// 與伺服器 parseTagged 相同:每個 {色名} 之後到下一個標記的字套用該顏色,{預設} 恢復預設
+function parseNameTags(text) {
+    const source = String(text ?? '').trim();
+    const segments = [];
+    let current = null;
+    let last = 0;
+    const take = part => { if (part) segments.push({ text: part, color: current }); };
+    for (const match of source.matchAll(/\{([^{}]*)\}/g)) {
+        take(source.slice(last, match.index));
+        const name = match[1].trim();
+        if (name === nameEdit.defaultTag) current = null;
+        else {
+            current = nameEdit.palette.find(c => c.name === name) || null;
+            if (!current) return { error: `{${name}} 不是可用的顏色` };
+        }
+        last = match.index + match[0].length;
+    }
+    take(source.slice(last));
+    const plain = segments.map(s => s.text).join('');
+    if (!CN_NAME_PATTERN.test(plain)) return { error: '中文名稱需為 1~8 個中英文或數字，不可含空白或符號' };
+    const colorKeys = segments.flatMap(s => [...s.text].map(() => s.color?.key || null));
+    const html = segments.map(s => s.color ? `<span class="${s.color.cls}">${s.text}</span>` : s.text).join('');
+    return { plain, colorKeys, colored: colorKeys.some(Boolean), html };
+}
+
+function renderNameEdit() {
+    const input = $('nameEditInput');
+    const parsed = parseNameTags(input.value);
+    const current = parseNameTags(nameEdit.tagged);
+    const preview = $('nameEditPreview');
+    const hint = $('nameEditHint');
+    const submit = $('nameEditSubmit');
+    if (parsed.error) {
+        preview.replaceChildren();
+        hint.textContent = parsed.error;
+        hint.classList.add('is-error');
+        submit.disabled = true;
+        submit.textContent = '送出';
+        return;
+    }
+    setRichText(preview, `${parsed.html}(${nameEdit.name})`);
+    hint.classList.remove('is-error');
+    const changed = current.error || parsed.plain !== current.plain || JSON.stringify(parsed.colorKeys) !== JSON.stringify(current.colorKeys);
+    submit.disabled = !changed;
+    submit.textContent = changed && parsed.colored ? `送出 (${gpFormat(nameEdit.price)} 金幣)` : '送出';
+    hint.textContent = !changed ? '名稱沒有改變'
+        : parsed.colored ? `名字帶顏色，送出後花費 ${gpFormat(nameEdit.price)} 金幣`
+            : '沒有顏色，免費';
+}
+
+function openNameEdit() {
+    const input = $('nameEditInput');
+    input.value = nameEdit.tagged;
+    $('nameEditColors').replaceChildren(
+        ...[{ name: nameEdit.defaultTag, cls: '' }, ...nameEdit.palette].map(color => {
+            const button = gpEl('button', `name-edit-color ${color.cls}`.trim(), color.name);
+            button.type = 'button';
+            button.title = `在游標位置插入 {${color.name}}`;
+            // 按下時不搶走輸入框的焦點,游標位置保留
+            button.addEventListener('pointerdown', event => event.preventDefault());
+            button.addEventListener('click', () => {
+                const start = input.selectionStart ?? input.value.length;
+                const end = input.selectionEnd ?? start;
+                input.setRangeText(`{${color.name}}`, start, end, 'end');
+                input.focus();
+                renderNameEdit();
+            });
+            return button;
+        }));
+    $('nameEditDialog').hidden = false;
+    renderNameEdit();
+    input.focus();
+    input.setSelectionRange(0, 0);
+}
+
+function closeNameEdit() {
+    $('nameEditDialog').hidden = true;
+}
+
+$('nameEditButton').addEventListener('click', openNameEdit);
+$('nameEditCancel').addEventListener('click', closeNameEdit);
+$('nameEditInput').addEventListener('input', renderNameEdit);
+$('nameEditDialog').addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeNameEdit();
+    } else if (event.key === 'Enter' && event.target.id === 'nameEditInput' && !$('nameEditSubmit').disabled) {
+        event.preventDefault();
+        $('nameEditSubmit').click();
+    }
+});
+$('nameEditSubmit').addEventListener('click', () => {
+    if (gpSend('nameColor', { action: 'set', text: $('nameEditInput').value })) closeNameEdit();
 });
 // 送出輸入框的信箱 (伺服器設定 / 更改信箱後寄出驗證信);輸入框空白時沿用已登記的信箱
 const sendVerifyMail = () => {
@@ -1857,7 +2040,7 @@ function connect() {
         }
         session = null;
         inputMode = null;
-        appendOutput('<span style="color: red;">與伺服器中斷連線。</span>');
+        appendOutput('<span class="c-red">與伺服器中斷連線。</span>');
         clearTimeout(inactivityTimer);
         resetUI();
         scheduleReconnect();
@@ -1884,7 +2067,7 @@ function beginResume() {
 function handleResumeMessage(text, data) {
     if (data?.type === 'auth' && data.action === 'resumed') {
         resumeState = null;
-        appendOutput('<span style="color: yellow;">已重新連線。</span>');
+        appendOutput('<span class="c-yellow">已重新連線。</span>');
         return true;
     }
     if (data?.type === 'auth' && data.action === 'resumeFailed') {
@@ -1902,7 +2085,7 @@ function failResume({ replay }) {
     resumeState = null;
     session = null;
     inputMode = null;
-    appendOutput('<span style="color: red;">與伺服器中斷連線。</span>');
+    appendOutput('<span class="c-red">與伺服器中斷連線。</span>');
     resetUI();
     if (!replay) return;
     appendWelcomeBanner();
@@ -1952,7 +2135,7 @@ function sendMessage(message, { silent = false } = {}) {
     if (fromInput) message = inputBox.value.trim();
     if (!message) return;
     if (!isOpen()) {
-        appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
+        appendOutput('<span class="c-red">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
         return;
     }
     if (fromInput && openPanelForMobileCommand(message)) {
@@ -1969,7 +2152,7 @@ function sendMessage(message, { silent = false } = {}) {
 
     if (!silent) {
         // 聊天指令的內容會出現在聊天區,不再回顯到 output
-        if (!isChatCommand(message)) appendOutput(`<span style="color: yellow;">${escapeHtml(message)}</span>\n`);
+        if (!isChatCommand(message)) appendOutput(`<span class="c-yellow">${escapeHtml(message)}</span>\n`);
         if (!commandHistory.includes(message)) {
             commandHistory.unshift(message);
             if (commandHistory.length > MAX_COMMAND_HISTORY) commandHistory.pop();
@@ -1983,7 +2166,7 @@ function resetInactivityTimer() {
     clearTimeout(inactivityTimer);
     inactivityTimer = setTimeout(() => {
         // 超過 300 秒沒有動作:登出並在 10 秒後自動重連
-        if (isOpen()) appendOutput('<span style="color: yellow;">超過300秒沒有動作，系統已自動登出</span>');
+        if (isOpen()) appendOutput('<span class="c-yellow">超過300秒沒有動作，系統已自動登出</span>');
         inputMode = null;
         session = null;
         resumeState = null;

@@ -16,12 +16,19 @@
 #settingsPanel .settings-group-body .settings-notification-option { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .settings-option-hint { font-size: 0.85em; }
 #settingsPanel .settings-reset-button, #settingsPanel .form-control, #settingsPanel .form-select, #settingsPanel .form-select option, #settingsPanel .account-row label, #settingsPanel .redeem-code-row label, #settingsPanel .settings-credential-row label, #settingsPanel .account-mail-status, #settingsPanel #savedAccountLabel, #settingsPanel output { font-size: calc(14px + var(--font-delta, 0px)); }
+.name-edit-color { font-size: calc(14px + var(--font-delta, 0px)); }
+.name-edit-preview-label { font-size: calc(13px + var(--font-delta, 0px)); }
+.name-edit-preview { font-size: calc(18px + var(--font-delta, 0px)); }
+.name-edit-hint { font-size: calc(13px + var(--font-delta, 0px)); }
 #settingsPanel .account-bonus-hint { font-size: calc(14px + var(--font-delta, 0px)); }
 #settingsPanel .password-change-status { font-size: calc(13px + var(--font-delta, 0px)); }
 #settingsError { font-size: calc(13px + var(--font-delta, 0px)); }
 .dot-float { font-size: 1.1em; }
 .combat-name { font-size: 1.05em; }
 .combat-hp { font-size: .85em; }
+.combat-unit.is-compact .combat-name { font-size: .95em; }
+.combat-unit.is-compact .combat-hp { font-size: 1em; }
+.combat-more { font-size: .8em; }
 .combat-end { font-size: 1.4em; }
 .reconnect-notice { font-size: calc(15px + var(--font-delta, 0px)); }
 .reconnect-btn { font-size: calc(15px + var(--font-delta, 0px)); }
@@ -47,8 +54,14 @@
     .hotbar.is-docked .hotbar-key, .hotbar.is-docked .hotbar-count { font-size: calc(12.1px + var(--font-delta, 0px)); }
     .numpad-btn { font-size: calc(1.4rem + var(--font-delta, 0px)); }
     .center-toast { font-size: calc(16px + var(--font-delta, 0px)); }
+    .chat-dock-switch button { font-size: calc(15px + var(--font-delta, 0px)); }
+    .mobile-map-title { font-size: calc(12px + var(--font-delta, 0px)); }
+    .mobile-map-empty { font-size: calc(15px + var(--font-delta, 0px)); }
+    .mobile-map .map-room-node text { font-size: calc(28px + var(--font-delta, 0px)); }
+    .mobile-map .map-room-node .map-vertical-indicators { font-size: calc(22px + var(--font-delta, 0px)); }
     .cp-sub-nav .gp-tab { font-size: calc(14px + var(--font-delta, 0px)); }
     #settingsPanel .settings-group-toggle::after { font-size: 0.9em; }
+    .combat-unit.is-compact .combat-name { font-size: .9em; }
 }
 
 /* assets/css/layout-web.css */
@@ -205,6 +218,7 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .gp-column-title { font-size: calc(15px + var(--font-delta, 0px)); }
 .gp-item-name { font-size: calc(15px + var(--font-delta, 0px)); }
 .gp-item-meta { font-size: calc(12px + var(--font-delta, 0px)); }
+.gp-item-note { font-size: calc(12px + var(--font-delta, 0px)); }
 .gp-price { font-size: calc(14px + var(--font-delta, 0px)); }
 .gp-item-detail { font-size: calc(13px + var(--font-delta, 0px)); }
 .gp-btn { font-size: calc(14px + var(--font-delta, 0px)); }

@@ -1,0 +1,17 @@
+/* 此檔由 tools/build_web.js 依 src/constant/colors.js 產生,請勿直接修改。文字顏色的語意色盤 */
+.c-yellow { color: yellow; }
+.c-red { color: red; }
+.c-darkred { color: rgb(179, 39, 39); }
+.c-white { color: white; }
+.c-green { color: rgb(0, 156, 0); }
+.c-lightgreen { color: #90EE90; }
+.c-lime { color: #33FF00; }
+.c-pink { color: rgb(255, 148, 166); }
+.c-blue { color: #4A7DFF; }
+.c-darkblue { color: rgb(61, 45, 209); }
+.c-lightblue { color: #00FFFF; }
+.c-purple { color: #FF00FF; }
+.c-orange { color: rgb(248, 141, 0); }
+.c-darkorange { color: rgb(131, 85, 25); }
+.c-tan { color: rgb(196, 141, 84); }
+.c-darkgray { color: #888888; }

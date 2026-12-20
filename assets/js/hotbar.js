@@ -231,7 +231,7 @@ function useHotbarSlot(group, index, { fromKey }) {
         return;
     }
     if (!slot.cmd) {
-        appendOutput(`<span style="color: yellow;">背包裡沒有 ${escapeHtml(slot.cnName)} 了</span>\n`);
+        appendOutput(`<span class="c-yellow">背包裡沒有 ${escapeHtml(slot.cnName)} 了</span>\n`);
         return;
     }
     // 冷卻中不送出:送出的指令會進伺服器的指令等待 / 佇列 (施法延遲),輪到時才回「還在冷卻」,
@@ -278,7 +278,7 @@ document.addEventListener('keydown', event => {
 // ===== 技能畫面的快捷鍵設定 =====
 function sendHotbarEdit(payload) {
     if (gpSend('hotbar', payload)) return;
-    appendOutput('<span style="color: red;">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
+    appendOutput('<span class="c-red">尚未連線，請稍候重新連線或重新整理頁面。</span>\n');
 }
 
 // 這一組已擺的格數 (連續擺放,也就是下一個可以放的格子)
