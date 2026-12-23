@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mars:Origin 檔案館 | 職業、王國、冒險者公會與大事紀</title>
-    <meta name="description" content="瑪爾斯群英傳：起源 (Mars: Origin) 的檔案館：七大職業、七座王國、冒險者公會的聲望與全服等級，以及遊戲的大事紀。這個世界由所有冒險者一起改變。">
+    <meta name="description" content="瑪爾斯群英傳：起源 (Mars: Origin) 的檔案館：七大職業、七座王國、冒險者公會的聲望與等級，以及遊戲的大事紀。這個世界由所有冒險者一起改變。">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0b0807">
     <!-- connect-src:遊戲伺服器的公開資料 GET /api/archive (src/service/archiveApi.js);本機開發連 localhost:9999 -->
@@ -19,12 +19,13 @@
     <meta property="og:url" content="https://marsorigin.myctw.cc/archive.html">
     <meta property="og:image" content="https://marsorigin.myctw.cc/assets/images/og-image.jpg">
     <link rel="stylesheet" href="./assets/css/static-page.css?v=20261206a">
-    <link rel="stylesheet" href="./assets/css/archive.css?v=20261216a">
+    <link rel="stylesheet" href="./assets/css/archive.css?v=20261222a">
 </head>
 <body>
     <a class="skip-link" href="#content">跳到主要內容</a>
     <!-- 單頁:五個分頁用網址 # 切換 (#classes、#kingdoms、#kingdom-<王國>、#guild、#history、
-         #data 資料區:#maps / #map-<world|王國>、#heroes / #hero-<tank|int|str|dex>),沒有 JS 時全部依序顯示 -->
+         #data 資料區:#maps / #map-<world|王國>、#heroes / #hero-<tank|int|str|dex>、
+         各年度的節慶 #y<年> / #fest-<年>-<節慶>),沒有 JS 時全部依序顯示 -->
     <header class="site-header archive-header">
         <p class="site-title"><a href="./archive.html">Mars:Origin 檔案館</a></p>
         <nav class="site-nav archive-nav" aria-label="檔案館導覽">
@@ -241,9 +242,10 @@
         <!-- 冒險者公會:資料來自遊戲伺服器 (archive.js);連不上時用 assets/data/archive.json -->
         <section id="guild" class="archive-view" data-view="guild" aria-labelledby="guildTitle">
             <h1 id="guildTitle">冒險者公會</h1>
-            <p class="lead">七座王國的冒險者商會共同組成冒險者公會。公會的等級不屬於任何一個人：每一位玩家完成公會任務累積的貢獻，都會推動全服的公會升級，替所有冒險者開放新的服務。<strong>這個世界，由我們一起改變。</strong></p>
+            <p class="lead">七座王國的冒險者商會共同組成冒險者公會。公會的等級不屬於任何一個人：每一位玩家完成公會任務累積的貢獻，都會推動冒險者公會升級，替所有冒險者開放新的服務。<strong>這個世界，由我們一起改變。</strong></p>
             <p id="guildStatus" class="archive-status" role="status" aria-live="polite">正在讀取最新資料…</p>
 
+            <div class="guild-tabs" id="guildTabs" role="group" aria-label="選擇公會" hidden></div>
             <div class="guild-summary card" id="guildSummary" hidden>
                 <div class="guild-level"><span id="guildLevel">0</span><small>LEVEL</small></div>
                 <div class="guild-progress">
@@ -253,19 +255,19 @@
                 </div>
             </div>
 
-            <h2>全服公會等級</h2>
+            <h2>冒險者公會等級</h2>
             <p>公會等級由全服玩家一起累積，每升一級都會為所有人開放新的好處，並寫進<a href="#history">大事紀</a>。</p>
             <ol class="guild-levels" id="guildLevels"></ol>
 
             <h2>個人聲望</h2>
-            <p>完成公會任務也會提升冒險者公會的個人聲望。聲望由同一個帳號 (同一個已驗證信箱) 裡的角色共享，每個帳號每天只有第一則完成的公會任務會給聲望；全服的建設點則每一則都算。聲望到達每一個階級，都能得到專屬的好處。在遊戲裡輸入 <code>guild</code>，或點快捷列的「聲望」，就能看到自己的聲望。</p>
+            <p>完成公會任務也會提升冒險者公會的個人聲望。聲望由同一個帳號 (同一個已驗證信箱) 裡的角色共享，每個帳號每天只有第一則完成的公會任務會給聲望；公會建設點則每一則都算。聲望到達每一個階級，都能得到專屬的好處。在遊戲裡輸入 <code>guild</code>，或點快捷列的「聲望」，就能看到自己的聲望。</p>
             <table class="rep-tiers">
                 <thead><tr><th scope="col">階級</th><th scope="col">需要聲望</th><th scope="col">好處</th></tr></thead>
                 <tbody id="repTiers"></tbody>
             </table>
 
             <h2 id="services">冒險者商會的擴充</h2>
-            <p>七座主城的冒險者商會提供帳號共用的服務。全服公會等級與帳號的公會聲望會免費增加寄物櫃格數，也可以在商會付費擴充。付費擴充的費用都從<strong>寄物櫃存款</strong>扣除，需要先完成信箱驗證。在遊戲裡對商會服務生輸入 <code>adventurerguild</code> 查看。</p>
+            <p>七座主城的冒險者商會提供帳號共用的服務。冒險者公會等級與帳號的公會聲望會免費增加寄物櫃格數，也可以在商會付費擴充。付費擴充的費用都從<strong>寄物櫃存款</strong>扣除，需要先完成信箱驗證。在遊戲裡對商會服務生輸入 <code>guild locker</code> 查看。</p>
             <p id="servicesStatus" class="archive-status" hidden></p>
             <div class="service-grid">
                 <section class="card service-card" aria-labelledby="serviceLockerTitle">
@@ -293,13 +295,16 @@
             <ol class="timeline" id="historyList"></ol>
         </section>
 
-        <!-- 資料區:子分頁「地圖」、「新手英雄」;新手英雄的內容來自 assets/data/heroes.json (archive.js) -->
+        <!-- 資料區:子分頁「地圖」、「新手英雄」、各年度的節慶;新手英雄的內容來自 assets/data/heroes.json (archive.js)
+             節慶:每年一個子分頁 (data-sub="y<年>"),下一層是該年的節慶 (data-fest<年>="<key>");活動結束後才放上成果 (Doc/festival.md) -->
         <section id="data" class="archive-view" data-view="data" aria-labelledby="dataTitle">
             <h1 id="dataTitle">資料區</h1>
-            <p class="lead">冒險時用得到的參考資料：世界與七座主城的地圖，以及給新手英雄的裝備建議。</p>
+            <p class="lead">冒險時用得到的參考資料：世界與七座主城的地圖、給新手英雄的裝備建議，以及每一年節慶活動的紀錄。</p>
             <div class="sub-picker" role="tablist" aria-label="選擇資料">
                 <button type="button" role="tab" data-sub-tab="maps" aria-controls="maps">地圖</button>
                 <button type="button" role="tab" data-sub-tab="heroes" aria-controls="heroes">新手英雄</button>
+                <button type="button" role="tab" data-sub-tab="y2026" aria-controls="y2026">2026</button>
+                <button type="button" role="tab" data-sub-tab="y2027" aria-controls="y2027">2027</button>
             </div>
 
             <div id="maps" class="data-panel" role="tabpanel" data-sub="maps">
@@ -377,6 +382,36 @@
                     <table class="hero-gear"><thead><tr><th scope="col">部位</th><th scope="col">名稱</th><th scope="col">出處</th></tr></thead><tbody></tbody></table>
                 </article>
             </div>
+
+            <div id="y2026" class="data-panel" role="tabpanel" data-sub="y2026">
+                <div class="kingdom-picker fest-picker" role="tablist" aria-label="選擇 2026 年的節慶">
+                    <button type="button" role="tab" data-fest2026-tab="xmas" aria-controls="fest-2026-xmas">聖誕節</button>
+                </div>
+                <article id="fest-2026-xmas" class="fest-event" role="tabpanel" data-fest2026="xmas" aria-labelledby="fest2026xmasTitle">
+                    <h2 id="fest2026xmasTitle">2026 聖誕節</h2>
+                    <p class="fest-pending">活動期間：2026/12/23 20:00 ～ 2027/01/06 20:00。活動結束後，這裡會放上全服冒險者的成果與許願樹上的願望。</p>
+                </article>
+            </div>
+
+            <div id="y2027" class="data-panel" role="tabpanel" data-sub="y2027">
+                <div class="kingdom-picker fest-picker" role="tablist" aria-label="選擇 2027 年的節慶">
+                    <button type="button" role="tab" data-fest2027-tab="newyear" aria-controls="fest-2027-newyear">新年</button>
+                    <button type="button" role="tab" data-fest2027-tab="midautumn" aria-controls="fest-2027-midautumn">中秋節</button>
+                    <button type="button" role="tab" data-fest2027-tab="xmas" aria-controls="fest-2027-xmas">聖誕節</button>
+                </div>
+                <article id="fest-2027-newyear" class="fest-event" role="tabpanel" data-fest2027="newyear" aria-labelledby="fest2027newyearTitle">
+                    <h2 id="fest2027newyearTitle">2027 新年</h2>
+                    <p class="fest-pending">活動還沒舉辦，結束後會放上紀錄。</p>
+                </article>
+                <article id="fest-2027-midautumn" class="fest-event" role="tabpanel" data-fest2027="midautumn" aria-labelledby="fest2027midautumnTitle">
+                    <h2 id="fest2027midautumnTitle">2027 中秋節</h2>
+                    <p class="fest-pending">活動還沒舉辦，結束後會放上紀錄。</p>
+                </article>
+                <article id="fest-2027-xmas" class="fest-event" role="tabpanel" data-fest2027="xmas" aria-labelledby="fest2027xmasTitle">
+                    <h2 id="fest2027xmasTitle">2027 聖誕節</h2>
+                    <p class="fest-pending">活動還沒舉辦，結束後會放上紀錄。</p>
+                </article>
+            </div>
         </section>
     </main>
 
@@ -391,6 +426,6 @@
         </nav>
         <p>瑪爾斯群英傳：起源 (Mars: Origin) &middot; 由 Eplis 獨立開發與營運 &middot; 自 2025 年起</p>
     </footer>
-    <script src="./assets/js/archive.js?v=20261216a"></script>
+    <script src="./assets/js/archive.js?v=20261222a"></script>
 </body>
 </html>

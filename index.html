@@ -159,28 +159,42 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" integrity="sha384-3B6NwesSXE7YJlcLI9RpRqGf2p/EgVH8BgoKTaUrmKNDkHPStTQ3EyoYjCGXaOTS" crossorigin="anonymous" referrerpolicy="no-referrer">
     <!-- 樣式與程式在 assets/css、assets/js;部署網頁時要一起上傳。
          ?v= 版本號由 tools/build_web.js 依檔案內容產生,改完 css / js 執行 npm run build:web 即可 -->
-    <link rel="stylesheet" href="./assets/css/game.css?v=7c6386a243">
+    <link rel="stylesheet" href="./assets/css/game.css?v=20390a5ce2">
     <!-- 文字顏色的語意色盤 (<span class="c-…">):由 tools/build_web.js 依 src/constant/colors.js 產生 -->
     <link rel="stylesheet" href="./assets/css/colors.css?v=2ca37567a6">
     <!-- 手機 / 網頁專用版面:依視窗寬度套用,縮放視窗時即時切換。要放在 game.css 之後、主題檔之前 (維持覆寫順序) -->
     <link rel="stylesheet" href="./assets/css/layout-mobile.css?v=462029ddd1" media="(max-width: 768px)">
     <link rel="stylesheet" href="./assets/css/layout-web.css?v=3a50cb7545" media="(min-width: 769px)">
-    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=a6df5bbbe7">
-    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=783e1e54ee">
+    <link rel="stylesheet" href="./assets/css/theme-dark-fantasy.css?v=1b52daf8d6">
+    <link rel="stylesheet" href="./assets/css/theme-diablo.css?v=551919f590">
     <link rel="stylesheet" href="./assets/css/theme-classic.css?v=3f3aeac30a">
+    <link rel="stylesheet" href="./assets/css/theme-xmas2026.css?v=04db5356b8">
     <link rel="stylesheet" href="./assets/css/casino.css?v=eb7c6fc088">
     <link rel="stylesheet" href="./assets/css/hero.css?v=aef8d0d82e">
     <link rel="stylesheet" href="./assets/css/adventurerguild.css?v=0fe63315ef">
     <link rel="stylesheet" href="./assets/css/bulletin.css?v=5b56135478">
-    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=5b870894fc">
+    <link rel="stylesheet" href="./assets/css/gamepanels.css?v=93917a5d0d">
+    <link rel="stylesheet" href="./assets/css/tower.css?v=e375edb52a">
+    <link rel="stylesheet" href="./assets/css/home.css?v=760348857b">
     <link rel="stylesheet" href="./assets/css/areamap.css?v=beff00a176">
     <link rel="stylesheet" href="./assets/css/auth.css?v=8c734ba25e">
     <!-- 字體大小設定 (game.js applyFontDelta):上面每個樣式表 font-size 規則的副本加上 --font-delta,
          由 npm run build:web 產生 (tools/lib/font_scale.js),一定要放在所有樣式表的最後面 -->
-    <link rel="stylesheet" href="./assets/css/font-scale.css?v=bcdb177283">
+    <link rel="stylesheet" href="./assets/css/font-scale.css?v=ffa9ec291a">
 </head>
-<body class="container-fluid p-0 theme-dark-fantasy">
+<body class="container-fluid p-0 theme-dark-fantasy theme-xmas2026">
     <a class="visually-hidden-focusable" href="#inputBox">跳到指令輸入</a>
+    <!-- 2026 XMAS 主題的裝飾 (assets/css/theme-xmas2026.css):燈串、冬青、飄雪、雪花片、飛過的雪橇。
+         其他主題隱藏;整層 pointer-events: none,不擋點擊;系統設定「減少動態效果」時不動 -->
+    <div class="xmas-deco" aria-hidden="true">
+        <div class="xmas-snow xmas-snow-far"></div>
+        <div class="xmas-snow xmas-snow-near"></div>
+        <div class="xmas-flakes"><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i><i>❆</i><i>❄</i><i>❅</i></div>
+        <div class="xmas-sleigh"><svg viewBox="0 0 200 50"><g fill="currentColor"><path d="M8 30c4-4 10-5 14-3l6-8 3 2-4 7 6 1 2-9 3 1-1 9c4 1 7 4 8 7l-4 1c-1-3-4-5-8-5H18l-3 5-3-1 3-5c-3 0-6 1-7 3z"/><path d="M52 30c4-4 10-5 14-3l6-8 3 2-4 7 6 1 2-9 3 1-1 9c4 1 7 4 8 7l-4 1c-1-3-4-5-8-5H62l-3 5-3-1 3-5c-3 0-6 1-7 3z"/><path d="M104 22h40c6 0 10-6 10-10h6c0 9-7 16-16 16h-6l-2 6h22c4 0 6-2 6-4h4c0 5-4 8-10 8h-60v-4h8l2-6h-8z"/><path d="M146 6c4 0 7 3 7 6h-12c0-3 2-6 5-6z"/></g><path d="M36 28 104 26" stroke="currentColor" stroke-width="1.2"/></svg></div>
+        <div class="xmas-lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="xmas-holly xmas-holly-left"><svg viewBox="0 0 64 48"><path d="M30 26c-6-10-18-12-26-8 6 2 8 8 6 12 6-4 14-4 20-4z" fill="#1f7a45" stroke="#0d3d22" stroke-width="1.5"/><path d="M34 26c6-10 18-12 26-8-6 2-8 8-6 12-6-4-14-4-20-4z" fill="#26904f" stroke="#0d3d22" stroke-width="1.5"/><circle cx="28" cy="30" r="5" fill="#d62b3c"/><circle cx="36" cy="30" r="5" fill="#c41f2b"/><circle cx="32" cy="24" r="5" fill="#e8384a"/><circle cx="30.5" cy="22.5" r="1.4" fill="#fff" opacity=".7"/></svg></div>
+        <div class="xmas-holly xmas-holly-right"><svg viewBox="0 0 64 48"><path d="M30 26c-6-10-18-12-26-8 6 2 8 8 6 12 6-4 14-4 20-4z" fill="#1f7a45" stroke="#0d3d22" stroke-width="1.5"/><path d="M34 26c6-10 18-12 26-8-6 2-8 8-6 12-6-4-14-4-20-4z" fill="#26904f" stroke="#0d3d22" stroke-width="1.5"/><circle cx="28" cy="30" r="5" fill="#d62b3c"/><circle cx="36" cy="30" r="5" fill="#c41f2b"/><circle cx="32" cy="24" r="5" fill="#e8384a"/><circle cx="30.5" cy="22.5" r="1.4" fill="#fff" opacity=".7"/></svg></div>
+    </div>
     <h1 class="visually-hidden">瑪爾斯群英傳：起源 Mars: Origin</h1>
     <!-- SEO / AI SEO: 不執行 JavaScript 的爬蟲 (多數 AI 爬蟲) 會讀到這段遊戲介紹;一般玩家不會看到 -->
     <noscript>
@@ -245,6 +259,14 @@
         </div>
         <div class="bottom-container">
             <div class="left-panel">
+                <!-- 無盡之塔的戰況條 (tower.js updateTowerHud):只在爬塔時顯示,高度由 game.js setChatAreaHeight 一起計算 -->
+                <div id="towerHud" class="tower-hud" role="group" aria-label="無盡之塔戰況" hidden>
+                    <span id="towerHudFloor" class="tower-hud-floor"></span>
+                    <span id="towerHudFoe" class="tower-hud-foe"></span>
+                    <span class="tower-hud-hp"><span class="tower-hud-track"><span id="towerHudBar" class="tower-hud-bar"></span></span><span id="towerHudHp" class="tower-hud-percent"></span></span>
+                    <span class="tower-hud-time-wrap">剩餘 <span id="towerHudTime" class="tower-hud-time"></span></span>
+                    <button id="towerHudLeave" class="gp-btn" type="button">離開</button>
+                </div>
                 <!-- 目標資訊列:左側為玩家自己,右側為目標 -->
                 <div id="targetInfoBar" class="d-flex flex-row align-items-center">
                     <span id="targetTargetName"></span>
@@ -260,8 +282,9 @@
                         <span class="status-label"><i class="fas fa-heart status-icon" aria-hidden="true"></i><span class="status-label-text">生命：</span></span><span id="currentHp" class="fixed-width bar-width">0</span>/<span id="maxHp" class="fixed-width bar-width">0</span>
                         <div class="progress"><div class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div></div>
                     </div>
+                    <!-- 格鬥家:法力換成鬥氣 (game.js updateStatus 收到 chi 時加上 is-chi,換圖示與文字) -->
                     <div class="status-mana" data-status-key="mana">
-                        <span class="status-label"><i class="fas fa-magic status-icon" aria-hidden="true"></i><span class="status-label-text">法力：</span></span><span id="currentMana" class="fixed-width bar-width">0</span>/<span id="maxMana" class="fixed-width bar-width">0</span>
+                        <span class="status-label"><i id="manaIcon" class="fas fa-magic status-icon" aria-hidden="true"></i><span id="manaLabelText" class="status-label-text">法力：</span></span><span id="currentMana" class="fixed-width bar-width">0</span>/<span id="maxMana" class="fixed-width bar-width">0</span>
                         <div class="progress"><div class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div></div>
                     </div>
                     <div class="status-move" data-status-key="move">
@@ -357,6 +380,7 @@
                                             <option value="dark-fantasy">奇幻1</option>
                                             <option value="diablo">奇幻2</option>
                                             <option value="classic">古典</option>
+                                            <option value="xmas2026">2026 XMAS</option>
                                         </select>
                                     </div>
                                     <!-- 字體大小:所有文字在原本的 px 上逐級加大 (game.js applyFontDelta) -->
@@ -424,11 +448,11 @@
                                             <div class="password-pair">
                                                 <div class="account-row">
                                                     <label for="newPasswordInput">新密碼</label>
-                                                    <input id="newPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                                    <input id="newPasswordInput" class="form-control" type="password" maxlength="20" autocomplete="new-password" aria-describedby="passwordChangeStatus">
                                                 </div>
                                                 <div class="account-row">
                                                     <label for="confirmPasswordInput">再輸入一次</label>
-                                                    <input id="confirmPasswordInput" class="form-control" type="password" maxlength="10" autocomplete="new-password" aria-describedby="passwordChangeStatus">
+                                                    <input id="confirmPasswordInput" class="form-control" type="password" maxlength="20" autocomplete="new-password" aria-describedby="passwordChangeStatus">
                                                 </div>
                                             </div>
                                             <div class="account-row">
@@ -894,6 +918,11 @@
         <div id="shopPanelBanner" class="gp-banner" role="status" aria-live="polite" hidden></div>
 
         <div id="shopTrade" class="gp-trade">
+            <!-- 餐廳老闆 (NPC 的 meal: true):吃飽飯,補滿飽食度與口渴度,用餐 30 秒無法動彈 (src/service/meal.js、指令 buy meal) -->
+            <div id="shopMeal" class="gp-meal" hidden>
+                <p id="shopMealNote" class="gp-note"></p>
+                <button id="shopMealBtn" class="gp-btn is-primary" type="button">吃飽飯</button>
+            </div>
             <nav class="gp-tabs" role="tablist" aria-label="購買與販售">
                 <button id="shopTabBuy" class="gp-tab" type="button" role="tab" aria-controls="shopBuyColumn" data-tab="buy">購買</button>
                 <button id="shopTabSell" class="gp-tab" type="button" role="tab" aria-controls="shopSellColumn" data-tab="sell">販售</button>
@@ -1064,8 +1093,8 @@
         </div>
     </section>
     <!-- 聲望:社交畫面的子頁面「聲望」(快捷列「社交」;charpanels.js;伺服器資料 src/service/ui/reputationUi.js)。
-         「個人」分頁下面再分聲望種類 (#reputationSub,冒險者公會與七大主城,放不下時換行):數值、階級、每一階的門檻與好處;
-         「全服」全服公會等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
+         「個人」「公會等級」分頁下面再分子分頁 (#reputationSub,聲望種類 / 公會,放不下時換行,只有一種時不顯示);個人:數值、階級、每一階的門檻與好處;
+         「公會等級」等級與進度、目前與下一級的好處 (其他等級預設收合)、完整貢獻排行 (標出自己);
          「大事紀」事件紀錄簿 (db/history.json),日期在前。純文字模式改送 guild (另有 guild level、guild rank、history 指令) -->
     <section id="reputationPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="reputationPanelTitle" hidden>
         <header class="gp-header">
@@ -1083,7 +1112,7 @@
         </nav>
         <nav class="gp-tabs is-always cp-sub-nav" role="tablist" aria-label="聲望分類">
             <button class="gp-tab" type="button" role="tab" data-tab="personal" aria-controls="reputationList">個人</button>
-            <button class="gp-tab" type="button" role="tab" data-tab="global" aria-controls="reputationList">全服</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="global" aria-controls="reputationList">公會等級</button>
             <button class="gp-tab" type="button" role="tab" data-tab="history" aria-controls="reputationList">大事紀</button>
         </nav>
         <nav id="reputationSub" class="gp-tabs is-always rp-sub" role="tablist" aria-label="聲望種類" hidden></nav>
@@ -1120,6 +1149,43 @@
         <ul id="activityList" class="gp-list gp-compact"></ul>
         <p id="activityEmpty" class="gp-empty" hidden>讀取中…</p>
     </section>
+    <!-- 無盡之塔 (tower.js;伺服器資料 src/service/ui/towerUi.js、src/service/endlessTower.js):activity tower 指令或活動畫面的 [詳情] 打開。
+         分頁:樓層 (由塔頂往下排)、排行、殘頁。[參加] 送出 activity tower join (第一次說明、第二次進場)。
+         爬塔中的戰況條 #towerHud 在 game-main.html。純文字模式改看 activity tower 的文字 -->
+    <section id="towerPanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="towerPanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="towerPanelTitle">無盡之塔</h2>
+            <button id="towerPanelClose" class="gp-close" type="button" aria-label="關閉無盡之塔">×</button>
+        </header>
+        <div class="tw-top">
+            <p id="towerStatus" class="tw-status"></p>
+            <button id="towerJoin" class="gp-btn is-primary" type="button">參加</button>
+        </div>
+        <p id="towerBanner" class="gp-banner" role="status" hidden></p>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="無盡之塔">
+            <button class="gp-tab" type="button" role="tab" data-tab="floors" aria-selected="true">樓層</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="rank" aria-selected="false">排行</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="pages" aria-selected="false">殘頁 <span id="towerPageCount" class="gp-count"></span></button>
+        </nav>
+        <div id="towerBody" class="tw-body" role="tabpanel" tabindex="0"></div>
+    </section>
+    <!-- 我的家 (home.js;伺服器資料 src/service/ui/homeUi.js、src/service/home/home.js):在自己家裡輸入 home 打開。
+         平面圖 (有的家具畫在固定位置)、展示櫃、門牌與門禁。按鈕都是送文字指令 (home name / desc / door / + / -)。純文字模式改看 home 的文字 -->
+    <section id="homePanel" class="gp-panel gp-panel-narrow" role="dialog" aria-labelledby="homePanelTitle" hidden>
+        <header class="gp-header">
+            <h2 id="homePanelTitle">我的家</h2>
+            <button id="homePanelClose" class="gp-close" type="button" aria-label="關閉我的家">×</button>
+        </header>
+        <nav class="gp-tabs is-always" role="tablist" aria-label="我的家">
+            <button class="gp-tab" type="button" role="tab" data-tab="plan" aria-selected="true">平面圖</button>
+            <button class="gp-tab" type="button" role="tab" data-tab="exhibits" aria-selected="false">展示櫃 <span id="homeExhibitCount" class="gp-count"></span></button>
+            <button class="gp-tab" type="button" role="tab" data-tab="settings" aria-selected="false">門牌與門禁</button>
+        </nav>
+        <div id="homeBody" class="hm-body" role="tabpanel" tabindex="0"></div>
+        <div class="gp-actions">
+            <button id="homeLeave" class="gp-btn" type="button">離開家</button>
+        </div>
+    </section>
     <!-- 城鎮地圖:查看 / 使用地圖物品時伺服器送 { type: 'areaMap' } 後顯示 (areamap.js);可縮放、拖曳,玩家在該區域時標出目前位置 -->
     <section id="areaMapPanel" role="dialog" aria-labelledby="areaMapTitle" hidden>
         <header class="am-header">
@@ -1154,7 +1220,7 @@
                 </div>
                 <div class="auth-field">
                     <label for="authLoginPassword">密碼</label>
-                    <input id="authLoginPassword" type="password" autocomplete="current-password" maxlength="10" aria-describedby="authLoginPasswordHint">
+                    <input id="authLoginPassword" type="password" autocomplete="current-password" maxlength="20" aria-describedby="authLoginPasswordHint">
                     <p id="authLoginPasswordHint" class="auth-hint"></p>
                 </div>
                 <label class="auth-check"><input id="authRemember" type="checkbox">記住我 (下次自動登入)</label>
@@ -1206,12 +1272,12 @@
                     </div>
                     <div class="auth-field">
                         <label for="authPassword">密碼</label>
-                        <input id="authPassword" type="password" autocomplete="new-password" maxlength="10" aria-describedby="authPasswordHint">
+                        <input id="authPassword" type="password" autocomplete="new-password" maxlength="20" aria-describedby="authPasswordHint">
                         <p id="authPasswordHint" class="auth-hint"></p>
                     </div>
                     <div class="auth-field">
                         <label for="authPassword2">再輸入一次密碼</label>
-                        <input id="authPassword2" type="password" autocomplete="new-password" maxlength="10" aria-describedby="authPassword2Hint">
+                        <input id="authPassword2" type="password" autocomplete="new-password" maxlength="20" aria-describedby="authPassword2Hint">
                         <p id="authPassword2Hint" class="auth-hint"></p>
                     </div>
                 </fieldset>
@@ -1326,19 +1392,22 @@
         <p>詳細介紹請見<a href="./about.html">關於遊戲</a>，資料處理方式請見<a href="./privacy.html">隱私權政策</a>，聯絡方式請見<a href="./about.html#contact">聯絡我們</a>。</p>
     </article>
 
-    <script src="./assets/js/game.js?v=a62b443c6f"></script>
+    <script src="./assets/js/game.js?v=d80d066f8a"></script>
     <script src="./assets/js/layout-web.js?v=30ac15011d"></script>
     <script src="./assets/js/layout-mobile.js?v=f4da772d9f"></script>
     <script src="./assets/js/casino.js?v=8942bd5458"></script>
     <script src="./assets/js/hero.js?v=40d6e50004"></script>
     <script src="./assets/js/adventurerguild.js?v=285a622771"></script>
     <script src="./assets/js/bulletin.js?v=3bda7f1c14"></script>
-    <script src="./assets/js/gamepanels.js?v=e325d0ef2b"></script>
-    <script src="./assets/js/charpanels.js?v=80ec6bab45"></script>
-    <script src="./assets/js/hotbar.js?v=a3045efb53"></script>
+    <script src="./assets/js/gamepanels.js?v=ee32971c98"></script>
+    <script src="./assets/js/charpanels.js?v=155c1fd6d6"></script>
+    <script src="./assets/js/tower.js?v=060aa54a16"></script>
+    <script src="./assets/js/home.js?v=9e576d4c36"></script>
+    <script src="./assets/js/hotbar.js?v=8cb72ac07d"></script>
     <script src="./assets/js/guide.js?v=b2051c2442"></script>
-    <script src="./assets/js/auth.js?v=dadcf5301d"></script>
+    <script src="./assets/js/auth.js?v=f4eb423c58"></script>
     <script src="./assets/js/areamap.js?v=0f4da49d1f"></script>
+    <script src="./assets/js/snoop.js?v=b823d5db2d"></script>
     <!-- 所有腳本載入後才連線,收到的訊息才找得到對應的處理函式 -->
     <script>connect();</script>
 </body>

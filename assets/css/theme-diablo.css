@@ -204,3 +204,10 @@ body.theme-diablo #settingsPanel .form-check-input:checked {
     background-color: var(--d2-blood-hot);
     border-color: var(--df-gold);
 }
+
+/* 格鬥家的鬥氣 (法力那一格換成鬥氣) */
+body.theme-diablo .status-mana.is-chi .progress-bar {
+    background-image: linear-gradient(180deg, #f0a040, #9a4f0c) !important;
+    background-color: #c96a14 !important;
+    box-shadow: 0 0 6px #c96a1488;
+}

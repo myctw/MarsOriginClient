@@ -1,0 +1,48 @@
+/* 我的家 (web/partials/home.html);程式在 assets/js/home.js */
+.hm-body { min-height: 0; max-height: min(62dvh, 560px); padding-right: 4px; overflow-y: auto; overscroll-behavior: contain; }
+.hm-body:focus-visible { outline: 2px solid var(--gp-brass-hi); outline-offset: 2px; }
+.hm-plan {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px;
+    background: repeating-linear-gradient(90deg, #6b4a2b 0 34px, #61432640 34px 36px), #6b4a2b;
+    border: 6px solid #8d8371;
+    border-radius: 6px;
+}
+.hm-spot {
+    display: grid;
+    place-items: center;
+    min-height: 64px;
+    padding: 6px;
+    color: var(--gp-ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    background: linear-gradient(180deg, var(--gp-row-hi), var(--gp-row));
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+}
+.hm-spot.is-empty { color: #e6d6b4; font-weight: 400; background: #2a201799; border-style: dashed; }
+.hm-door { margin: 0 auto; padding: 2px 18px; color: #e6d6b4; font-size: 13px; text-align: center; background: #4a3420; border-radius: 0 0 8px 8px; width: max-content; }
+.hm-hint { margin: 10px 0 0; color: var(--gp-muted); font-size: 13px; }
+.hm-title { margin: 14px 0 6px; color: var(--gp-brass-hi); font-size: 15px; font-weight: 700; }
+.hm-title:first-child { margin-top: 0; }
+.hm-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    color: var(--gp-ink);
+    font-size: 15px;
+    background: linear-gradient(180deg, var(--gp-row-hi), var(--gp-row));
+    border: 1px solid #b4935e;
+    border-radius: 8px;
+}
+.hm-row-main { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.hm-row-note { display: block; color: var(--gp-ink-muted); font-size: 12px; }
+.hm-row .gp-btn { flex: none; }
+.hm-field { display: flex; gap: 8px; }
+.hm-field input { flex: 1 1 auto; min-width: 0; padding: 8px 10px; color: var(--gp-ink); font-size: 16px; background: #fff8e6; border: 1px solid #b4935e; border-radius: 6px; }

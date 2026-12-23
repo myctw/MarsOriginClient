@@ -47,7 +47,7 @@ function cpTitleChip(name, color) {
 // 技能學習
 // ============================================================
 function renderTrainPanel(data) {
-    $('trainPanelSub').textContent = `${data.trainer} · 持有 ${gpFormat(data.gold)} 金幣`;
+    $('trainPanelSub').textContent = `${data.trainer} · 持有 ${gpFormat(data.gold)} 金幣${data.discount ? `　${data.discount}` : ''}`;
     const spells = data.spells || [];
     // 還沒學的在前面 (能學的最前),已學會的放後面
     const order = spell => (spell.learned ? 2 : spell.action?.disabled ? 1 : 0);
@@ -293,8 +293,8 @@ function cpStatGrid(items, className = '') {
 }
 
 // 數值 + 進度條 (生命 / 法力 / 體力、經驗)
-function cpMeter(label, current, max, kind = '') {
-    const row = gpEl('div', `gp-progress gp-meter ${kind ? `is-${kind}` : ''}`.trim());
+function cpMeter(label, current, max, kind = '', off = false) {
+    const row = gpEl('div', `gp-progress gp-meter ${kind ? `is-${kind}` : ''}${off ? ' is-off' : ''}`.trim());
     const bar = gpEl('span', 'gp-progress-bar');
     const fill = gpEl('i');
     fill.style.width = `${max > 0 ? Math.max(0, Math.min(100, current / max * 100)) : 0}%`;
@@ -317,7 +317,7 @@ function formatRemaining(seconds) {
 
 function renderStatusSections(d) {
     const sections = [];
-    sections.push(cpSection('生命 / 法力 / 體力', ...d.resources.map(r => cpMeter(r.label, r.current, r.max, r.key))));
+    sections.push(cpSection(d.resources.map(r => r.label).join(' / '), ...d.resources.map(r => cpMeter(r.inactive ? `${r.label} (未啟用)` : r.label, r.current, r.max, r.key, r.inactive === true))));
     sections.push(cpSection('屬性', cpStatGrid(d.attributes)));
     sections.push(cpSection('戰鬥', cpStatGrid([
         ...d.combat,
@@ -505,9 +505,9 @@ function openCurrencyPanel() {
 // ============================================================
 // 聲望 (快捷列「社交」的子頁面「聲望」;資料見 src/service/ui/reputationUi.js)
 // ============================================================
-// tab:'personal' 個人 (預設)、'global' 全服、'history' 大事紀
-// personalKey:個人分頁選的聲望種類 (預設第一種);expanded:全服分頁展開全部等級的 key (預設只顯示目前與下一級)
-const reputationState = { data: null, tab: 'personal', personalKey: '', expanded: new Set() };
+// tab:'personal' 個人 (預設)、'global' 公會等級、'history' 大事紀
+// subKeys:個人、公會等級分頁各自選的子分頁 (預設第一種);expanded:公會等級分頁展開全部等級的 key (預設只顯示目前與下一級)
+const reputationState = { data: null, tab: 'personal', subKeys: { personal: '', global: '' }, expanded: new Set() };
 
 function cpProgress(value, max, label) {
     const row = gpEl('div', 'gp-progress');
@@ -519,21 +519,22 @@ function cpProgress(value, max, label) {
     return row;
 }
 
-// 個人分頁的聲望種類 (子分頁);只有個人分頁顯示
+// 子分頁:個人分頁是聲望種類,公會等級分頁是公會;只有一種時不顯示
 function renderReputationSub(list) {
     const nav = $('reputationSub');
-    const show = reputationState.tab === 'personal' && list.length > 0;
-    nav.hidden = !show;
-    if (!show) return nav.replaceChildren();
-    if (!list.some(rep => rep.key === reputationState.personalKey)) reputationState.personalKey = list[0].key;
+    const { tab, subKeys } = reputationState;
+    if (list.length && !list.some(rep => rep.key === subKeys[tab])) subKeys[tab] = list[0].key;
+    nav.hidden = list.length < 2;
+    if (nav.hidden) return nav.replaceChildren();
+    nav.setAttribute('aria-label', tab === 'global' ? '公會' : '聲望種類');
     nav.replaceChildren(...list.map(rep => {
         const button = gpEl('button', 'gp-tab', rep.name);
         button.type = 'button';
         button.setAttribute('role', 'tab');
         button.dataset.sub = rep.key;
-        button.setAttribute('aria-selected', String(rep.key === reputationState.personalKey));
+        button.setAttribute('aria-selected', String(rep.key === subKeys[tab]));
         button.addEventListener('click', () => {
-            reputationState.personalKey = rep.key;
+            subKeys[tab] = rep.key;
             renderReputationPanel();
         });
         return button;
@@ -542,7 +543,7 @@ function renderReputationSub(list) {
 
 function renderReputationPersonal(list) {
     const cards = [];
-    for (const rep of list.filter(r => r.key === reputationState.personalKey)) {
+    for (const rep of list.filter(r => r.key === reputationState.subKeys.personal)) {
         const head = cpCard({
             title: rep.name,
             badges: [[rep.tier || '尚無階級', rep.tier ? 'is-done' : '']],
@@ -553,7 +554,7 @@ function renderReputationPersonal(list) {
             ? cpProgress(rep.rep, rep.next.min, `距離「${rep.next.name}」還差 ${gpFormat(rep.next.min - rep.rep)}`)
             : gpEl('p', 'gp-quest-hint', '已達到最高階級'));
         head.append(gpEl('p', 'gp-quest-hint', `${rep.shared ? '帳號內的角色共享聲望' : '加入冒險者商會的帳號後,帳號內的角色共享聲望'};`
-            + `每天只有第一則完成的公會任務給聲望,今天${rep.dailyClaimedBy ? `已由 ${rep.dailyClaimedBy} 領過` : '還沒領'}`));
+            + `${rep.dailySource},今天${rep.dailyClaimedBy ? `已由 ${rep.dailyClaimedBy} 領過` : '還沒領'}`));
         cards.push(head);
         for (const tier of rep.tiers) {
             cards.push(cpCard({
@@ -570,10 +571,10 @@ function renderReputationPersonal(list) {
 
 function renderReputationGlobal(list) {
     const cards = [];
-    for (const g of list) {
+    for (const g of list.filter(r => r.key === reputationState.subKeys.global)) {
         const head = cpCard({ title: `${g.name} Lv${g.level}`, className: 'gp-status-card' });
         head.append(g.level >= g.maxLevel
-            ? gpEl('p', 'gp-quest-hint', '已達到最高等級')
+            ? gpEl('p', 'gp-quest-hint', g.maxedText || '已達到最高等級')
             : cpProgress(g.progress, g.need, `升到 Lv${g.level + 1}:${gpFormat(g.progress)} / ${gpFormat(g.need)}`));
         head.append(gpEl('p', 'gp-quest-hint', g.myRank
             ? `你的貢獻:${gpFormat(g.myRank.points)} pt (第 ${g.myRank.rank} 名)`
@@ -584,7 +585,7 @@ function renderReputationGlobal(list) {
         for (const level of shown) {
             const badge = level.unlocked
                 ? [level.reachedAt ? `${level.reachedAt.slice(0, 10)} 開放` : '已開放', 'is-done']
-                : [`需要 ${gpFormat(level.need)} pt`];
+                : [level.need === null ? '尚未開放' : `需要 ${gpFormat(level.need)} pt`];
             cards.push(cpCard({
                 title: `Lv${level.level} ${level.name}`,
                 badges: [badge],
@@ -646,7 +647,7 @@ function renderReputationHistory(list) {
 function renderReputationPanel() {
     const d = reputationState.data;
     gpSetTab(GP_PANELS.reputation, reputationState.tab);
-    renderReputationSub(d?.personal || []);
+    renderReputationSub(d?.[reputationState.tab === 'history' ? '' : reputationState.tab] || []);
     let items = [];
     if (d) {
         if (reputationState.tab === 'global') items = renderReputationGlobal(d.global || []);
@@ -803,6 +804,13 @@ function activityEventRows(list) {
             join.type = 'button';
             join.addEventListener('click', () => sendMessage(event.action.cmd));
             head.append(join);
+        }
+        // 有自己畫面的活動 (無盡之塔):[詳情]
+        if (event.detail?.cmd) {
+            const detail = gpEl('button', 'gp-btn', event.detail.label);
+            detail.type = 'button';
+            detail.addEventListener('click', () => sendMessage(event.detail.cmd));
+            head.append(detail);
         }
         li.append(head, gpEl('p', 'ac-row-text', [event.time, event.where].filter(Boolean).join('・')));
         if (event.note) li.append(gpEl('p', 'gp-quest-hint', event.note));

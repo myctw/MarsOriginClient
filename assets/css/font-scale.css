@@ -45,6 +45,9 @@
 .welcome-title { font-size: calc(calc(20px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
 .welcome-text { font-size: calc(calc(15px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
 .welcome-skip { font-size: calc(calc(13px + var(--font-delta, 0px)) + var(--font-delta, 0px)); }
+.snoop-title { font-size: calc(13px + var(--font-delta, 0px)); }
+.snoop-close { font-size: calc(16px + var(--font-delta, 0px)); }
+.snoop-body { font-size: calc(13px + var(--font-delta, 0px)); }
 
 /* assets/css/layout-mobile.css */
 @media (max-width: 768px) {
@@ -95,6 +98,22 @@ body.theme-dark-fantasy .numpad-btn { font-size: calc(16px + var(--font-delta, 0
 body.theme-classic .map-toolbar button, body.theme-classic #mapCollapse { font-size: calc(14px + var(--font-delta, 0px)); }
 body.theme-classic .scroll-menu-title { font-size: calc(14px + var(--font-delta, 0px)); }
 body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 0px)); }
+
+/* assets/css/theme-xmas2026.css */
+body.theme-xmas2026 .xmas-flakes i:nth-child(1) { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(2) { font-size: calc(12px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(3) { font-size: calc(22px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(4) { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(5) { font-size: calc(16px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(6) { font-size: calc(11px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(7) { font-size: calc(20px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(8) { font-size: calc(13px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(9) { font-size: calc(17px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(10) { font-size: calc(12px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(11) { font-size: calc(21px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(12) { font-size: calc(14px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(13) { font-size: calc(18px + var(--font-delta, 0px)); }
+body.theme-xmas2026 .xmas-flakes i:nth-child(14) { font-size: calc(11px + var(--font-delta, 0px)); }
 
 /* assets/css/casino.css */
 .slot-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }
@@ -278,6 +297,26 @@ body.theme-classic #settingsPanel h2 { font-size: calc(15px + var(--font-delta, 
 .ah-field { font-size: calc(14px + var(--font-delta, 0px)); }
 .ah-preview { font-size: calc(13px + var(--font-delta, 0px)); }
 .ah-pager { font-size: calc(14px + var(--font-delta, 0px)); }
+
+/* assets/css/tower.css */
+.tw-status { font-size: calc(14px + var(--font-delta, 0px)); }
+.tw-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.tw-floor, .tw-rank { font-size: calc(15px + var(--font-delta, 0px)); }
+.tw-floor-note { font-size: calc(13px + var(--font-delta, 0px)); }
+.tw-rank-result { font-size: calc(13px + var(--font-delta, 0px)); }
+.tw-rank-items { font-size: calc(13px + var(--font-delta, 0px)); }
+.tw-hint { font-size: calc(13px + var(--font-delta, 0px)); }
+.tw-page { font-size: calc(15px + var(--font-delta, 0px)); }
+.tower-hud { font-size: calc(14px + var(--font-delta, 0px)); }
+
+/* assets/css/home.css */
+.hm-spot { font-size: calc(14px + var(--font-delta, 0px)); }
+.hm-door { font-size: calc(13px + var(--font-delta, 0px)); }
+.hm-hint { font-size: calc(13px + var(--font-delta, 0px)); }
+.hm-title { font-size: calc(15px + var(--font-delta, 0px)); }
+.hm-row { font-size: calc(15px + var(--font-delta, 0px)); }
+.hm-row-note { font-size: calc(12px + var(--font-delta, 0px)); }
+.hm-field input { font-size: calc(16px + var(--font-delta, 0px)); }
 
 /* assets/css/areamap.css */
 .am-header h2 { font-size: calc(20px + var(--font-delta, 0px)); }

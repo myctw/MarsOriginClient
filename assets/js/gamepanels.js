@@ -306,7 +306,7 @@ function sendShop(payload) {
         return;
     }
     shopState.pending = true;
-    GP_PANELS.shop.querySelectorAll('.gp-list .gp-btn, #shopRepairAll').forEach(button => { button.disabled = true; });
+    GP_PANELS.shop.querySelectorAll('.gp-list .gp-btn, #shopRepairAll, #shopMealBtn').forEach(button => { button.disabled = true; });
 }
 
 function shopActionButton(label, disabled, payload) {
@@ -321,12 +321,22 @@ function shopActionButton(label, disabled, payload) {
 function renderShop() {
     const d = shopState.data;
     $('shopPanelTitle').textContent = '商店';
-    $('shopPanelSub').textContent = `${d.merchant || '商人'} · 持有 ${gpFormat(d.balance)} ${d.currency}${d.currency !== '金幣' ? `　金幣 ${gpFormat(d.gold)}` : ''}`
+    $('shopPanelSub').textContent = `${d.merchant || '商人'} · 持有 ${gpFormat(d.balance)} ${d.currency}${d.currency !== '金幣' ? `　金幣 ${gpFormat(d.gold)}` : ''}${d.discount ? `　${d.discount}` : ''}`
         + (d.inventory?.max ? `　背包 ${d.inventory.used}/${d.inventory.max}` : '');
     $('shopTrade').hidden = false;
     $('shopRepair').hidden = true;
     $('shopTabBuy').hidden = !d.canBuy;
     $('shopTabSell').hidden = !d.canSell;
+
+    // 餐廳吃飽飯:{ price, disabled? } (伺服器 shopUi.getMealView)
+    const meal = d.meal;
+    $('shopMeal').hidden = !meal;
+    if (meal) {
+        $('shopMealNote').textContent = meal.disabled
+            || `吃一頓飽飯 ${gpFormat(meal.price)} 金幣：補滿飽食度與口渴度，用餐 30 秒無法動彈 (被攻擊會中斷)`;
+        $('shopMealNote').classList.toggle('is-error', Boolean(meal.disabled));
+        $('shopMealBtn').disabled = Boolean(meal.disabled) || shopState.pending;
+    }
 
     $('shopBuyList').replaceChildren(...(d.buy || []).map(view => gpItemRow(view, {
         key: `buy-${view.key}`,
@@ -356,7 +366,7 @@ function renderShop() {
 function renderRepair() {
     const d = shopState.data;
     $('shopPanelTitle').textContent = '鐵匠維修';
-    $('shopPanelSub').textContent = `${d.smith || '鐵匠'} · 持有 ${gpFormat(d.gold)} 金幣`;
+    $('shopPanelSub').textContent = `${d.smith || '鐵匠'} · 持有 ${gpFormat(d.gold)} 金幣${d.discount ? `　${d.discount}` : ''}`;
     $('shopTrade').hidden = true;
     $('shopRepair').hidden = false;
     const items = d.items || [];
@@ -550,6 +560,7 @@ GP_PANELS.quest.querySelectorAll('.gp-tab').forEach(tab => tab.addEventListener(
     renderQuestPanel();
 }));
 $('shopRepairAll').addEventListener('click', () => sendShop({ action: 'repairAll' }));
+$('shopMealBtn').addEventListener('click', () => sendShop({ action: 'meal' }));
 for (const name of Object.keys(GP_PANELS)) {
     GP_PANELS[name].querySelector('.gp-close').addEventListener('click', () => gpClosePanel(name, { refocus: true }));
     GP_PANELS[name].addEventListener('keydown', event => {

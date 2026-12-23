@@ -10,7 +10,7 @@
 // 規則與伺服器 (src/service/ui/authUi.js、str_util) 相同
 const AUTH_RULES = {
     name: /^[A-Za-z]{3,10}$/,
-    password: /^[A-Za-z0-9!@#$%^&*()_+={}[\]:<>.?/~`-]{5,10}$/,
+    password: /^[A-Za-z0-9!@#$%^&*()_+={}[\]:<>.?/~`-]{5,20}$/,
     cnName: /^[一-龥A-Za-z0-9]{1,8}$/,
     mail: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 };

@@ -1,0 +1,399 @@
+/* 2026 XMAS 主題:body.theme-xmas2026,疊加在奇幻主題之上。由 index.html 載入,需在 theme-dark-fantasy.css 之後 */
+/* ===== 2026 XMAS 主題 (theme-xmas2026) =====
+   版面沿用 dark-fantasy,這裡只覆寫 --df-* 色票,加上深綠夜空、聖誕紅、金色裝飾線與飄雪。
+   燈串、冬青、飄雪、雪花片、雪橇在 index.html 的 .xmas-deco (不擋點擊);系統設定「減少動態效果」時不動。 */
+body.theme-xmas2026 {
+    --df-bg: #06130e;
+    --df-surface: #0a1c15;
+    --df-panel: #0e241b;
+    --df-elevated: #163326;
+    --df-border: #6f5a26;
+    --df-border-soft: #1f3a2c;
+    --df-text: #eef3ea;
+    --df-secondary: #c3d2c0;
+    --df-muted: #93a693;
+    --df-gold: #e0b955;
+    --df-gold-highlight: #f6d77e;
+    --df-hp: #e5484d;
+    --df-mana: #5b9ae6;
+    --df-move: #d9a443;
+    --df-success: #57b36a;
+    --df-danger: #c8232c;
+    --xm-red: #b3182a;
+    --xm-red-hot: #d62b3c;
+    --xm-green: #1d5a3b;
+    --xm-green-deep: #0c2f1f;
+    --xm-gold-dim: #8f7330;
+    --xm-snow: #ffffff;
+    background:
+        radial-gradient(ellipse at 15% -10%, #1f5a3d66 0, transparent 50%),
+        radial-gradient(ellipse at 85% -5%, #7a141f44 0, transparent 45%),
+        radial-gradient(ellipse at 50% 120%, #00000099 0, transparent 60%),
+        var(--df-bg);
+}
+
+/* ===== 裝飾圖層 (index.html 的 .xmas-deco):其他主題不顯示,整層不擋點擊 =====
+   z-index 950:在輸出區之上、下方控制列 (1000) 與浮動面板、設定 (1100 以上) 之下 */
+.xmas-deco { display: none; }
+body.theme-xmas2026 .xmas-deco {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* 飄雪:遠近兩層雪點,遠的小而慢、近的大而快,各自往不同方向飄 */
+body.theme-xmas2026 .xmas-snow {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+}
+body.theme-xmas2026 .xmas-snow-far {
+    background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, #fff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 110px 80px, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 60px 150px, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 170px 20px, #fff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 190px 190px, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 30px 210px, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 140px 120px, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 90px 230px, #fff 50%, transparent 51%);
+    background-size: 220px 240px;
+    opacity: 0.55;
+    animation: xmas2026-snow-far 22s linear infinite;
+}
+body.theme-xmas2026 .xmas-snow-near {
+    background-image:
+        radial-gradient(3px 3px at 50px 40px, #fff 50%, transparent 51%),
+        radial-gradient(2.5px 2.5px at 230px 130px, #fff 50%, transparent 51%),
+        radial-gradient(3.5px 3.5px at 140px 260px, #fff 50%, transparent 51%),
+        radial-gradient(2.5px 2.5px at 300px 30px, #fff 50%, transparent 51%),
+        radial-gradient(3px 3px at 20px 300px, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 330px 220px, #fff 50%, transparent 51%);
+    background-size: 360px 340px;
+    opacity: 0.5;
+    filter: blur(0.4px);
+    animation: xmas2026-snow-near 12s linear infinite;
+}
+@keyframes xmas2026-snow-far {
+    from { background-position: 0 0; }
+    to { background-position: 40px 240px; }
+}
+@keyframes xmas2026-snow-near {
+    from { background-position: 0 0; }
+    to { background-position: -90px 340px; }
+}
+
+/* 大片的雪花:一片一片從上方飄下、左右搖擺、慢慢旋轉 */
+body.theme-xmas2026 .xmas-flakes i {
+    position: absolute;
+    top: -40px;
+    color: #fff;
+    font-style: normal;
+    line-height: 1;
+    text-shadow: 0 0 6px #ffffffaa;
+    opacity: 0.7;
+    animation: xmas2026-flake 16s linear infinite;
+}
+body.theme-xmas2026 .xmas-flakes i:nth-child(1)  { left: 4%;  font-size: 18px; animation-duration: 17s; animation-delay: -2s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(2)  { left: 11%; font-size: 12px; animation-duration: 21s; animation-delay: -9s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(3)  { left: 19%; font-size: 22px; animation-duration: 14s; animation-delay: -5s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(4)  { left: 26%; font-size: 14px; animation-duration: 19s; animation-delay: -13s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(5)  { left: 34%; font-size: 16px; animation-duration: 15s; animation-delay: -1s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(6)  { left: 41%; font-size: 11px; animation-duration: 23s; animation-delay: -16s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(7)  { left: 49%; font-size: 20px; animation-duration: 16s; animation-delay: -7s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(8)  { left: 57%; font-size: 13px; animation-duration: 20s; animation-delay: -11s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(9)  { left: 64%; font-size: 17px; animation-duration: 13s; animation-delay: -3s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(10) { left: 71%; font-size: 12px; animation-duration: 22s; animation-delay: -18s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(11) { left: 78%; font-size: 21px; animation-duration: 15s; animation-delay: -8s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(12) { left: 85%; font-size: 14px; animation-duration: 18s; animation-delay: -12s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(13) { left: 92%; font-size: 18px; animation-duration: 16s; animation-delay: -4s; }
+body.theme-xmas2026 .xmas-flakes i:nth-child(14) { left: 97%; font-size: 11px; animation-duration: 24s; animation-delay: -20s; }
+@keyframes xmas2026-flake {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25%  { transform: translate3d(28px, 27vh, 0) rotate(90deg); }
+    50%  { transform: translate3d(-18px, 54vh, 0) rotate(180deg); }
+    75%  { transform: translate3d(24px, 81vh, 0) rotate(270deg); }
+    100% { transform: translate3d(-10px, calc(100vh + 60px), 0) rotate(360deg); }
+}
+
+/* 燈串:畫面最上方一條垂下的電線,紅綠金藍的燈泡輪流閃爍 */
+body.theme-xmas2026 .xmas-lights {
+    position: absolute;
+    top: 0;
+    left: 28px;
+    right: 28px;
+    height: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background:
+        radial-gradient(ellipse 50% 9px at 50% 0, transparent 7px, #2b2b22 7.5px, #2b2b22 8.5px, transparent 9px) 0 0 / calc(100% / 18) 12px repeat-x;
+}
+body.theme-xmas2026 .xmas-lights i {
+    width: 7px;
+    height: 11px;
+    margin-top: 5px;
+    border-radius: 50% 50% 45% 45%;
+    background: #e8384a;
+    box-shadow: 0 0 6px 2px #e8384a99;
+    animation: xmas2026-bulb 1.6s ease-in-out infinite;
+}
+body.theme-xmas2026 .xmas-lights i:nth-child(even) { margin-top: 8px; }
+body.theme-xmas2026 .xmas-lights i:nth-child(4n+1) { background: #e8384a; box-shadow: 0 0 6px 2px #e8384a99; }
+body.theme-xmas2026 .xmas-lights i:nth-child(4n+2) { background: #3fcf6a; box-shadow: 0 0 6px 2px #3fcf6a99; animation-delay: -0.4s; }
+body.theme-xmas2026 .xmas-lights i:nth-child(4n+3) { background: #f6d77e; box-shadow: 0 0 6px 2px #f6d77e99; animation-delay: -0.8s; }
+body.theme-xmas2026 .xmas-lights i:nth-child(4n)   { background: #5fb4ff; box-shadow: 0 0 6px 2px #5fb4ff99; animation-delay: -1.2s; }
+@keyframes xmas2026-bulb {
+    0%, 100% { opacity: 1; filter: brightness(1.15); }
+    50% { opacity: 0.35; filter: brightness(0.7); box-shadow: none; }
+}
+
+/* 燈串兩端的冬青 */
+body.theme-xmas2026 .xmas-holly {
+    position: absolute;
+    top: -4px;
+    width: 44px;
+    height: 33px;
+    filter: drop-shadow(0 2px 2px #000a);
+}
+body.theme-xmas2026 .xmas-holly svg { width: 100%; height: 100%; display: block; }
+body.theme-xmas2026 .xmas-holly-left { left: -6px; transform: rotate(-18deg); }
+body.theme-xmas2026 .xmas-holly-right { right: -6px; transform: scaleX(-1) rotate(-18deg); }
+
+/* 聖誕老人的雪橇:每 45 秒從右往左飛過畫面上方一次 */
+body.theme-xmas2026 .xmas-sleigh {
+    position: absolute;
+    top: 9%;
+    left: 100%;
+    width: 150px;
+    color: #f6d77e;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px #f6d77e88);
+    animation: xmas2026-sleigh 45s linear infinite;
+    animation-delay: 8s;
+}
+body.theme-xmas2026 .xmas-sleigh svg { width: 100%; display: block; transform: scaleX(-1); }
+@keyframes xmas2026-sleigh {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+    1%   { opacity: 0.65; }
+    10%  { transform: translate3d(calc(-50vw - 75px), -26px, 0); }
+    19%  { opacity: 0.65; }
+    20%  { transform: translate3d(calc(-100vw - 160px), 6px, 0); opacity: 0; }
+    100% { transform: translate3d(calc(-100vw - 160px), 6px, 0); opacity: 0; }
+}
+
+/* 積雪:下方控制列、右側面板的上緣堆著一層起伏的雪 */
+body.theme-xmas2026 .bottom-container::before,
+body.theme-xmas2026 .right-panel::before {
+    content: "";
+    pointer-events: none;
+    height: 12px;
+    background:
+        radial-gradient(18px 9px at 14px 10px, #fff 98%, transparent) 0 0 / 30px 12px repeat-x,
+        radial-gradient(14px 7px at 26px 11px, #f2f7ff 98%, transparent) 0 0 / 38px 12px repeat-x,
+        linear-gradient(#fff, #fff) 0 9px / 100% 3px no-repeat;
+    filter: drop-shadow(0 1px 1px #0006);
+}
+body.theme-xmas2026 .bottom-container::before {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -9px;
+    z-index: 1;
+}
+/* 右側面板:蓋住上方的 padding,和下一個區塊的距離不變 (padding 10px、gap 20px) */
+body.theme-xmas2026 .right-panel::before {
+    display: block;
+    flex: 0 0 auto;
+    margin: -10px -10px -22px;
+    position: relative;
+    z-index: 5;
+}
+/* 輸出區上緣留出燈串的空間 */
+body.theme-xmas2026 #output-container { padding-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.theme-xmas2026 .xmas-snow,
+    body.theme-xmas2026 .xmas-lights i { animation: none; }
+    body.theme-xmas2026 .xmas-flakes,
+    body.theme-xmas2026 .xmas-sleigh { display: none; }
+}
+/* 手機 (與 {{media mobile}} 相同的斷點,tools/build_web.js):雪花片減半 */
+@media (max-width: 768px) {
+    body.theme-xmas2026 .xmas-flakes i:nth-child(even) { display: none; }
+    body.theme-xmas2026 .xmas-sleigh { width: 110px; }
+}
+
+/* 面板:深綠底、金色細邊 */
+body.theme-xmas2026 .left-panel,
+body.theme-xmas2026 #chatArea,
+body.theme-xmas2026 #statusBar,
+body.theme-xmas2026 #targetInfoBar,
+body.theme-xmas2026 #inputArea,
+body.theme-xmas2026 .equipment-panel,
+body.theme-xmas2026 .inventory-panel {
+    border-color: var(--xm-gold-dim);
+    background-image: linear-gradient(180deg, #ffffff08, transparent 35%, #00000033);
+    box-shadow:
+        inset 0 0 0 1px #00000088,
+        inset 0 0 0 2px #e0b95522,
+        0 4px 14px #000a;
+}
+body.theme-xmas2026 #output,
+body.theme-xmas2026 #output-top {
+    background:
+        radial-gradient(ellipse at 50% 0, #1d5a3b33, transparent 70%),
+        var(--df-surface);
+    border-color: var(--xm-gold-dim);
+    box-shadow: inset 0 0 0 1px #000, inset 0 0 22px #000a;
+}
+body.theme-xmas2026 .right-panel {
+    border-left: 2px solid var(--xm-red);
+    box-shadow: -1px 0 0 #000, -9px 0 24px #000a, inset 1px 0 0 #e0b95544;
+}
+body.theme-xmas2026 #inputBox,
+body.theme-xmas2026 #themeColor {
+    border: 1px solid var(--xm-gold-dim);
+    background-color: #04100b;
+    box-shadow: inset 0 2px 7px #000;
+}
+body.theme-xmas2026 #inputBox:focus,
+body.theme-xmas2026 #themeColor:focus {
+    border-color: var(--df-gold-highlight);
+    box-shadow: 0 0 0 2px #e0b95540, 0 0 12px #e0b95533, inset 0 2px 7px #000;
+}
+
+/* 按鈕:綠底金字,滑過變聖誕紅 */
+body.theme-xmas2026 .btn,
+body.theme-xmas2026 .tab-btn,
+body.theme-xmas2026 .numpad-btn,
+body.theme-xmas2026 #themeSelector,
+body.theme-xmas2026 .map-toolbar button,
+body.theme-xmas2026 #mapCollapse,
+body.theme-xmas2026 .settings-window-control,
+body.theme-xmas2026 .settings-reset-button {
+    color: var(--df-gold-highlight);
+    background: linear-gradient(180deg, var(--xm-green), var(--xm-green-deep));
+    border-color: var(--xm-gold-dim);
+}
+body.theme-xmas2026 .btn,
+body.theme-xmas2026 .tab-btn,
+body.theme-xmas2026 .numpad-btn,
+body.theme-xmas2026 #themeSelector {
+    border: 1px solid var(--xm-gold-dim);
+    box-shadow: inset 0 1px 0 #ffffff14, inset 0 -2px 4px #0008;
+    text-shadow: 0 1px 2px #000;
+}
+body.theme-xmas2026 .btn:hover,
+body.theme-xmas2026 .tab-btn:hover,
+body.theme-xmas2026 .numpad-btn:hover,
+body.theme-xmas2026 #themeSelector:hover,
+body.theme-xmas2026 .settings-window-control:hover,
+body.theme-xmas2026 .settings-reset-button:hover,
+body.theme-xmas2026 .map-toolbar button.active {
+    color: #fff;
+    background: linear-gradient(180deg, var(--xm-red-hot), var(--xm-red));
+    border-color: var(--df-gold-highlight);
+}
+body.theme-xmas2026 .btn:active,
+body.theme-xmas2026 .tab-btn:active,
+body.theme-xmas2026 .numpad-btn:active {
+    background: linear-gradient(180deg, #7a0f1b, #45070e);
+    box-shadow: inset 0 3px 8px #000;
+}
+body.theme-xmas2026 #sendButton {
+    color: #fff;
+    background: linear-gradient(180deg, var(--xm-red-hot), #7a0f1b);
+    border: 1px solid var(--df-gold);
+    text-shadow: 0 1px 2px #000;
+    letter-spacing: 0.08em;
+}
+body.theme-xmas2026 #sendButton:hover,
+body.theme-xmas2026 #sendButton:focus-visible {
+    background: linear-gradient(180deg, #e8384a, var(--xm-red));
+    box-shadow: 0 0 12px #d62b3c66, inset 0 1px 0 #ffffff22;
+}
+body.theme-xmas2026 .tab-btn.active {
+    color: #fff;
+    background: linear-gradient(180deg, var(--xm-red), #5c0b15);
+    border-color: var(--df-gold);
+    border-bottom: 2px solid var(--df-gold-highlight);
+}
+body.theme-xmas2026 #fleeBtn { color: #ffd6d9; border-color: var(--xm-red-hot); }
+
+/* 狀態列 */
+body.theme-xmas2026 .progress {
+    height: 7px;
+    background: #030a07;
+    border: 1px solid #000;
+    box-shadow: 0 0 0 1px var(--xm-gold-dim), inset 0 1px 3px #000;
+}
+body.theme-xmas2026 .status-hp .progress-bar {
+    background-image: linear-gradient(180deg, #ef4b52, #9c1520) !important;
+    background-color: #c41f2b !important;
+}
+body.theme-xmas2026 .status-mana .progress-bar {
+    background-image: linear-gradient(180deg, #6fb0f2, #24579e) !important;
+    background-color: #3474c4 !important;
+}
+body.theme-xmas2026 .status-move .progress-bar {
+    background-image: linear-gradient(180deg, #ecc35f, #8f6a1c) !important;
+    background-color: #b98a2c !important;
+}
+body.theme-xmas2026 .status-mana.is-chi .progress-bar {
+    background-image: linear-gradient(180deg, #f0a040, #9a4f0c) !important;
+    background-color: #c96a14 !important;
+}
+body.theme-xmas2026 .status-effect { background: #04100b; border-color: var(--xm-gold-dim); }
+body.theme-xmas2026 .tab-btn,
+body.theme-xmas2026 .settings-header h2,
+body.theme-xmas2026 #mapTitle {
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 3px #000;
+}
+body.theme-xmas2026 ::selection { color: #fff; background: var(--xm-red); }
+body.theme-xmas2026 ::-webkit-scrollbar-track { background: #04100b; }
+body.theme-xmas2026 ::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, var(--xm-green), var(--xm-gold-dim));
+    border: 2px solid #04100b;
+}
+body.theme-xmas2026 #output,
+body.theme-xmas2026 #output-top,
+body.theme-xmas2026 #chatArea,
+body.theme-xmas2026 .equipment-list,
+body.theme-xmas2026 .inventory-list { scrollbar-color: var(--xm-gold-dim) #04100b; }
+body.theme-xmas2026 .mobile-numpad { background: #06130ee6; border-color: var(--xm-gold-dim); }
+
+/* 設定面板:深綠絨布 + 紅金邊 */
+body.theme-xmas2026 #settingsPanel {
+    color: var(--df-text);
+    background:
+        radial-gradient(ellipse at 50% 0, #7a141f55, transparent 70%),
+        repeating-linear-gradient(3deg, #0e241b 0, #112a20 2px, #0e241b 5px);
+    border: 1px solid var(--xm-gold-dim);
+    box-shadow: 0 14px 38px #000, inset 0 0 0 1px #000, inset 0 0 0 3px #b3182a66, inset 0 0 40px #000a;
+}
+body.theme-xmas2026 #settingsPanel::before,
+body.theme-xmas2026 #settingsPanel::after {
+    background: linear-gradient(180deg, var(--xm-red), var(--df-gold) 45%, var(--xm-red));
+    box-shadow: 0 2px 4px #000a;
+}
+body.theme-xmas2026 #settingsPanel h2 { color: var(--df-gold-highlight); }
+body.theme-xmas2026 #settingsPanel label,
+body.theme-xmas2026 #settingsPanel legend { color: var(--df-gold); }
+body.theme-xmas2026 #settingsPanel .form-control,
+body.theme-xmas2026 #settingsPanel .form-select,
+body.theme-xmas2026 #settingsPanel #redeemCodeInput {
+    color: var(--df-text);
+    border-color: var(--xm-gold-dim);
+    background-color: #04100b;
+}
+body.theme-xmas2026 #settingsPanel fieldset { border-color: var(--xm-gold-dim); background: #00000033; }
+body.theme-xmas2026 #settingsPanel .form-check-input { border-color: var(--xm-gold-dim); background-color: #04100b; }
+body.theme-xmas2026 #settingsPanel .form-check-input:checked {
+    background-color: var(--xm-red-hot);
+    border-color: var(--df-gold);
+}

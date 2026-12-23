@@ -61,7 +61,7 @@ const MOBILE_QUERY = '(max-width: 768px)';
 // 貨幣兌換清單 (快捷列「貨幣」的畫面,charpanels.js;文字指令 buy exchange)。分頁由上到下:賭幣、任務、活動
 //   tab       分頁代碼,也是文字指令的參數 (buy exchange chip 2)
 //   currency  constant.js PLAYER.CURRENCIES 的 key;price 是扣多少該貨幣;id 是物品編號
-// 伺服器 (src/service/currencyExchange.js) 開服時讀這一段當作正式的價格表,玩家送來的價格一律不採用,
+// 伺服器 (src/service/economy/currencyExchange.js) 開服時讀這一段當作正式的價格表,玩家送來的價格一律不採用,
 // 所以 begin / end 兩行標記之間只能寫嚴格的 JSON (key 加雙引號、不能有註解與結尾逗號);改完要重開伺服器
 // @currency-exchange-begin
 const CURRENCY_EXCHANGE = [
@@ -102,6 +102,28 @@ const CURRENCY_EXCHANGE = [
             { "id": 9894, "price": 14 },
             { "id": 9881, "price": 180 }
         ]
+    },
+    {
+        "tab": "xmas", "label": "聖誕", "currency": "XMAS_SNOW", "festival": "xmas2026",
+        "items": [
+            { "id": 50005, "price": 150 },
+            { "id": 50006, "price": 250 },
+            { "id": 50001, "price": 3 },
+            { "id": 50002, "price": 3 },
+            { "id": 50004, "price": 5 }
+        ]
+    },
+    {
+        "tab": "tower", "label": "塔徽", "currency": "TOWER_MARK", "feature": "endlessTower",
+        "items": [
+            { "id": 9882, "price": 2 },
+            { "id": 9876, "price": 5 },
+            { "id": 9858, "price": 10 },
+            { "id": 9887, "price": 12 },
+            { "id": 9894, "price": 14 },
+            { "id": 9898, "price": 14 },
+            { "id": 40241, "price": 60 }
+        ]
     }
 ];
 // @currency-exchange-end
@@ -111,7 +133,7 @@ let inputMode = null;
 let isPasswordInput = false;
 let inactivityTimer;
 let reconnectTimer = null;
-// 斷線恢復 (伺服器 src/service/sessionResume.js):進入遊戲時伺服器送 { type: 'session', name, token };
+// 斷線恢復 (伺服器 src/service/system/sessionResume.js):進入遊戲時伺服器送 { type: 'session', name, token };
 // 連線異常中斷 (1006,手機切到其他 App 時作業系統直接切斷) 時不顯示斷線、不重置畫面,回到前景就重新連線並用 token 接回角色。
 // resumeState:恢復中 { stash: 伺服器在回覆前送來的訊息 (登入提示、登入畫面資料),失敗時照常顯示 }
 let session = null;
@@ -249,7 +271,7 @@ function setChatAreaHeight() {
     applyStatusVisibility();
     // 手機版的技能 / 藥水快捷鍵固定在 left-panel 下方 (hotbar.js):先放好位置再量高度
     if (typeof placeHotbar === 'function') placeHotbar();
-    const leftContentHeight = $('inputArea').offsetHeight + $('statusBar').offsetHeight + $('targetInfoBar').offsetHeight;
+    const leftContentHeight = $('inputArea').offsetHeight + $('statusBar').offsetHeight + $('targetInfoBar').offsetHeight + $('towerHud').offsetHeight;
     // mobile: chatArea 固定為視窗高度的 20%
     const chatHeight = mobile ? Math.round(window.innerHeight * 0.2) : leftContentHeight;
     const leftPanelHeight = Math.max(leftContentHeight, leftPanel.scrollHeight);
@@ -468,7 +490,7 @@ function setQuickBarVisible(visible) {
 const SETTINGS_STORAGE_KEY = 'marsII.clientSettings';
 const LEGACY_THEME_STORAGE_KEY = 'terminalThemeColor';
 const STATUS_OPTIONS = [
-    ['hp', '生命'], ['mana', '法力'], ['move', '體力'], ['gold', '金幣'], ['food', '飽食'], ['drink', '口渴'],
+    ['hp', '生命'], ['mana', '法力 / 鬥氣'], ['move', '體力'], ['gold', '金幣'], ['food', '飽食'], ['drink', '口渴'],
     ['armor', '護甲'], ['damroll', '傷害'], ['hitroll', '命中'], ['str', '力量'], ['int', '智力'], ['dex', '敏捷'],
     ['wis', '學識'], ['con', '體質'], ['poison', '中毒'], ['burn', '灼傷'], ['bleed', '流血'], ['level', '等級']
 ];
@@ -479,9 +501,12 @@ const MOBILE_HIDDEN_STATUS = EFFECT_KEYS;
 const RESOURCE_KEYS = ['hp', 'mana', 'move'];
 const COMBAT_KEYS = ['armor', 'damroll', 'hitroll', 'str', 'int', 'dex', 'wis', 'con'];
 // 主題 → 輸出區文字顏色 (null:由主題 CSS 決定)。奇幻2 (diablo)、古典 (classic) 都疊加在奇幻1 (dark-fantasy) 的版面上;
-// 古典的輸出區沿用舊「綠」主題的綠字。舊版存的 green / white 主題已移除,讀到時改用預設的奇幻1
-const DEFAULT_THEME = 'dark-fantasy';
-const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green' };
+// 古典的輸出區沿用舊「綠」主題的綠字。舊版存的 green / white 主題已移除,讀到時改用預設主題。
+// 預設主題是 2026 XMAS;換預設時,存的主題還是上一個預設 (PREVIOUS_DEFAULT_THEME,玩家可能沒選過) 的設定改用新的預設一次,
+// 設定裡記 themeDefault (存檔當時的預設),之後玩家自己改回奇幻1 也會保留
+const DEFAULT_THEME = 'xmas2026';
+const PREVIOUS_DEFAULT_THEME = 'dark-fantasy';
+const THEMES = { 'dark-fantasy': null, diablo: null, classic: 'green', xmas2026: null };
 // 預設只顯示生命、法力、體力與等級,其餘由玩家在設定中自行勾選
 const DEFAULT_STATUS_KEYS = ['hp', 'mana', 'move', 'level'];
 const defaultStatusVisible = () => Object.fromEntries(STATUS_KEYS.map(key => [key, DEFAULT_STATUS_KEYS.includes(key)]));
@@ -547,6 +572,7 @@ function applyTheme(themeKey) {
     document.body.classList.add('theme-dark-fantasy');
     document.body.classList.toggle('theme-diablo', theme === 'diablo');
     document.body.classList.toggle('theme-classic', theme === 'classic');
+    document.body.classList.toggle('theme-xmas2026', theme === 'xmas2026');
     outputDiv.style.color = THEMES[theme] || '';
     themeSelect.value = theme;
     currentSettings.theme = theme;
@@ -715,6 +741,7 @@ function queueSettingsSave() {
                 rightHand: currentSettings.rightHand,
                 webHotbar: currentSettings.webHotbar,
                 theme: themeSelect.value,
+                themeDefault: DEFAULT_THEME,
                 fontDelta: currentSettings.fontDelta
             };
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
@@ -746,7 +773,8 @@ async function initializeSettings() {
         ]));
         applyRightHand(stored.rightHand === true);
         applyWebHotbar(stored.webHotbar === true);
-        applyTheme(stored.theme);
+        const keepTheme = stored.themeDefault === DEFAULT_THEME || (stored.theme && stored.theme !== PREVIOUS_DEFAULT_THEME);
+        applyTheme(keepTheme ? stored.theme : DEFAULT_THEME);
         if (stored.fontDelta) applyFontDelta(stored.fontDelta);
     } else {
         applyTheme(localStorage.getItem(LEGACY_THEME_STORAGE_KEY));
@@ -1495,6 +1523,21 @@ function applyNewbieQuickBar(newbie) {
     }
 }
 
+// 法力格切換成鬥氣 (格鬥家):圖示、文字、資源條顏色 (.status-mana.is-chi)
+//   沒穿整套聖衣時伺服器帶 chi.inactive:資源條變灰 (.is-chi-off)、文字加「未啟用」、滑鼠移上去看說明
+let chiSlotState = '';
+function applyChiSlot(chi) {
+    const state = !chi ? '' : chi.inactive ? 'off' : 'on';
+    if (state === chiSlotState) return;
+    chiSlotState = state;
+    const slot = document.querySelector('.status-mana');
+    slot.classList.toggle('is-chi', Boolean(chi));
+    slot.classList.toggle('is-chi-off', state === 'off');
+    slot.title = state === 'off' ? '鬥氣未啟用：穿上整套聖衣 (胸部與護腕) 才會累積鬥氣' : '';
+    $('manaIcon').className = `fas ${chi ? 'fa-fist-raised' : 'fa-magic'} status-icon`;
+    $('manaLabelText').textContent = state === 'off' ? '鬥氣(未啟用)：' : chi ? '鬥氣：' : '法力：';
+}
+
 function updateStatus(data) {
     applyNewbieQuickBar(data.newbie);
     playerInCombat = data.fighting === true;
@@ -1511,8 +1554,10 @@ function updateStatus(data) {
     // 沒有目標時隱藏箭頭
     document.querySelector('#targetInfoBar .target-arrow-icon').style.visibility = targetName ? 'visible' : 'hidden';
 
+    applyChiSlot(data.chi);
     for (const [key, id] of [['hp', 'Hp'], ['mana', 'Mana'], ['move', 'Move']]) {
-        const { current, max } = data[key];
+        // 格鬥家:法力那一格顯示鬥氣 (伺服器送 chi,不用 mana)
+        const { current, max } = key === 'mana' && data.chi ? data.chi : data[key];
         $(`current${id}`).textContent = String(current);
         $(`max${id}`).textContent = String(max);
         document.querySelector(`.status-${key} .progress-bar`).style.width = `${max > 0 ? current / max * 100 : 0}%`;
@@ -1577,7 +1622,7 @@ function renderConfigToggles(options) {
 
 // 純文字模式 (config 15,isTextMode 宣告在設定那裡):不顯示任何圖形畫面,這些類型的伺服器訊息直接丟掉;快捷列的面板按鈕改送文字指令
 const UI_PANEL_TYPES = new Set(['bulletin', 'shop', 'quest', 'casino', 'slot', 'heroAttr', 'adventurerGuild', 'areaMap',
-    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity', 'guide', 'welcome', 'auction']);
+    'train', 'spell', 'title', 'who', 'hotbar', 'interactFocus', 'scorePanel', 'currency', 'reputation', 'riddle', 'activity', 'guide', 'welcome', 'auction', 'snoop', 'tower', 'home']);
 // 伺服器的結構化訊息依 type 交給對應的處理函式;純文字模式下畫面類訊息一律不處理 (伺服器同時會送文字訊息)
 function dispatchServerMessage(data) {
     if (isTextMode && UI_PANEL_TYPES.has(data?.type)) return;
@@ -1591,6 +1636,9 @@ function closeAllUiPanels() {
     closeAreaMap();
     closeSlotPanel();
     closeCasinoPanel();
+    if (typeof hideTowerHud === 'function') hideTowerHud();
+    // 監看 / 觀戰的小視窗 (snoop.js)
+    if (typeof closeAllSnoopWindows === 'function') closeAllSnoopWindows();
 }
 function setTextMode(enabled) {
     if (enabled && !isTextMode) closeAllUiPanels();
@@ -1652,7 +1700,7 @@ function submitInput(input, command) {
 }
 // ===== 修改名稱 (設定 → 角色):小視窗輸入帶顏色標記的中文名,例如 {紅}瑪{黃}爾{綠}斯 =====
 // 點顏色按鈕在游標位置插入 {色名};預覽即時顯示。送出 { nameColor: { action: 'set', text } },
-// 伺服器 (src/service/nameColor.js) 用同樣的規則驗證、收費 (有顏色且改變時),回覆文字訊息並送新的 profile
+// 伺服器 (src/service/player/nameColor.js) 用同樣的規則驗證、收費 (有顏色且改變時),回覆文字訊息並送新的 profile
 const nameEdit = { tagged: '', name: '', palette: [], defaultTag: '預設', price: 0, coloredName: '' };
 const CN_NAME_PATTERN = /^[一-龥A-Za-z0-9]{1,8}$/; // 與 src/util/str_util.js 的 validateCnName 相同
 
@@ -1800,11 +1848,11 @@ function setPasswordChangeStatus(message, state) {
     status.classList.toggle('is-error', state === 'error');
     status.classList.toggle('is-ok', state === 'ok');
 }
-const PASSWORD_RULE = /^[A-Za-z0-9!@#$%^&*()_+={}[\]:<>.?/~`-]{5,10}$/;
+const PASSWORD_RULE = /^[A-Za-z0-9!@#$%^&*()_+={}[\]:<>.?/~`-]{5,20}$/;
 $('requestPasswordChangeButton').addEventListener('click', () => {
     const newPassword = $('newPasswordInput').value;
     const confirmPassword = $('confirmPasswordInput').value;
-    if (!PASSWORD_RULE.test(newPassword)) return setPasswordChangeStatus('新密碼需為 5~10 個英文、數字或符號 (不可含逗號與空白)', 'error');
+    if (!PASSWORD_RULE.test(newPassword)) return setPasswordChangeStatus('新密碼需為 5~20 個英文、數字或符號 (不可含逗號與空白)', 'error');
     if (newPassword !== confirmPassword) return setPasswordChangeStatus('兩次輸入的新密碼不一樣', 'error');
     if (!sendAccount({ action: 'requestPasswordChange', newPassword, confirmPassword })) return setPasswordChangeStatus('尚未連線', 'error');
     pendingNewPassword = newPassword;
@@ -1922,6 +1970,12 @@ const MESSAGE_HANDLERS = {
     // 吟遊詩人的謎題 (charpanels.js)
     riddle: data => updateRiddlePanel(data),
     activity: data => updateActivityPanel(data),
+    // 無盡之塔的面板與戰況條在 tower.js
+    tower: data => updateTowerPanel(data),
+    // 我的家在 home.js
+    home: data => updateHomePanel(data),
+    // 監看 (wset snoop) / 觀戰 (activity watch) 的小視窗在 snoop.js
+    snoop: data => updateSnoopWindow(data),
     guide: data => updateGuide(data),
     welcome: () => openWelcome(),
     // 技能 / 藥水快捷鍵在 hotbar.js

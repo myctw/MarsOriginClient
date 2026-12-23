@@ -1,6 +1,7 @@
 // 檔案館 (archive.html):五個分頁用網址 # 切換;王國分頁用按鈕切換七座王國 (#kingdom-<王國>)
-// 資料區:子分頁「地圖」(#map-<world|王國>)、「新手英雄」(#hero-<tank|int|str|dex>,內容讀 assets/data/heroes.json)
-// 冒險者公會與大事紀的資料來自遊戲伺服器 GET /api/archive (src/service/archiveApi.js);
+// 資料區:子分頁「地圖」(#map-<world|王國>)、「新手英雄」(#hero-<tank|int|str|dex>,內容讀 assets/data/heroes.json)、
+//   各年度的節慶 (子分頁 y<年>,下一層 #fest-<年>-<節慶>;按鈕 data-fest<年>-tab)
+// 冒險者公會與大事紀的資料來自遊戲伺服器 GET /api/archive (src/service/system/archiveApi.js);
 // 連不上時改用 assets/data/archive.json (npm run build:web 產生:只有定義,等級為 0)
 // 玩家名稱等伺服器資料一律用 textContent 寫入
 (() => {
@@ -68,16 +69,27 @@
     const kingdomTabs = makeTabs('kingdom', DEFAULT_KINGDOM, key => `kingdom-${key}`);
     const mapTabs = makeTabs('map', 'world', key => `map-${key}`);
     const heroTabs = makeTabs('hero', 'tank', key => `hero-${key}`);
-    // 資料區的子分頁:網址記住子分頁裡目前選的項目 (#map-<key> / #hero-<key>)
-    const subTabs = makeTabs('sub', 'maps', key => (key === 'heroes' ? `hero-${heroTabs.current}` : `map-${mapTabs.current}`));
-    subTabs.onSelect = key => (key === 'heroes' ? heroTabs : mapTabs).select((key === 'heroes' ? heroTabs : mapTabs).current);
+    // 各年度的節慶:子分頁 y<年>,裡面的節慶按鈕 data-fest<年>-tab (預設第一個)
+    const festYears = [...document.querySelectorAll('[data-sub-tab^="y"]')].map(tab => tab.dataset.subTab.slice(1));
+    // 資料區的子分頁 → 裡面那一組按鈕與網址 (#map-<key> / #hero-<key> / #fest-<年>-<key>);網址記住子分頁裡目前選的項目
+    const SUB_GROUPS = { maps: { tabs: mapTabs, hash: key => `map-${key}` }, heroes: { tabs: heroTabs, hash: key => `hero-${key}` } };
+    for (const year of festYears) {
+        const first = document.querySelector(`[data-fest${year}-tab]`)?.getAttribute(`data-fest${year}-tab`);
+        const hash = key => `fest-${year}-${key}`;
+        SUB_GROUPS[`y${year}`] = { tabs: makeTabs(`fest${year}`, first, hash), hash };
+    }
+    const subGroup = key => SUB_GROUPS[key] || SUB_GROUPS.maps;
+    const subTabs = makeTabs('sub', 'maps', key => subGroup(key).hash(subGroup(key).tabs.current));
+    subTabs.onSelect = key => subGroup(key).tabs.select(subGroup(key).tabs.current);
 
     function parseHash() {
         const hash = decodeURIComponent(location.hash.slice(1));
         if (hash.startsWith('kingdom-')) return { view: 'kingdoms', kingdom: hash.slice(8) };
         if (hash.startsWith('map-')) return { view: 'data', sub: 'maps', item: hash.slice(4) };
         if (hash.startsWith('hero-')) return { view: 'data', sub: 'heroes', item: hash.slice(5) };
-        if (hash === 'maps' || hash === 'heroes') return { view: 'data', sub: hash };
+        const fest = hash.match(/^fest-(\d{4})-(\w+)$/);
+        if (fest) return { view: 'data', sub: `y${fest[1]}`, item: fest[2] };
+        if (SUB_GROUPS[hash]) return { view: 'data', sub: hash };
         return { view: VIEWS.includes(hash) ? hash : 'classes' };
     }
 
@@ -91,7 +103,7 @@
         }
         if (view === 'kingdoms') kingdomTabs.select(kingdom || kingdomTabs.current);
         if (view === 'data') {
-            if (item) (sub === 'heroes' ? heroTabs : mapTabs).current = item;
+            if (item && SUB_GROUPS[sub]) SUB_GROUPS[sub].tabs.current = item;
             subTabs.select(sub || subTabs.current);
         }
         if (view !== currentView) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -116,9 +128,30 @@
         }
     }
 
+    let guildKey = null; // 有兩個以上的公會時目前選的那一個
+
+    function renderGuildTabs(data) {
+        const guilds = data.guilds || [];
+        const tabs = $('guildTabs');
+        tabs.hidden = guilds.length < 2;
+        tabs.replaceChildren(...guilds.map(g => {
+            const button = el('button', 'guild-tab', g.name);
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(g.key === guildKey));
+            button.addEventListener('click', () => {
+                guildKey = g.key;
+                renderGuild(data);
+                [...tabs.children].find(tab => tab.textContent === g.name)?.focus();
+            });
+            return button;
+        }));
+    }
+
     function renderGuild(data) {
-        const guild = data.guilds?.[0];
+        const guild = data.guilds?.find(g => g.key === guildKey) || data.guilds?.[0];
         if (!guild) return;
+        guildKey = guild.key;
+        renderGuildTabs(data);
         const levels = guild.levels || [];
         const maxed = guild.level >= guild.maxLevel;
         const current = levels.find(l => l.level === guild.level);
@@ -127,14 +160,14 @@
         $('guildSummary').hidden = false;
         $('guildLevel').textContent = guild.level;
         $('guildLevelName').textContent = `${guild.name} Lv${guild.level}${current ? `「${current.name}」` : ''}`;
-        $('guildNext').textContent = maxed ? '(已滿級)' : next ? `→ 下一級「${next.name}」` : '';
+        $('guildNext').textContent = maxed ? (guild.maxedText ? '' : '(已滿級)') : next ? `→ 下一級「${next.name}」` : '';
         const pct = maxed ? 100 : guild.need ? Math.min(100, Math.floor(guild.progress / guild.need * 100)) : 0;
         $('guildBarFill').style.width = `${pct}%`;
         const bar = $('guildBar');
         bar.setAttribute('aria-valuemax', String(maxed ? 1 : guild.need || 1));
         bar.setAttribute('aria-valuenow', String(maxed ? 1 : guild.progress || 0));
         $('guildProgressText').textContent = maxed
-            ? '公會已經達到最高等級。'
+            ? (guild.maxedText || '公會已經達到最高等級。')
             : `升級進度 ${fmt(guild.progress)} / ${fmt(guild.need)} pt${data.live ? `・共 ${fmt(guild.contributors)} 位冒險者貢獻` : ''}`;
 
         const list = $('guildLevels');
@@ -146,7 +179,7 @@
             li.append(el('span', 'gl-level', `Lv${info.level}`), el('span', 'gl-name', info.name));
             const status = info.unlocked
                 ? (info.reachedAt ? `${String(info.reachedAt).slice(0, 10)} 開放` : '已開放')
-                : `需要 ${fmt(info.need)} pt`;
+                : info.need === null ? '尚未開放' : `需要 ${fmt(info.need)} pt`;
             li.append(el('span', 'gl-status', `${info.unlocked ? '✔ ' : ''}${status}`), el('span', 'gl-perk', info.perk));
             return li;
         }));
@@ -190,7 +223,7 @@
         const gold = n => `${fmt(n)} 金幣`;
         $('serviceLocker').replaceChildren(
             row(['基本', `${s.locker.base} 格`, '免費']),
-            ...s.locker.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 格`, '全服公會等級'], 'is-free')),
+            ...s.locker.guild.map(g => row([`公會 Lv${g.level}`, `+${g.bonus} 格`, '冒險者公會等級'], 'is-free')),
             row([`聲望「${s.locker.reputation.tier}」`, `+${s.locker.reputation.bonus} 格`, `帳號聲望 ${fmt(s.locker.reputation.min)}`], 'is-free'),
             ...s.locker.subscription.levels.map(l => row([`訂閱 Lv${l.level}`, `+${l.slots} 格`, paidNote || `${gold(l.fee)} / ${s.locker.subscription.periodDays} 天`], closed ? 'is-closed' : 'is-paid'))
         );

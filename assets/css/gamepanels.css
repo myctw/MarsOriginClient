@@ -200,6 +200,10 @@
 .gp-repair { display: flex; flex-direction: column; min-height: 0; margin-top: 12px; }
 .gp-repair-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .gp-note { margin: 0; color: var(--gp-muted); font-size: 13px; }
+/* 餐廳吃飽飯 (商店畫面最上面一列,有餐廳老闆時才顯示) */
+.gp-meal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.gp-meal[hidden] { display: none; }
+.gp-note.is-error { color: var(--gp-danger); font-weight: 700; }
 /* 背包畫面「如何增加背包格數」 */
 .inv-baginfo { margin: 0 0 8px; color: var(--gp-muted); font-size: 13px; }
 .inv-baginfo[hidden] { display: none; }
@@ -271,7 +275,7 @@
 .rp-rank-pt { flex: 0 0 auto; }
 /* 聲望種類有八種 (冒險者公會 + 七大主城),一行放不下時換行 */
 .rp-sub { margin-top: 0; flex-wrap: wrap; }
-/* 聲望種類 (個人分頁的子分類):比主分頁小、靠左 */
+/* 子分類 (個人分頁的聲望種類、公會等級分頁的公會):比主分頁小、靠左 */
 .rp-sub .gp-tab { flex: 0 0 auto; min-height: 30px; padding: 0 14px; font-size: 13px; border-radius: 15px; }
 .rp-sub[hidden] { display: none; }
 .gp-panel-narrow .rp-sub + .gp-list { margin-top: 0; }
@@ -348,6 +352,9 @@ div.gp-who-main { cursor: default; }
 .gp-meter.is-hp .gp-progress-bar > i { background: linear-gradient(90deg, #d0493b, #a1261b); }
 .gp-meter.is-mana .gp-progress-bar > i { background: linear-gradient(90deg, #5d8fcf, #35629e); }
 .gp-meter.is-move .gp-progress-bar > i { background: linear-gradient(90deg, #d79a3a, #a8661c); }
+.gp-meter.is-chi .gp-progress-bar > i { background: linear-gradient(90deg, #f0a040, #c06a14); }
+.gp-meter.is-off { opacity: .6; }
+.gp-meter.is-off .gp-progress-bar > i { background: #666666; }
 .gp-status-affects { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
 /* 成長與補給:金幣至少放得下百萬位數 (9,999,999),不和旁邊的格子重疊 */
 .gp-stat-grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }

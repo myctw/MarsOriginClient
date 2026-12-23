@@ -313,3 +313,7 @@ body.theme-dark-fantasy .right-panel-resizer::after { border-color: var(--df-gol
     body.theme-dark-fantasy .status-mana,
     body.theme-dark-fantasy .status-move { flex: 1 1 30%; }
 }
+
+/* 格鬥家的鬥氣 (法力那一格換成鬥氣) */
+body.theme-dark-fantasy .status-mana.is-chi .status-icon { color: #d9822b; }
+body.theme-dark-fantasy .status-mana.is-chi .progress-bar { background-color: #d9822b !important; }

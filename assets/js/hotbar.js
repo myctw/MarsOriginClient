@@ -1,5 +1,5 @@
 // 快捷鍵:技能 5 格 (鍵盤 1~5)、藥水 2 格 (鍵盤 6、7)。由 index.html 在 charpanels.js 之後載入 (一般 script,共用全域範圍)
-// 伺服器資料見 src/service/hotbar.js:{ type: 'hotbar', tickMs, skills, potions, potionCooldown, potionChoices }
+// 伺服器資料見 src/service/player/hotbar.js:{ type: 'hotbar', tickMs, skills, potions, potionCooldown, potionChoices }
 //   技能冷卻以回合 (tick) 計:remaining 剩幾回合、cooldown 總回合;藥水共用冷卻以毫秒計,兩格一起轉
 // 點按鈕隨時可用 (送 cast / interact 指令,會回顯);鍵盤 1~7 只在戰鬥中有效
 // 同一組從第一格連續擺放 (伺服器強制):技能畫面裡,前一格是空的格子不能放 (按鈕停用);移除一格時後面的往前補

@@ -43,6 +43,11 @@
 .kingdom-facts { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3a2c1f; }
 
 /* 冒險者公會 */
+.guild-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.guild-tabs[hidden] { display: none; }
+.guild-tab { min-height: 44px; padding: 8px 16px; color: #d9c9a8; background: #1b140e; border: 1px solid #5c4a26; border-radius: 8px; font: inherit; cursor: pointer; }
+.guild-tab[aria-pressed="true"] { color: #f3dc9b; border-color: #c8a25a; box-shadow: 0 0 0 1px #c8a25a55; }
+.guild-tab:focus-visible { outline: 2px solid #f0d79b; outline-offset: 2px; }
 .guild-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .guild-summary[hidden] { display: none; }
 .guild-level { display: grid; place-items: center; width: 110px; height: 110px; color: #f3dc9b; background: radial-gradient(circle, #3a2412, #120d09); border: 2px solid #c8a25a; border-radius: 50%; }
@@ -134,7 +139,9 @@
 .sub-picker button:hover { color: #fff; }
 .sub-picker button:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
 .sub-picker button[aria-selected="true"] { color: #f3dc9b; font-weight: 700; border-bottom-color: #f0c87a; }
-.data-panel[hidden], .data-map[hidden], .hero-role[hidden] { display: none; }
+.data-panel[hidden], .data-map[hidden], .hero-role[hidden], .fest-event[hidden] { display: none; }
+.fest-event h2 { margin: 18px 0 8px; }
+.fest-pending { color: #b9a98a; }
 .data-panel { padding-top: 6px; }
 .hero-role { margin: 0 0 18px; padding: 16px 20px; background: #1b140e; border: 1px solid #3a2c1f; border-radius: 10px; }
 .hero-role h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 22px; }
