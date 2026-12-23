@@ -254,7 +254,7 @@ function openWhoPanel() {
 // 名單、聲望是 gp 面板;留言是 bulletin.js 的留言板看板 (送 board 指令,伺服器回 { type: 'bulletin' } 才打開)
 // ============================================================
 const SOCIAL_GP_PANELS = ['who', 'reputation'];
-const SOCIAL_SUBPAGE_OPEN = { who: () => openWhoPanel(), reputation: () => openReputationPanel(), board: () => sendMessage('board') };
+const SOCIAL_SUBPAGE_OPEN = { who: () => openWhoPanel(), reputation: () => openReputationPanel(), board: () => sendMessage('board', { silent: true }) };
 
 function isSocialSubpageOpen(key) {
     return key === 'board' ? !bulletinPanel.hidden : !GP_PANELS[key].hidden;
